@@ -1,0 +1,53 @@
+// 시작: 주소의 옵션을 읽고, 부품을 잇고, 화면을 돌린다
+import { browserStore, makeGame } from './game.js';
+import { makeView } from './draw.js';
+import { makePanels } from './panels.js';
+import { hook } from './hook.js';
+import { hum, listen, rumble } from './input.js';
+import * as sound from './sound.js';
+import { pinMoon, theMoon } from './moon.js';
+
+const q = new URLSearchParams(location.search), test = q.get('test') === '1', muted = q.get('mute') === '1';
+const seed = test && q.has('seed') ? +q.get('seed') : Date.now() % 100000;
+if (test) pinMoon(q.get('date') || '2027-01-15', q.get('place'));   // 시험은 늘 반달에서. 날마다 결과가 달라지지 않게 한다
+const game = makeGame({ seed, at: test ? q.get('at') : null, sound: sound.play, rumble, store: browserStore, dark: () => 1 - theMoon().lit }), S = game.S;
+sound.setup(muted);
+
+const speed = test ? Math.max(1, Math.min(6, +q.get('speed') || 1)) : 1;   // 시험할 때만 빨리 돌린다
+let isReady = false, last = 0;
+if (test) hook({ game, muted, isReady: () => isReady });
+const view = makeView(), panels = makePanels();
+const poll = listen({
+  press: game.press, letGo: game.letGo, crank: game.crank, menu: () => S.phase === 'book' || !!S.M?.shop,
+  side: (x) => (S.phase === 'play' && S.M.kind !== 'night' && !S.M.talk ? (x < view.meX() ? 'left' : 'right') : 'a'),
+});
+// 호수가 조용해지는 정도. 사람이 와도 똑같이 조용해져서 소리만으로는 가리지 못한다
+function hush() {
+  const M = S.M, v = M?.kind === 'night' && M.visitor;
+  if (M?.kind === 'deep') return M.sub === 'drag' ? 1 : 0.6;
+  if (M?.kind !== 'night') return 0;
+  if (M.over?.[0] === 'over' || v?.mode === 'peek') return 1;
+  return M.sub === 'climb' || M.sub === 'stare' ? 0.85 : v && v.mode === 'come' ? v.x * 0.7 : M.seats * 0.12;
+}
+function mood() {
+  const M = S.M;
+  if (M?.kind === 'deep') return M.sub === 'drag' ? 0.9 : 0.35;
+  if (M?.kind === 'dive') return Math.min(1, 0.4 + M.y / 1800 + M.close * 0.4);
+  if (M?.kind === 'trip') return 0;
+  if (!M || M.kind === 'day') return M?.dusk() ? 0.2 : 0;
+  return Math.min(1, 0.25 + M.seats * 0.2 + (M.visitor ? 0.25 : 0) + (M.sub === 'fight' && M.dist < 0.35 ? 0.3 : 0));
+}
+function frame(t) {
+  const dt = Math.min(0.05, last ? (t - last) / 1000 : 0);
+  last = t;
+  poll();
+  for (let i = 0; i < speed; i++) game.tick(dt);
+  view.draw(S, dt);
+  panels.show(S);
+  if (S.phase === 'play' && S.M.hum) hum(S.M.hum());
+  sound.mood(mood(), hush());
+  sound.strain(S.phase === 'play' && S.M.kind === 'night' && S.M.sub === 'fight' && S.M.hide === 0 ? S.M.tension : 0);
+  isReady = true;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);

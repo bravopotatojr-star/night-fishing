@@ -1,0 +1,169 @@
+// 화면의 흐름(첫 화면, 낮, 밤, 사전, 끝)과 공통 상태. 놀이는 day.js와 night.js에 있다
+import { ASKS, DAYS, FEEL, MIN_TEXT_MS, MS_PER_CHAR, NIGHT, PANEL_LOCK, SHAKE_SEC, SHOP, STARTS } from './rules.js';
+import { rng } from './rng.js';
+import { makeDay } from './day.js';
+import { makeNight } from './night.js';
+import { makeDive } from './dive.js';
+import { makeDeep } from './deep.js';
+import { STORY, ending } from './story.js';
+import { makeTrip } from './trip.js';
+import { LAST, PLACES, TRIP } from './world.js';
+
+export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
+  const saved = store.get();
+  const bag = { fish: saved.fish || {}, helped: {}, asked: {}, bell: false, money: SHOP.start, bottles: 0, rod: {}, haul: [], tips: saved.tips || [],
+    trap: false, set: null, suit: false, follow: false, earned: 0, story: {} };
+  const last = DAYS.length - 1, KEEP = ['helped', 'asked', 'bell', 'money', 'bottles', 'rod', 'haul', 'trap', 'set', 'suit', 'earned', 'story', 'cake'];
+  const due = () => (saved.day > 0 && saved.day <= last ? saved.day : 0);   // 이어 할 날
+  const S = { phase: 'title', at: null, day: 0, M: null, panel: null, cap: null, fails: 0, shake: 0, lock: 0, tries: 0, seed, bag,
+    stories: saved.stories || {}, log: [], fx: [], freeze: 0, scroll: 0 };
+  const inp = { a: false, b: false, c: false, dir: 0, aHit: false, bHit: false, cHit: false }, held = { left: false, right: false };
+  let clock = 0, baits = null, bell = false, back = null, place = null;   // place: 세계 여행에서 낚시하는 곳
+  const note = (type, o) => { if (S.log.length < 5000) S.log.push({ type, t: Math.round(clock * 1000), ...o }); };
+  const keep = (where) => {
+    if (where != null) saved.day = where;
+    Object.assign(saved, { fish: bag.fish, stories: S.stories, tips: bag.tips });
+    if (where != null) saved.bag = JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, bag[k]]))));
+    store.set(saved);
+  };
+  const io = {
+    sfx: (name, v = 1) => { sound(name, v); note('sfx', { name }); },
+    // 손맛 하나: 진동과 잠깐 멈춤이 함께 온다. long은 진동만 있는 휴대폰에서 울릴 시간
+    feel(name, v = 1, long = 0) {
+      const [ms, strong, weak, stop] = FEEL[name];
+      rumble(ms, Math.min(1, strong * v), Math.min(1, weak * v), long); note('rumble', { ms });
+      S.freeze = Math.max(S.freeze, stop);
+    },
+    fx: (name, o) => { if (S.fx.length < 40) S.fx.push({ name, ...o }); },   // 화면이 그릴 일
+    learned: () => keep(),
+    fail: () => { S.fails++; },
+    shake: () => { S.shake = SHAKE_SEC; },
+    say(text) { hush('user'); S.cap = { text, shown: 0, left: Math.max(MIN_TEXT_MS, [...text].length * MS_PER_CHAR) / 1000 }; },
+    caught(id, cm) { const o = bag.fish[id] || [0, 0]; bag.fish[id] = [o[0] + 1, Math.max(o[1], cm)]; keep(); },
+    next: night, end, home: title,
+    depart(p) { place = p; baits = [...TRIP.baits]; bell = true; S.tries = 0; night(); note('start', { at: S.at }); },
+    dive(day) { S.fx.length = 0; S.M = makeDive({ rand: rng(seed * 53 + S.day * 11), io, day: S.day }); S.M.from = day; clear(); },
+    learn(n) { S.stories.village = Math.max(S.stories.village || 0, n); keep(); },   // 마을의 비밀: 1 들었다, 2 밝혔다
+    risen() { bag.story.met = true; io.learn(1); end('clear', '물가에서 눈을 떴다. 바구니는 그대로 있다.'); },
+    surface(dive) { S.fx.length = 0; S.M = dive.from; S.M.back(dive.got); keep(); clear(); },
+  };
+  function hush(by) { if (S.cap) note('text', { text: S.cap.text, ms: S.cap.shown * 1000, by }); S.cap = null; }
+  function clear() { inp.a = inp.b = inp.c = inp.aHit = inp.bHit = inp.cHit = false; }
+  function show(phase, head, line, ok) { hush('user'); S.phase = phase; S.panel = { head, line, ok }; S.lock = PANEL_LOCK; clear(); }
+  const dice = () => rng(seed * 31 + S.day * 7 + S.tries * 977);
+  function begin(i) {
+    place = null; S.day = i; S.at = STARTS.filter((s) => s.day <= i).at(-1).id; S.tries = 0;
+    S.fx.length = 0;
+    S.M = makeDay({ rand: dice(), io, day: i, bag });
+    note('start', { at: S.at });
+    S.phase = 'play'; S.panel = null; clear();
+  }
+  function night() {
+    if (!baits) { baits = [...S.M.baits]; bell = bag.bell; }
+    if (place) bag.feed = { mix: [...TRIP.mix], n: TRIP.lumps };
+    bag.bell = bell;   // 다시 할 때 쓴 방울도 돌려준다
+    S.fx.length = 0;
+    S.M = makeNight({ rand: dice(), io, day: S.day, bag, baits, dark: dark(), place });
+    S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear();
+  }
+  function end(how, line) {
+    for (const k of Object.keys(ASKS)) if (bag.helped[k]) S.stories[k] = true;
+    if (how === 'over') {
+      const short = NIGHT.retryBaits - baits.reduce((a, b) => a + b, 0);
+      if (short > 0) baits[0] += short;   // 미끼가 모자라 못 깨는 일은 없게 한다
+      show('over', '밤을 넘기지 못했다', line + (short > 0 ? ' 지렁이를 조금 더 챙겼다.' : ''), '이 밤 다시'); return;
+    }
+    if (place) { stamp(line); return; }
+    if (S.day === STORY.drag && !bag.story.met) { S.fx.length = 0; S.M = makeDeep({ io, day: S.day, haul: S.M.haul }); clear(); return; }
+    baits = null; bag.haul.push(...S.M.haul); bag.follow = false;
+    if (S.day < last) { keep(S.day + 1); show('clear', '아침이 왔다', line, `${DAYS[S.day + 1]}로`); } else {
+      const [head, tale] = ending(bag.story, Object.keys(ASKS).filter((k) => bag.helped[k]).length);
+      keep('end'); show('end', head, `${tale} (모두 ${bag.earned}냥을 벌었다)`, '그런데…');
+    }
+  }
+  // 넷째 날을 끝낸 뒤: 강태공이 되겠다며 세계로 떠난다. 도장은 저장에 남는다
+  const roam = () => !!saved.world || saved.day === 'end';
+  function travel() {
+    saved.world ||= { done: {} }; place = null; baits = null;
+    Object.assign(bag, { set: null, follow: false, cake: 0, suit: false }); S.day = DAYS.length - 1; S.at = STARTS.at(-1).id;
+    S.fx.length = 0; S.M = makeTrip({ io, world: saved.world, first: !saved.world.vowed, wet: bag.story.lord === 'took' });
+    S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear();
+  }
+  function stamp(line) {
+    const done = saved.world.done, before = Object.keys(done).length; baits = null;
+    done[place.id] = Math.max(done[place.id] || 0, S.M.kg); keep();
+    if (before < PLACES.length && Object.keys(done).length === PLACES.length) show('end', LAST[0], LAST[1], '처음으로');
+    else show('clear', `${place.name} 도장을 찍었다`, line, '세계 지도로');
+  }
+  function title() { hush('user'); S.phase = 'title'; S.at = null; S.M = null; place = null; S.panel = null; S.lock = PANEL_LOCK; }
+  function fresh(from) {
+    const b = from && saved.bag ? JSON.parse(JSON.stringify(saved.bag)) : {};
+    Object.assign(bag, { helped: {}, asked: {}, bell: false, money: SHOP.start, bottles: 0, rod: {}, haul: [], trap: false, set: null, suit: false,
+      earned: 0, follow: false, story: {}, cake: 0 }, b); baits = null;
+    begin(from);
+  }
+  S.canGoOn = () => due() > 0 || roam();
+  S.goOn = () => (due() ? `이어 하기 (${DAYS[due()]})` : roam() ? '낚시 여행' : '시작');
+  S.world = () => saved.world || { done: {} };
+  function confirm() {
+    if (S.lock > 0) return;
+    io.sfx('tick');
+    if (S.phase === 'title' && !due() && roam()) { Object.assign(bag, JSON.parse(JSON.stringify(saved.bag || {}))); travel(); }
+    else if (S.phase === 'title') fresh(due());
+    else if (S.phase === 'over') { S.tries++; night(); note('start', { at: S.at }); }
+    else if (S.phase === 'clear') { if (place) travel(); else begin(S.day + 1); }
+    else if (S.phase === 'end') { if (place) title(); else travel(); }
+    else if (S.phase === 'book') book();
+  }
+  function book() {
+    if (S.phase === 'book') { S.phase = back.phase; S.panel = back.panel; back = null; S.lock = PANEL_LOCK; return; }
+    if (S.phase === 'play' && S.M.kind === 'night' && S.M.sub !== 'ready' && S.M.sub !== 'after') return;   // 줄을 잡고는 못 본다
+    if (S.M?.visitor || S.M?.shop || S.M?.kind === 'dive' || S.M?.kind === 'deep' || S.M?.kind === 'trip') return;
+    S.scroll = 0;
+    back = { phase: S.phase, panel: S.panel };
+    S.phase = 'book'; S.panel = null; S.lock = PANEL_LOCK; clear(); io.sfx('page');
+  }
+  // k: a(큰 단추) b(끊기) c(텐트) left right ok book again bait0~2
+  function press(k, down) {
+    if (k === 'left' || k === 'right') { held[k] = down; inp.dir = (held.right ? 1 : 0) - (held.left ? 1 : 0); }
+    if (k === 'book') { if (down) book(); return; }
+    if (S.phase === 'play' && S.M.shop && down) { S.M.shop.key(k); return; }
+    if (S.phase === 'book' && down) { if (k === 'up' || k === 'down') S.scroll += k === 'up' ? -1 : 1; else if (k === 'c') book(); }
+    if (k === 'down') k = 'c';
+    if (k === 'trap') { if (down && S.phase === 'play' && S.M.kind === 'night') S.M.trap(); return; }
+    if (S.phase === 'play') {
+      const M = S.M;
+      if (down && M.kind === 'night') { if (k.startsWith('bait')) M.choose(+k[4]); else if (k === 'left') M.turn(-1); else if (k === 'right') M.turn(1); }
+      if (k === 'ok') k = 'a';
+      if (k !== 'a' && k !== 'b' && k !== 'c') return;
+      if (down && !inp[k]) inp[k + 'Hit'] = true;
+      inp[k] = down;
+      return;
+    }
+    if (!down) return;
+    if (k === 'b' && S.canGoOn()) k = 'again';
+    if (k === 'again' && S.phase === 'title' && S.lock <= 0) { io.sfx('tick'); fresh(0); return; }
+    if (k === 'ok' || k === 'a') confirm();
+  }
+  function crank(wind, turn, pad) { inp.wind = wind; inp.turn = turn; inp.pad = pad; }   // 패드의 오른쪽 스틱으로 릴을 돌린다
+  function letGo() { inp.a = inp.b = inp.c = false; inp.wind = 0; held.left = held.right = false; inp.dir = 0; }
+  function tick(dt) {
+    clock += dt;
+    S.shake = Math.max(0, S.shake - dt);   // 떨림을 줄이는 곳은 여기 하나뿐
+    S.lock = Math.max(0, S.lock - dt);
+    if (S.phase !== 'play') return;
+    if (S.freeze > 0) { S.freeze -= dt; return; }   // 맞는 순간 잠깐 멈춘다. 누른 것은 잊지 않는다
+    if (S.cap) { S.cap.shown += dt; if (S.cap.shown > S.cap.left) hush('auto'); }
+    S.M.tick(dt, inp);
+    inp.aHit = inp.bHit = inp.cHit = false;
+  }
+  const i = STARTS.findIndex((s) => s.id === at);
+  if (i > 0) { bag.haul = SHOP.sample.map((h) => [...h]); bag.set = { day: STARTS[i].day - 1, guest: false }; bag.money += SHOP.suit.price; }
+  if (at === 'w1') { (saved.world ||= { done: {} }).vowed = false; travel(); note('start', { at }); } else if (i >= 0) begin(STARTS[i].day);
+  return { S, inp, press, crank, letGo, tick, saved: () => (saved.day == null ? null : String(saved.day)) };
+}
+const KEY = 'night-fishing';
+export const browserStore = {
+  get: () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } },
+  set: (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* 저장이 막힌 브라우저 */ } },
+};

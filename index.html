@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>밤낚시 (시제품)</title>
+<link rel="stylesheet" href="style.css">
+<script src="lib/audio-unlock.js"></script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="top"><span id="hud"></span></div>
+<div id="msg"></div>
+<div id="cap"></div>
+<div id="talk"><canvas id="face" width="176" height="176"></canvas><div><b id="who"></b><p id="said"></p></div></div>
+<div id="baits">
+  <p id="baitLine"></p>
+  <button id="bait0"></button><button id="bait1"></button><button id="bait2"></button><button id="bait3"></button>
+</div>
+<div id="walk"><button id="left" aria-label="왼쪽">◀</button><button id="right" aria-label="오른쪽">▶</button></div>
+<button id="b" class="round" data-key="X" data-pad="X">끊기</button>
+<button id="c" class="round" data-key="C" data-pad="B">텐트</button>
+<button id="a" class="round" data-key="스페이스" data-pad="A">던지기</button>
+<button id="trap">통발</button>
+<button id="bookBtn">사전</button>
+<div id="shop"><div id="shopTop"><b id="shopName">상점 아저씨</b><b id="purse"></b></div><p id="shopLine"></p><div id="goods">
+  <button id="buy0"></button>
+  <button id="buy1"></button>
+  <button id="buy2"></button>
+  <button id="buy3"></button>
+  <button id="buy4"></button>
+  <button id="buy5"></button>
+  <button id="buy6"></button>
+  <button id="buy7"></button>
+  <button id="buy8"></button>
+  <button id="buy9"></button>
+  <button id="buy10"></button>
+  <button id="buy11"></button>
+  <button id="buy12"></button>
+</div></div>
+<div id="panel"><div id="sheet"><h1 id="head"></h1><p id="line"></p><button id="ok">시작</button><button id="again">처음부터</button><p id="keys"></p></div></div>
+<div id="book"><h2 id="bookHead"></h2><div id="cards"></div><button id="shut">덮기</button></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

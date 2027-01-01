@@ -1,0 +1,88 @@
+// 밤 그리기: 자리(stage.js) 위에 손님, 다가오는 구경꾼, 나와 줄을 놓는다
+import { VISIT } from './rules.js';
+import { doll } from './doll.js';
+import { drawLine, strain } from './line.js';
+import { climb, eyes, inside, lunge, stare } from './scare.js';
+import { box, buoy, ease, fish, glow, guest, oval, put, slab, text } from './shapes.js';
+import { below, greet } from './draw_nessie.js';
+import { hands, mist, vignette } from './scene.js';
+import { stageOf, wear } from './stage.js';
+
+export function drawNight(g, S, w, h, time, fx) {
+  const M = S.M, P = stageOf(M, w, h, time), { k, c, wy, gy, home, tip, tx, set } = P, hide = ease(M.hide), me = home + (tx - home) * hide;
+  const out = P.out = S.phase === 'over' || (M.over && M.over[0] === 'over'); P.dim = out ? 0.25 : 1 - M.seats * 0.16;
+  set.back(g, P, M); hands(g, w, h, P.water, k, time, out ? 9 : M.seats * 2, P.down); set.trees?.(g, P, M);
+  mist(g, w, wy, k, time, 0.1 + M.seats * 0.05);
+  if (M.place?.nessie) below(g, M, P);
+  if (out) fx.outAt ??= time;
+  const near = M.sub === 'fight' && M.dist < 0.35, calm = M.visitor || near ? Math.sin(time * 23) * 0.05 : Math.sin(time * 7) * 0.012;
+  if (!out) glow(g, P.lamp[0], P.lamp[1], Math.min(w, h) * (P.lamp[2] - M.seats * 0.1) * (1 + calm), P.lamp[3] || '255,170,80', 0.5);
+  set.floor(g, P, M);
+  if (fx.knock > 0) fx.knock -= 1 / 60;
+  set.hut(g, P, fx.knock > 0 ? Math.sin(time * 70) * 3 * k : 0, hide > 0.5 ? 0.5 : 0);
+  if (S.bag.set) buoy(g, w * 0.3, wy + 40 * k, k * 1.1, time, false);
+  if (M.freed > 0 && M.freed < 7) {   // 보내 준 주인이 선착장 밑을 지나간다
+    g.save(); g.beginPath(); g.rect(-20, wy + 24 * k, w + 40, h); g.clip(); g.globalAlpha = Math.min(0.9, M.freed, 7 - M.freed);
+    fish(g, 'juin', w * 1.1 - M.freed / 7 * (w * 1.15 + 330 * k), wy + 124 * k, 52 * k, false, time * 3); g.restore();
+  }
+  set.light(g, P, M);
+  for (let i = M.seats - 1; i >= 0; i--) {
+    oval(g, P.seat(i), gy + 2 * c, 20 * c, 3.5 * c, 'rgba(0,0,0,.5)');
+    const lean = near ? (0.35 - M.dist) * 26 * k * Math.abs(Math.sin(time * 2.6 + i)) : Math.sin(time * 0.35 + i) * 2 * k;   // 다 끌려오면 어깨너머로 내다본다
+    guest(g, P.seat(i) + lean, gy - (near ? 23 : 19) * c + Math.sin(time * 1.1 + i) * c, 20 * c,
+      Math.sin(time * 0.9 + i * 2) > 0.97 ? 0.1 : near ? 1.4 : 1);
+  }
+  visitor(g, M, gy + 3 * c, home, c, time);
+  const R = strain(M, fx, time), at = me + R.slide * c;   // 줄에 맞서 뒤로 기대고, 세게 당기면 조금씩 끌려간다
+  if (hide < 0.97) doll(g, 'hero', at, gy + 3 * c, 62 * c, { dir: hide > 0 && M.inside ? -1 : 1, breathe: time, wear: wear(M.place, 'me'),
+    walk: hide > 0 ? { beat: 0.18, pace: (home - tx) / VISIT.hide, sum: time } : null,
+    rot: -R.lean });
+  if (M.nes) greet(g, M, P);
+  drawLine(g, M, S, P, { me: at, hide, fx, R });
+  if (M.sub === 'climb') climb(g, M, P);
+  if (M.sub === 'stare') stare(g, M, P);
+  if (out) box(g, -20, 0, w + 40, h, 'rgba(1,3,10,.42)');
+  set.front(g, P, M);
+  fx.draw(g, undefined, undefined, k);
+  if (out && M.seats >= 3) eyes(g, { w, h, wy: P.water, k, time, since: time - fx.outAt });
+  if (hide > 0.3) inside(g, M, { w, h, k, time, a: Math.min(1, (hide - 0.3) * 1.6), fx });
+  vignette(g, w, h, Math.min(1, 0.5 + M.seats * 0.12 + (M.sub === 'fight' ? Math.max(0, M.tension - 0.6) * 0.8 : 0)));
+  if ((hide < 0.3 || M.sub === 'fight') && !P.show) trace(g, M, S, w, h, P.trace);
+  lunge(g, fx, w, h);
+  return me;
+}
+// 구경꾼은 사람이든 귀신이든 같은 얼굴이다. 발과 그림자만 다르다. 정체가 드러나면 눈이 비고 검게 흐른다
+function visitor(g, M, y, home, c, time) {
+  const v = M.visitor;
+  if (!v) return;
+  const x = -30 * c + v.x * (home - 20 * c), bad = v.mode === 'peek' || (v.ghost && v.mode === 'go'), moving = v.mode === 'come' || v.mode === 'go',
+    dir = v.mode === 'go' ? -1 : 1, hgt = 68 * c, sway = Math.sin(time * 2.4) * 2 * c, lift = v.feet ? 0 : hgt * 0.13;
+  glow(g, x + 22 * c, y - 22 * c, 78 * c, '255,190,104', 0.5);
+  oval(g, x + 6 * c, y + 3 * c, 46 * c, 7 * c, 'rgba(255,200,124,.42)');   // 초롱이 비춘 널빤지
+  if (v.shadow) { oval(g, x - 4 * c, y + 3 * c, 32 * c, 6.5 * c, 'rgba(4,3,6,.6)'); oval(g, x - 4 * c, y + 3 * c, 26 * c, 5 * c, 'rgba(4,3,6,.75)'); }
+    // 그림자가 없으면 발밑이 훤하다
+  doll(g, 'visitor', x, y, hgt, { feet: v.feet, shadow: false, dir, breathe: time, wear: wear(M.place, 'vis'),
+    walk: moving && v.feet ? { beat: 0.55, pace: (home - 20 * c) / (v.mode === 'go' ? VISIT.back : VISIT.walk), at: v.step } : null });
+  if (bad) for (const d of [0.02, 0.2]) { const ex = x + dir * d * hgt, ey = y - lift - hgt * 0.72; box(g, ex - 4 * c, ey, 8 * c, 8 * c, '#020206');
+    box(g, ex - 2.5 * c, ey + 7 * c, 2 * c, (8 + Math.sin(time * 1.4 + d * 9) * 4) * c, '#020206'); }
+  put(g, 'paper', x + dir * 27 * c + sway, y - lift - 34 * c, 34 * c, { ay: 0, rot: sway * 0.04 }); glow(g, x + dir * 27 * c + sway,
+    y - lift - 12 * c, 24 * c, '255,214,140', 0.55);
+}
+// 줄의 떨림: 당긴 힘을 막대로 남긴다. 앉은 손님이 많을수록 짧게만 보인다
+function trace(g, M, S, w, h, at) {
+  if (!M.trace.length) return;
+  const wide = w > 780, sx = !wide ? 20 : at ? at[0] : Math.max(342, (w - Math.min(520, w - 560)) / 2), sw = !wide ? w - 40 : at ? Math.min(520,
+    at[1] - at[0]) : Math.min(520, w - 560), sh = Math.min(72, h * 0.12),
+    sy = wide ? h - 44 : h - (M.canFeed() ? 282 : 224);   // 세로 화면에서 떡밥 단추가 나오면 그 위로
+  const now = M.trace.at(-1)[0], live = M.sub === 'fight', see = M.see(), from = live ? Math.max(0, now - see) : 0,
+    span = live ? see : Math.max(6, now);
+  const bad = M.sub === 'after' && M.last?.kind === 'guest';
+  slab(g, sx - 10, sy - sh * 1.12, sw + 20, sh * 1.12 + 26, 12, 'rgba(4,10,22,.5)'); box(g, sx, sy, sw, 2, '#3a4f75');
+  g.fillStyle = bad ? '#ff9a8a' : '#8fd0ff';
+  for (const [t, p] of M.trace) if (t >= from && p > 0.02) g.fillRect(sx + (t - from) / span * sw, sy - p * sh, Math.max(1.5, sw / span / 22), p * sh);
+  if (S.bag.rod.tip && M.mark > 0.1) for (let x = 0; x < sw; x += 14) box(g, sx + x, sy - M.mark * sh, 8, 2, '#ffe08a');   // 예민한 초릿대: 첫 힘의 높이
+  const o = M.gauge(); if (o) { const x = sx + sw - 90; box(g, x, sy + 10, 90, 7, '#26324a'); box(g, x, sy + 10, 90 * o[1], 7,
+    o[1] < 0.3 ? '#ff9a8a' : '#9fe3c0');
+    text(g, o[0], x - 8, sy + 19, 14, '#8fa3c0', 'right'); }
+  text(g, '줄의 떨림', sx, sy + 19, 14, '#8fa3c0', 'left');
+}

@@ -1,0 +1,157 @@
+// 낮 그리기: 물가를 옆에서 본다. 채집 놀이의 표시와 상점도 여기서 그린다
+import { DAY, GATHER } from './rules.js';
+import { pier } from './stage.js';
+import { bowl, kneading } from './draw_dough.js';
+import { box, buoy, circ, glow, oval, put, seedy, slab, tent, text } from './shapes.js';
+import { doll } from './doll.js';
+import { dayGround, daySky, dusk, mist, sunk, vignette } from './scene.js';
+
+const NAMES = { worm: '땅 파기', berry: '흔들기', fly: '반딧불이', shoe: '고무신', shop: '상점', dive: '잠수', dock: '밤낚시 시작', clue: '살펴보기',
+  bowl: '떡밥 만들기' };
+const LIFT = { fly: 122, dock: 96, dive: 96, trap: 96, shop: 178, berry: 104, worm: 92, shoe: 92, clue: 100, bowl: 74 };
+const FOOT = 16;   // 발이 닿는 높이(물가 기준)
+const TREES = [[40, 'willow', 236], [520, 'tree1', 226], [1110, 'dead1', 236], [1480, 'willow', 250], [1790, 'tree1', 216], [2250, 'dead1', 250]];
+const IDOLS = [[940, 'cairn', 62], [1352, 'totem', 104], [1408, 'totem', 88], [1700, 'cairn', 70], [2040, 'totem', 98]];   // 장승과 돌탑: 꾸밈일 뿐이다
+export function drawDay(g, S, w, h, time, fx) {
+  const M = S.M, t = M.t / M.len, k = Math.max(0.85, Math.min(1.35, h / 640)), gy = Math.round(h * 0.6);
+  const half = w / 2 / k, cam = w / k >= DAY.width ? DAY.width / 2 : Math.max(half, Math.min(DAY.width - half, M.x)), X = (x) => (x - cam) * k + w / 2;
+  const seen = (x, more = 170) => x > -more * k && x < w + more * k, Y = (y) => gy + y * k, foot = gy + FOOT * k, tall = 74 * k;
+  daySky(g, w, h, gy, k, t, cam, time);
+  for (const [x, s] of [[700, 26], [800, 18], [1250, 30], [1680, 22], [1990, 26]]) if (seen(X(x))) sunk(g, s > 24 ? 'roof1' : 'roof2', X(x),
+    gy - (26 + (30 - s) * 2) * k,
+    s * 2.9 * k, 0.56, { time, lit: t > 0.72 && s > 24 ? (t - 0.72) * 1.8 : 0, flip: s === 30, rot: s < 24 ? 0.06 : 0 });
+  mist(g, w, gy - 46 * k, k, time, 0.05 + t * 0.07);
+  for (const [x, n, s] of TREES) if (seen(X(x), 220)) { oval(g, X(x), foot - 6 * k, 62 * k, 8 * k, 'rgba(0,0,0,.28)');
+    put(g, n, X(x), foot, s * k, { rot: Math.sin(time * 0.6 + x) * 0.008, flip: x % 3 === 1 }); }
+  if (seen(X(150), 320)) pier(g, w, h, gy - 16 * k, k, X(262), X(6));
+  if (S.bag.set) buoy(g, X(DAY.trap) + 30 * k, gy - 22 * k, k, time, M.ready(), S.bag.set.guest);
+  tent(g, X(64), gy - 14 * k, 104 * k);
+  for (const [x, n, s] of IDOLS) if (seen(X(x))) put(g, n, X(x), foot - 3 * k, s * k, { flip: x % 2 > 0 });
+  dayGround(g, w, h, gy, k, cam, X);
+  events(S, fx);
+  for (const o of M.things) { const x = X(o.x); if ((o.left || o.shook || o.type === 'clue' || o.type === 'bowl') && seen(x)) thing(g, o, x, foot, k,
+    time, M, S); }
+  if (M.near && !M.talk && M.near.type !== 'npc') {
+    const n = M.near, trap = !S.bag.set ? '통발 던지기' : M.ready() ? '통발 건지기' : '아직 이르다', y = gy - (LIFT[n.type] || 96) * k,
+      s = n.type === 'fly' ? (M.lit(n) ? '지금!' : '빛날 때까지…') : n.type === 'trap' ? trap : NAMES[n.type];
+    tag(g, s, X(n.x), y, n.type === 'fly' && !M.lit(n) ? '#c9d2dc' : '#fff3cf');
+  }
+  for (const d of M.drops) if (d.wait <= 0) {
+    oval(g, X(d.to), Y(19), GATHER.berry.catch * 0.6 * k, 5 * k, 'rgba(255,214,150,.4)'); oval(g, X(d.to), Y(19), GATHER.berry.catch * 0.3 * k,
+      2.5 * k, 'rgba(60,10,14,.5)');
+    put(g, 'berry', X(d.x), Y(20 - d.y), 25 * k, { rot: time * 3 + d.n });
+  }
+  if (M.mate != null) doll(g, 'keeper', X(M.mate), foot, tall * 1.03, {
+    walk: M.mateGo ? { beat: 0.36, pace: DAY.speed * k, sum: time, hold: 0.12 } : null, dir: M.x < M.mate ? -1 : 1, breathe: time });
+  doll(g, 'hero', X(M.x), foot + 3 * k, tall, { walk: M.moving ? { beat: 0.36, pace: DAY.speed * k, sum: M.walk } : null, dir: M.dir, breathe: time });
+  if (M.drops.length) put(g, 'basket', X(M.x), Y(4), 34 * k);
+  if (M.swing > 0) net(g, X(M.x) + M.dir * 12 * k, Y(-16), k, M.swing / 0.25, M.dir);
+  for (let i = 0; i < 26; i++) {   // 발 앞의 풀
+    const x = X(i * 92 + seedy(i) * 60), s = (17 + seedy(i + 40) * 15) * k;
+    if (seen(x)) put(g, 'grass', x, gy + (30 + seedy(i + 9) * 8) * k, s, { flip: i % 2 > 0, rot: Math.sin(time * 1.1 + i) * 0.05 });
+  }
+  dusk(g, w, h, t);
+  for (const o of M.things) if (o.type === 'fly' && o.left && M.dusk() && seen(X(o.x))) firefly(g, X(o.x), Y(-52 - Math.sin(o.wave * 2) * 10), k,
+    M.lit(o), o.wave);
+  if (t > 0.62 && seen(X(DAY.shop))) glow(g, X(DAY.shop) + 30 * k, Y(-72), 150 * k, '255,186,96', (t - 0.62) * 1.5);
+  fx.draw(g, X, Y, k);
+  if (M.dough) kneading(g, M, w, X(M.x), Y(-132), k, time);
+  if (M.dig) gauge(g, X(M.dig.o.x), Y(-98), k, M.dig.p);
+  vignette(g, w, h, 0.34 + t * 0.3);
+  const bw = Math.min(220, w * 0.4), on = Math.max(8, bw * (1 - t));   // 해 지기까지 남은 시간
+  if (M.shop) return X(M.x);
+  slab(g, 12, 68, bw + 4, 13, 7, 'rgba(8,7,10,.8)'); slab(g, 14, 70, on, 9, 5, t > 0.85 ? '#e0654a' : '#e0b04e'); slab(g, 17, 71.5, Math.max(2,
+    on - 6), 2.5, 1,
+    'rgba(255,255,255,.4)');
+  return X(M.x);
+}
+function events(S, fx) {   // 규칙이 알려 준 일을 튀는 조각으로 바꾼다. 자리는 걸음 단위, 위가 음수
+  for (const e of S.fx.splice(0)) {
+    if (e.name === 'dug') {
+      fx.burst(e.x, 8, e.n ? 18 : 8, { c: '#6b4a30', up: e.n === 2 ? 300 : 210, r: 4.5, square: true }); if (e.n) fx.burst(e.x, 0, e.n * 3, {
+        c: '#f0a59a', up: 260, r: 4 });
+      fx.word(e.x, -108, e.n === 2 ? '딱 맞았다! +2' : e.n ? '+1' : '헛손질', e.n === 2 ? '#ffe27a' : e.n ? '#ffffff' : '#c9d2dc', e.n === 2 ? 24 : 20);
+        fx.punch = e.n * 0.5;
+    } else if (e.name === 'trap') { fx.burst(e.x, -14, e.n ? 26 : 14, { up: 280, wide: 90, r: 3.4 }); fx.punch = 0.6; }
+    else if (e.name === 'knead') { fx.punch = e.ok ? 0.7 : 0.2; }
+    else if (e.name === 'bush') fx.burst(e.x, -20, 22, { c: '#5c9150', up: 230, wide: 130, r: 4, fall: 380, life: 1.1, square: true });
+    else if (e.name === 'berry') {
+      fx.burst(e.x, -e.y, 8, { c: '#ff7a7a', up: 170, r: 3.5 }); fx.word(e.x, -e.y - 12, e.all ? '모두 받았다! +2' : `+1${e.n > 1 ? ' ×' + e.n : ''}`,
+        e.all ? '#ffe27a' : '#ffffff', e.all ? 24 : 20);
+      if (e.all) fx.punch = 1;
+    } else if (e.name === 'splat') fx.burst(e.x, 14, 8, { c: '#c33a44', up: 90, wide: 60, r: 3 });
+    else if (e.name === 'glow') { fx.burst(e.x, -52, 16, { c: '#e9ff9a', up: 150, wide: 110, r: 3, fall: 120, life: 1.2 }); fx.word(e.x, -76, '+1',
+      '#e9ff9a', 22); fx.punch = 0.5; }
+    else if (e.name === 'bottle') { fx.burst(e.x, 4, 9, { c: '#c8fff0', up: 170, r: 2.5 }); fx.word(e.x, -34, '빈 병', '#c8fff0', 18); }
+  }
+}
+function tag(g, s, x, y, c) {
+  const l = [...s].length * 16 + 26; slab(g, x - l / 2 - 2, y - 22, l + 4, 33, 9, '#0b0a0d'); slab(g, x - l / 2, y - 20, l, 29, 8, '#3a2f2a');
+  slab(g, x - l / 2 + 3, y - 18, l - 6, 3, 2, 'rgba(255,240,210,.16)'); text(g, s, x, y, 16, c);
+}
+function gauge(g, x, y, k, p) {   // 땅파기: 가운데 초록에서 찌른다
+  const l = 66 * k, b = GATHER.dig.best * l, m = GATHER.dig.good * l;
+  slab(g, x - l - 9, y - 7, l * 2 + 18, 30, 10, '#0b0a0d'); slab(g, x - l - 6, y - 4, l * 2 + 12, 24, 8, '#4a3a30'); slab(g, x - l, y, l * 2, 16, 4,
+    '#2a2024');
+  box(g, x - m, y, m * 2, 16, '#a9793a'); box(g, x - b, y, b * 2, 16, '#7fb04e'); box(g, x - l, y, l * 2, 4, 'rgba(0,0,0,.28)');
+  slab(g, x + p * l - 6, y - 9, 12, 34, 5, '#0b0a0d'); slab(g, x + p * l - 4, y - 7, 8, 30, 4, '#f6ecd6');
+}
+function net(g, x, y, k, p, dir) {
+  const a = -2.2 + (1 - p) * 2.6; put(g, 'net', x, y, 84 * k, { rot: Math.atan2(dir * Math.cos(a), -Math.sin(a)) });
+}
+function firefly(g, x, y, k, on, wave) {
+  if (on) glow(g, x, y, 52 * k, '214,255,120', 0.8);
+  put(g, 'firefly', x, y, (on ? 21 : 17) * k, { ay: 0.5, flip: Math.sin(wave * 0.9) < 0, rot: Math.sin(wave * 5) * 0.1, a: on ? 1 : 0.72 });
+    if (on) glow(g, x, y + 2 * k, 13 * k, '246,255,190', 0.8);
+}
+export function spark(g, x, y, r, c = '#fffbe0') {   // 네 갈래로 반짝이는 별
+  g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.2 : r; g.lineTo(x + Math.cos(a) * q,
+    y + Math.sin(a) * q); } g.fill();
+}
+function thing(g, o, x, y, k, time, M, S) {   // y는 땅
+  if (o.type === 'worm') {
+    const jog = M.dig?.o === o ? Math.sin(time * 30) * 1.5 * k : 0;
+    for (let i = 0; i < o.left; i++) put(g, 'worm', x + (i * 20 - 12) * k + jog, y - (20 + Math.sin(time * 4 + i * 2) * 3) * k, 9 * k,
+      { rot: 1.1 - i * 0.5 + Math.sin(time * 3 + i) * 0.15, ax: 0.8,
+      ay: 0.5 });
+    put(g, 'mound', x + jog, y + 10 * k, 38 * k);
+  }
+  if (o.type === 'berry') {
+    const s = o.shook && M.drops.some((d) => d.o === o) ? Math.sin(time * 34) * 0.07 : Math.sin(time * 1.1) * 0.015;
+    oval(g, x, y + 2 * k, 40 * k, 6 * k, 'rgba(0,0,0,.35)'); put(g, o.shook ? 'bush0' : 'bush', x, y + 5 * k, 84 * k, { rot: s });
+  }
+  if (o.type === 'shoe') {
+    const a = 0.5 + Math.sin(time * 5) * 0.5;
+    glow(g, x, y - 4 * k, 44 * k, '255,255,230', 0.4 * a); put(g, 'shoe', x, y + 5 * k, 20 * k); spark(g, x + 14 * k, y - 14 * k, 9 * a * k);
+  }
+  if (o.type === 'bottle') {
+    const a = Math.max(0, Math.sin(time * 3 + o.x));
+    oval(g, x, y + 6 * k, 11 * k, 3 * k, 'rgba(0,0,0,.35)'); put(g, 'bottle', x, y + 8 * k, 34 * k, { rot: 0.12 }); if (a > 0.4) spark(g, x + 9 * k,
+      y - 24 * k, 9 * a * k);
+  }
+  if (o.type === 'bowl') bowl(g, x, y, k, S.bag);
+  if (o.type === 'clue' && S.bag.story.joined) relic(g, o.clue, x, y, k, o.left ? time : null);
+  if (o.type === 'shop') stall(g, x, y, k, time, S, M);
+  if (o.type === 'npc') {
+    const child = o.ask === 'shoe', s = (child ? 60 : 86) * k, fy = y - 4 * k + Math.sin(time * 1.6) * 4 * k;   // 발이 없이 떠 있다
+    glow(g, x, fy - s * 0.5, s * 0.95, '190,222,244', 0.42); put(g, child ? 'child' : 'grandpa', x, fy, s, { a: 0.9, rot: Math.sin(time * 1.1) * 0.03 });
+    if (!S.bag.asked[o.ask] || (child && M.shoe)) mark(g, x, fy - s - 4 * k, time);
+    if (child && !(S.bag.asked.shoe && M.shoe)) put(g, 'shoe', x - 16 * k, y + 8 * k, 13 * k);
+  }
+}
+function relic(g, i, x, y, k, time) {   // 옛 마을의 물건 셋: 비석, 비늘, 칼
+  const a = time == null ? 0 : 0.5 + Math.sin(time * 3 + i) * 0.5, [n, s, rot] = [['stele', 74, -0.06], ['scale', 44, 0.5], ['knife', 19, -0.16]][i];
+  if (time != null) glow(g, x, y - s * 0.4 * k, 62 * k, '255,236,170', 0.3 + 0.3 * a);
+  oval(g, x, y + 4 * k, 32 * k, 5 * k, 'rgba(0,0,0,.35)'); put(g, n, x, y + (i === 2 ? 2 : 7) * k, s * k, { rot });
+  if (time != null) { spark(g, x + 20 * k, y - (s * 0.7 + 8) * k, 11 * a * k); spark(g, x - 18 * k, y - s * 0.4 * k, 8 * (1 - a) * k); }
+}
+function mark(g, x, y, time) { const b = Math.abs(Math.sin(time * 3)) * 5; text(g, '!', x, y - b, 32, '#ffd75e'); }
+function stall(g, x, y, k, time, S, M) {   // 상점: 계산대 뒤에 아저씨가 서 있다
+  const s = 178 * k, base = y + 8 * k; oval(g, x, base - 2 * k, 84 * k, 8 * k, 'rgba(0,0,0,.4)'); put(g, 'stall', x, base, s);
+  if (M.mate == null) doll(g, 'keeper', x + 4 * k, base - s * 0.3, 62 * k, { dir: M.x < DAY.shop ? -1 : 1, shadow: false, breathe: time });
+  put(g, 'stall', x, base, s, { part: [0, 0.655, 1, 0.345] });
+  for (const [d, n, q] of [[-50, 'berry', 15], [-36, 'berry', 13], [44, 'bottle', 24]]) put(g, n, x + d * k, base - s * 0.335, q * k);
+  put(g, 'plank', x, base - s * 0.06, 34 * k); text(g, '상점', x, base - s * 0.115, 17 * k, '#ffe2a2');
+  glow(g, x + s * 0.27, base - s * 0.56, 34 * k, '255,200,110', 0.35 + Math.sin(time * 6) * 0.04);
+  if (S.bag.haul.length || S.bag.bottles || (M.day === 3 && S.bag.story.met && !S.bag.story.joined)) mark(g, x, base - s - 4 * k, time);
+}

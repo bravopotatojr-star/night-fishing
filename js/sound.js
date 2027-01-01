@@ -1,0 +1,130 @@
+// 소리: 첫 손짓에서 켜고, 만든 소리 파일과 짧은 합성음을 섞어 낸다
+let ctx = null, out = null, heavy = null, lake = null, quiet = 0;
+const buf = {}, FILES = { lake: 'assets/lake.mp3', steps: 'assets/wet_steps.mp3', step: 'assets/step.wav', splash: 'assets/splash.mp3',
+  rise: 'assets/rise.mp3', click: 'assets/click.wav', whisper: 'assets/whisper.mp3', breath: 'assets/breath.mp3', crawl: 'assets/crawl.mp3' };
+
+export function setup(muted) {
+  if (muted) return;
+  window.AudioUnlock.install({
+    create: () => {
+      ctx = new AudioContext();
+      out = ctx.createDynamicsCompressor(); out.connect(ctx.destination);
+      for (const [k, f] of Object.entries(FILES)) {
+        fetch(f).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).then((b) => { buf[k] = b; if (k === 'lake') bed(); });
+      }
+      return ctx;
+    },
+  });
+}
+function bed() {   // 바탕에 깔리는 호수 소리와 낮은 울림
+  lake = file('lake', 0.4, 1, true);
+  heavy = ctx.createGain(); heavy.gain.value = 0;
+  for (const f of [46, 48.7]) { const o = ctx.createOscillator(); o.frequency.value = f; o.connect(heavy); o.start(); }
+  heavy.connect(out);
+}
+function file(name, v, rate = 1, loop = false, pan = 0, from = 0, len = 0) {   // from과 len은 파일의 한 토막만 낼 때
+  if (!buf[name]) return null;
+  const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
+  s.buffer = buf[name]; s.playbackRate.value = rate; s.loop = loop; g.gain.value = v; p.pan.value = pan;
+  s.connect(g).connect(p).connect(out); if (len) s.start(0, from, len); else s.start(0, from);
+  return g;
+}
+function tone(f, to, sec, v, type = 'sine', late = 0) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + late;
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + sec);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + sec);
+  o.connect(g).connect(out); o.start(t); o.stop(t + sec + 0.02);
+}
+function hiss(sec, v, freq) {   // 숨소리: 걸러 낸 잡음
+  const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0), s = ctx.createBufferSource(),
+    f = ctx.createBiquadFilter(), g = ctx.createGain();
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n) ** 2; // rng-ok
+  f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8; g.gain.value = v; s.buffer = b;
+  s.connect(f).connect(g).connect(out); s.start();
+}
+const later = (ms, f) => setTimeout(() => { if (ctx.state === 'running') f(); }, ms);
+const PLAY = {
+  tick: () => tone(620, 520, 0.05, 0.06, 'triangle'),
+  page: () => hiss(0.25, 0.2, 2600),
+  // 낮: 흙, 덤불, 열매, 그물, 동전
+  dig: (n) => { file('step', 0.5, 0.75); hiss(0.16, 0.4, 700); if (n > 1) { tone(660, 660, 0.09, 0.09, 'triangle', 0.05); tone(990, 990, 0.18, 0.09,
+    'triangle', 0.13); } },
+  scrape: () => hiss(0.14, 0.28, 2400),
+  bush: () => { for (const l of [0, 110, 230]) later(l, () => hiss(0.16, 0.34, 3200)); },
+  berry: (n) => { const f = 440 * 1.19 ** n; tone(f, f * 1.02, 0.12, 0.12, 'triangle'); tone(f * 2, f * 2, 0.07, 0.04); },
+  pour: (v) => { hiss(0.12, 0.16, 900 + v * 1400); tone(300 + v * 260, 380 + v * 320, 0.07, 0.05); },
+  knead: (v) => { hiss(0.13, 0.5 * v, 480); tone(150, 70, 0.14, 0.34 * v, 'triangle'); },
+  berryAll: () => { for (const [f, l] of [[660, 0], [880, 0.08], [1320, 0.16]]) tone(f, f, 0.2, 0.09, 'triangle', l); },
+  splat: () => hiss(0.1, 0.22, 900),
+  net: (n) => { hiss(0.14, 0.3, 2600); for (let i = 0; i <= n; i++) tone(1200 + i * 300, 1500 + i * 300, 0.2, 0.05, 'sine', 0.06 + i * 0.07); },
+  bottle: () => { tone(1760, 1740, 0.35, 0.07); tone(2640, 2600, 0.22, 0.04, 'sine', 0.02); },
+  coin: () => { for (const [f, l] of [[1568, 0], [2093, 0.07]]) tone(f, f, 0.22, 0.06, 'square', l); },
+  sold: () => { for (let i = 0; i < 5; i++) tone(1175 * 1.12 ** i, 1175 * 1.12 ** i, 0.16, 0.05, 'square', i * 0.065); },
+  rod: () => { file('click', 0.5, 0.7); for (const [f, l] of [[523, 0.1], [659, 0.2], [784, 0.3], [1047, 0.4]]) tone(f, f, 0.3, 0.08, 'triangle', l); },
+  no: () => { tone(180, 150, 0.12, 0.1, 'square'); tone(150, 120, 0.14, 0.1, 'square', 0.13); },
+  tent: () => { hiss(0.3, 0.4, 1200); },
+  knock: () => { tone(170, 80, 0.09, 0.5, 'triangle'); hiss(0.05, 0.4, 420); },
+  // 물속
+  kick: () => hiss(0.22, 0.2, 380),
+  bubble: () => { for (let i = 0; i < 4; i++) tone(240 + i * 90, 420 + i * 120, 0.08, 0.05, 'sine', i * 0.09); },
+  grab: (n) => { tone(200, 90, 0.16, 0.3, 'triangle'); for (let i = 0; i < 2; i++) tone(523 * 1.12 ** n * (1 + i * 0.5),
+    523 * 1.12 ** n * (1 + i * 0.5), 0.2, 0.08, 'triangle', 0.05 + i * 0.08); },
+  splash: () => file('splash', 0.6),
+  // 밤의 손맛
+  plop: () => { tone(420, 130, 0.13, 0.2); file('splash', 0.12, 1.8); },
+  nibble: () => tone(330, 210, 0.07, 0.12),
+  strike: () => { hiss(0.13, 0.7, 2800); tone(130, 48, 0.28, 0.5, 'triangle', 0.03); file('splash', 0.3, 1.4); },
+  drag: (v) => file('click', 0.14 + v * 0.12, 1.5 + v * 0.5),
+  soft: () => file('step', 0.1, 1.5),
+  pick: () => { tone(420, 760, 0.12, 0.09, 'triangle'); hiss(0.12, 0.12, 1800); },
+  miss: () => tone(700, 240, 0.18, 0.06),
+  talk: () => { tone(300, 260, 0.09, 0.07, 'triangle'); tone(340, 280, 0.09, 0.07, 'triangle', 0.13); },
+  bell: () => { for (const [f, l] of [[1320, 0], [1980, 0.02], [1320, 0.35], [1980, 0.37]]) tone(f, f * 0.995, 1.1, 0.06, 'sine', l); },
+  cast: () => { hiss(0.22, 0.16, 1500); tone(260, 90, 0.16, 0.12, 'sine', 0.35); },
+  bite: () => { tone(300, 70, 0.3, 0.34); file('splash', 0.2, 1.6); tone(880, 880, 0.1, 0.08, 'triangle', 0.04); },
+  tug: (v) => tone(98, 52, 0.55, 0.34 * v, 'triangle'),
+  reel: (v) => file('click', 0.2 + v * 0.1, 0.9 + v * 0.7),
+  creak: (v) => tone(170 + v * 160, 150 + v * 120, 0.16, 0.035, 'sawtooth'),
+  heart: () => { tone(62, 40, 0.14, 0.3); tone(56, 38, 0.16, 0.24, 'sine', 0.17); },
+  fish: (big) => { const size = Math.min(26, big); file('splash', 0.45 + size * 0.02, 1.35 - size * 0.028); tone(110, 45, 0.35, 0.4, 'triangle');
+    tone(523, 523, 0.14, 0.07,
+    'triangle', 0.15); tone(784, 784, 0.25, 0.07, 'triangle', 0.28); },
+  cut: () => { tone(1500, 300, 0.07, 0.07, 'square'); file('splash', 0.35, 1.2); },
+  snap: () => { tone(1700, 90, 0.16, 0.1, 'square'); file('splash', 0.3, 1.3); },
+  climb: () => { file('rise', 0.5); file('crawl', 0.9, 0.92, false, 0.2); later(1500, () => file('steps', 0.5, 1.25, false, -0.4)); },
+  stare: () => { file('rise', 0.22, 0.7); tone(70, 60, 1.4, 0.16); },
+  low: () => { tone(58, 34, 1.6, 0.36, 'sawtooth'); hiss(1.3, 0.3, 500); },
+  step: (v) => file('step', 0.5 * v, 1, false, -0.7),
+  twang: (v) => { const f = 150 + v * 190; tone(f, f * 0.94, 0.5, 0.2, 'triangle'); tone(f * 2.01, f * 1.95, 0.32, 0.09); tone(f * 3.02, f * 2.9,
+    0.16, 0.05); hiss(0.07, 0.3, 3200); },
+  rise: () => file('rise', 0.6, 0.8),
+  // 무서운 소리: 큰 소리로 놀래기보다 조용해진 다음 가까이에서 난다
+  breath: () => file('breath', 0.75, 0.86, false, 0.15),
+  behind: (n) => file('breath', 0.14 + n * 0.06, 0.74, false, -0.75, 1.7, 1.6),
+  whisper: (n) => (n ? file('whisper', 0.95, 0.94, false, 0.35, 1.2, 3.1) : later(700, () => file('whisper', 0.7, 0.94, false, 0.1, 0, 1.15))),
+  scare: () => { for (const [f, l] of [[311, 0], [329, 0.01], [466, 0.02], [494, 0.03]]) tone(f, f * 0.72, 0.9, 0.06, 'sawtooth', l); hiss(0.7, 0.45, 1800); },
+  out: () => { hiss(0.5, 0.4, 1500); tone(82, 27, 2.6, 0.34, 'triangle', 0.15); later(1500, () => file('breath', 0.5, 0.7, false, -0.5)); },
+};
+// 팽팽한 줄이 우는 소리: 힘이 셀수록 높고 크게 이어진다
+let wire = null;
+export function strain(v) {
+  if (!ctx || ctx.state !== 'running') return;
+  if (!wire) {
+    if (v < 0.35) return;
+    const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), l = ctx.createOscillator(), d = ctx.createGain();
+    o.type = 'sawtooth'; f.type = 'bandpass'; f.Q.value = 9; g.gain.value = 0; l.frequency.value = 23; d.gain.value = 9;
+    l.connect(d).connect(o.detune); o.connect(f).connect(g).connect(out); o.start(); l.start(); wire = { o, f, g };
+  }
+  const t = ctx.currentTime, p = Math.max(0, v - 0.35);
+  wire.o.frequency.setTargetAtTime(150 + v * 260, t, 0.05); wire.f.frequency.setTargetAtTime(420 + v * 1500, t, 0.05);
+    wire.g.gain.setTargetAtTime(p * 0.16, t, 0.05);
+}
+export function play(name, v = 1) {
+  if (!ctx || ctx.state !== 'running' || !PLAY[name]) return;
+  PLAY[name](v);
+}
+// v: 0 평온 ~ 1 불길. hush: 1이면 호수 소리가 뚝 그친다
+export function mood(v, hush = 0) {
+  if (heavy) heavy.gain.setTargetAtTime(v * 0.1, ctx.currentTime, 0.6);
+  if (lake && Math.abs(hush - quiet) > 0.02) { quiet = hush; lake.gain.setTargetAtTime(0.4 * (1 - 0.92 * hush), ctx.currentTime, 0.35); }
+}

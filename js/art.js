@@ -1,0 +1,100 @@
+// 묶음 그림(assets/art.webp)에서 조각을 꺼내 그린다. 파일 하나에 여러 장이 이어져 있다: 첫 장은 늘 쓰는 것, 뒤는 세계의 물고기와 곳마다의 장
+// 첫 장의 몫이 오면 바로 시작하고, 뒤의 장은 처음 그리려 할 때 푼다. 아직 없으면 같은 크기의 흐린 덩어리로 대신해 게임이 멈추지 않는다
+import { SHEETS, SPOTS } from './atlas.js';
+
+const pages = new Map(), used = new Map(), asked = new Set(), tones = new Map(), FILE = 'assets/art.webp', KEEP = 4;
+const ears = []; let bytes = null, got = 0;
+export const hear = (fn) => ears.push(fn);   // 장이 하나 풀릴 때마다 그 이름을 알린다
+async function unfold(n) {   // n번째 장을 푼다
+  const [from, size] = SHEETS[n], b = new Blob([bytes.subarray(from, from + size)], { type: 'image/webp' });
+  pages.set(n, await createImageBitmap(b)); used.set(n, performance.now()); for (const fn of ears) fn(n);
+  const old = [...pages.keys()].filter((v) => v && v !== 'far').sort((a, c) => used.get(a) - used.get(c));
+  for (const v of old.slice(0, Math.max(0, old.length - KEEP))) {   // 떠나온 곳의 장은 치운다
+    pages.get(v).close(); pages.delete(v); asked.delete(v); for (const t of tones.keys()) if (SPOTS[t.split('|')[0]][7] === v) tones.delete(t);
+  }
+}
+export const ready = new Promise((done) => {
+  (async () => {
+    const r = await fetch(FILE), all = Object.values(SHEETS).reduce((a, [f, l]) => Math.max(a, f + l), 0); if (!r.ok) throw new Error(FILE);
+    bytes = new Uint8Array(all); let first = null;
+    const more = (v) => { bytes.set(v.subarray(0, all - got), got); got += v.length;
+      if (!first && got >= SHEETS[''][1]) first = unfold('').then(() => done(true)); };
+    if (r.body) for (const q = r.body.getReader(); ;) { const { done: end, value } = await q.read(); if (end) break; more(value); }
+    else more(new Uint8Array(await r.arrayBuffer()));
+    await first; page('far');
+  })().catch(() => done(false));
+});
+export const loaded = () => pages.has('');
+// 그 장이 있으면 돌려주고, 없으면 풀어 달라고 해 둔다
+export function page(n = '') {
+  const p = pages.get(n); if (p) { used.set(n, performance.now()); return p; }
+  if (bytes && SHEETS[n] && !asked.has(n) && got >= SHEETS[n][0] + SHEETS[n][1]) { asked.add(n); unfold(n).catch(() => {}); }
+  return null;
+}
+export const waiting = () => [...asked].some((n) => !pages.has(n));
+export const has = (n) => !!SPOTS[n];
+export const shown = (n) => !!page(SPOTS[n][7]);   // 그 조각이 든 장이 와 있는가
+export const wide = (n) => SPOTS[n][2] / SPOTS[n][3];   // 높이 1일 때의 너비
+
+// 발밑(ax 0.5, ay 1)을 x, y에 두고 높이 h로 그린다. part는 조각 안의 [x, y, 너비, 높이] 비율, tone은 한 가지 색 그림자로 바꿀 색
+export function put(g, n, x, y, h, { ax = 0.5, ay = 1, flip = false, rot = 0, a = 1, sx = 1, sy = 1, part = null, tone = null } = {}) {
+  const s = SPOTS[n], w = h * s[2] / s[3], sheet = page(s[7]);
+  if (a <= 0) return;
+  g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(flip ? -sx : sx, sy); g.globalAlpha *= a;
+  if (!sheet) lump(g, s, tone, -w * ax, -h * ay, w, h);
+  else {
+    const [px, py, pw, ph] = part || [0, 0, 1, 1], [im, ox, oy] = tone ? [shadowOf(n, tone), 0, 0] : [sheet, s[0], s[1]];
+    g.drawImage(im, ox + px * s[2], oy + py * s[3], pw * s[2], ph * s[3], (px - ax) * w, (py - ay) * h, pw * w, ph * h);
+  }
+  g.restore();
+}
+function lump(g, s, tone, x, y, w, h) {
+  g.fillStyle = tone || `rgb(${s[4]},${s[5]},${s[6]})`; g.beginPath(); g.ellipse(x + w / 2, y + h / 2, w * 0.42, h * 0.42, 0, 0, 7); g.fill();
+}
+// 한 가지 색으로 칠한 조각. 만들어 두고 다시 쓴다
+function shadowOf(n, tone) {
+  const key = `${n}|${tone}`;
+  if (!tones.has(key)) {
+    const s = SPOTS[n], c = document.createElement('canvas'), q = c.getContext('2d');
+    c.width = s[2]; c.height = s[3]; q.drawImage(page(s[7]), s[0], s[1], s[2], s[3], 0, 0, s[2], s[3]);
+    q.globalCompositeOperation = 'source-in'; q.fillStyle = tone; q.fillRect(0, 0, s[2], s[3]); tones.set(key, c);
+  }
+  return tones.get(key);
+}
+// 헤엄: 머리(왼쪽)는 가만히, 꼬리로 갈수록 크게 물결친다. x, y는 몸의 가운데
+export function swim(g, n, x, y, w, wag, { tone = null, amp = 0.05, cuts = 9 } = {}) {
+  const s = SPOTS[n], h = w * s[3] / s[2], sheet = page(s[7]);
+  if (!sheet) { lump(g, s, tone, x - w / 2, y - h / 2, w, h); return; }
+  const [im, ox, oy] = tone ? [shadowOf(n, tone), 0, 0] : [sheet, s[0], s[1]];
+  if (!wag) { g.drawImage(im, ox, oy, s[2], s[3], x - w / 2, y - h / 2, w, h); return; }
+  for (let i = 0; i < cuts; i++) {
+    const t = (i + 0.5) / cuts, off = Math.sin(wag - t * 2.6) * amp * w * t * t, step = s[2] / cuts, more = i < cuts - 1 ? 1 : 0;
+    g.drawImage(im, ox + i * step, oy, step + more, s[3], x - w / 2 + i * w / cuts, y - h / 2 + off, w / cuts + more * (w / s[2]), h);
+  }
+}
+// 배경: 비율을 지키며 칸을 꽉 채운다. fx, fy는 남는 쪽을 어디서 자를지(0~1)
+export function cover(g, n, x, y, w, h, fx = 0.5, fy = 1, zoom = 1) {
+  const s = SPOTS[n], sheet = page(s[7]);
+  if (!sheet) { g.fillStyle = `rgb(${s[4]},${s[5]},${s[6]})`; g.fillRect(x, y, w, h); return; }
+  const k = Math.max(w / s[2], h / s[3]) * zoom, sw = w / k, sh = h / k;
+  g.drawImage(sheet, s[0] + 0.5 + (s[2] - 1 - sw) * fx, s[1] + 0.5 + (s[3] - 1 - sh) * fy, Math.min(sw, s[2] - 1), Math.min(sh, s[3] - 1), x, y, w, h);
+}
+// 옆으로 이어 까는 띠. 하나 걸러 뒤집어 이음새를 감춘다. from은 첫 장의 왼쪽
+export function strip(g, n, from, y, w, h, left, right) {
+  const s = SPOTS[n], sheet = page(s[7]);
+  if (!sheet) { g.fillStyle = `rgb(${s[4]},${s[5]},${s[6]})`; g.fillRect(left, y, right - left, h); return; }
+  for (let i = Math.floor((left - from) / w); from + i * w < right; i++) {
+    g.save(); g.translate(from + (i + 0.5) * w, y); g.scale(i % 2 ? -1 : 1, 1);
+    g.drawImage(sheet, s[0] + 1, s[1] + 1, s[2] - 2, s[3] - 2, -w / 2 - 0.5, 0, w + 1, h); g.restore();
+  }
+}
+// 단추와 창의 겉모습: 조각을 잘라 CSS가 쓸 그림으로 넘긴다
+ready.then((ok) => {
+  if (!ok) return;
+  for (const n of ['panel', 'plank', 'disc', 'worm', 'berry', 'firefly', 'redbean', 'dough']) {
+    const s = SPOTS[n], c = document.createElement('canvas'); c.width = s[2]; c.height = s[3];
+    c.getContext('2d').drawImage(page(s[7]), s[0], s[1], s[2], s[3], 0, 0, s[2], s[3]);
+    c.toBlob((b) => { document.documentElement.style.setProperty(`--${n}`, 'url(' + URL.createObjectURL(b) + ')');
+      document.body.classList.add('drawn'); });
+  }
+});
