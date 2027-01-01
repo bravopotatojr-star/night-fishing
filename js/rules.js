@@ -54,6 +54,8 @@ export const TELLS = {
 export const FIGHT = {
   wait: [1.0, 2.0], air: 0.55, nibble: [0, 1, 2], nibbleGap: [0.45, 0.9], early: 0.8, window: 0.8, quick: 0.08, late: 0.06, startDist: 0.78,
     reel: 0.115, run: 0.17, drift: 0.012, creep: 0.05,
+  // 낚싯대 당기기: 세우는 데 raise초, 눕히는 데 lower초. 한 번 세우면 pump만큼 끌려오고, 눕힐 때 감지 않으면 도로 간다
+  raise: 0.45, lower: 0.5, pump: 0.11, liftHold: 0.1, liftPull: 0.3, jerk: 0.16, bow: 0.14,
   rate: 6, hold: 0.28, holdPull: 0.95, free: 0.08, freePull: 0.3,
   tire: [0.86, 0.91], noise: 0.05, gap: [0.5, 1.75], thing: 0.42, echoWait: 0.3, echoRest: 0.7,
 };

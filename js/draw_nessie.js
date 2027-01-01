@@ -16,9 +16,16 @@ export function afar(g, { w, y, k, time }) {
   put(g, 'nessie', x, low, h, { ay: up, part: [0, 0.2, 1, up - 0.2], a: 0.16, sy: -0.5 });
   glow(g, x - h * wide('nessie') * 0.44, low - h * (up - 0.14), 6 * k, '230,240,170', 0.8); rings(g, x + 8 * k, low, k, time * 0.6, 58 * k, 0.26);
 }
+// 줄 끝의 것이 네시가 아닐 때: 네시가 멀리 서서 내 줄을 본다
+export function watch(g, M, { w, wy, k, time }) {
+  const up = Math.min(1, M.watcher) * 0.86, h = 96 * k, x = w * 0.72, y = wy + 14 * k + Math.sin(time * 1.1) * 2 * k;
+  put(g, 'nessie', x, y, h, { ay: up, part: [0, 0, 1, up], tone: DARK, a: 0.96 });
+  put(g, 'nessie', x, y, h, { ay: up, part: [0, 0.2, 1, up - 0.2], a: 0.16, sy: -0.5 });
+  if (time % 3 < 2.8) glow(g, x - h * wide('nessie') * 0.44, y - h * (up - 0.14), 11 * k, '230,240,170', 0.9); rings(g, x + 10 * k, y, k, time, 90 * k, 0.4);
+}
 // 줄 끝을 문 동안: 물속의 커다란 그림자와 불룩한 등
 export function below(g, M, { k, time, end }) {
-  if (M.bite?.kind !== 'nessie' || (M.sub !== 'fight' && M.sub !== 'bite')) return;
+  if ((M.bite?.kind !== 'nessie' && !M.bite?.twin) || (M.sub !== 'fight' && M.sub !== 'bite')) return;
   const d = Math.max(0, M.dist ?? FIGHT.startDist), [x, y0] = end(d), y = y0 + 8 * k,
     up = Math.min(1, 0.5 + M.pull * 0.4 + Math.sin(time * 2) * 0.04), tall = 74 * k;
   g.save(); g.globalAlpha = Math.min(1, 0.3 + M.time * 0.35);

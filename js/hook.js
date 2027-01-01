@@ -68,6 +68,7 @@ export function hook({ game, muted, isReady }) {
     return hold(to.x > M.x ? 'right' : 'left');
   }
   function night(M, win) {
+    if (M.calm) return M.sub === 'ready' ? tap('a') : M.sub === 'part' ? tap('b') : null;
     if (M.sub === 'climb' || M.sub === 'stare') return null;   // 보고만 있는 장면
     const v = M.visitor, out = [], idle = M.sub === 'ready' || M.sub === 'after';
     if (win && v?.ghost && v.mode !== 'go' && v.x > 0.5) return M.inside ? null : tap('c');
@@ -79,7 +80,8 @@ export function hook({ game, muted, isReady }) {
       return i == null || i === M.pick || M.over ? tap('a') : tap('bait' + i);
     }
     if (M.sub === 'bite') return tap('a');
-    if (M.sub !== 'fight') return null;
+    if (M.sub === 'revive') return hold('a');
+    if (M.sub !== 'fight' || (win && M.warn())) return null;
     const b = M.bite;
     if (win && b.kind === 'guest' && M.time > 3 && M.cutOpen()) return tap('b');
     if (M.tension < 0.72 && !(M.pull > 0.7 && M.tension > 0.5)) out.push(hold('a'));
@@ -88,7 +90,7 @@ export function hook({ game, muted, isReady }) {
   window.__game = {
     version: 1,
     ready: isReady,
-    starts: () => STARTS,
+    starts: () => STARTS.filter((s) => s.id !== 'd3'),   // 지금 단계의 시작점은 둘까지. 셋째 날은 첫날에서 이어 간다
     state: () => ({
       phase: S.phase, at: S.at, step: S.phase === 'play' ? S.M.step() : S.phase, progress: S.M ? S.day * 1000 + S.M.progress() : 0,
       fails: S.fails, shake: S.shake, seed: S.seed, muted,

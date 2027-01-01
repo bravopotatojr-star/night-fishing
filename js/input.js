@@ -1,5 +1,5 @@
 // 키보드, 마우스, 터치, 패드를 같은 이름의 신호로 모은다
-import { makeStick } from './stick.js';
+import { haul, makeStick } from './stick.js';
 const KEYS = {
   Space: 'a', Enter: 'ok', KeyX: 'b', KeyC: 'c', ArrowDown: 'down', ArrowUp: 'up', ArrowLeft: 'left', ArrowRight: 'right', KeyA: 'left', KeyD: 'right',
   KeyB: 'book', Digit1: 'bait0', Digit2: 'bait1', Digit3: 'bait2',
@@ -24,11 +24,11 @@ function spin(x = 0, y = 0) {
   const raw = was === null ? 0 : stick.at - was, d = Math.atan2(Math.sin(raw), Math.cos(raw));
   stick.run = d * stick.run < 0 ? d : stick.run + d;
   stick.v += (d / dt - stick.v) * (1 - Math.exp(-dt / EASE));
-  return Math.abs(stick.run) < 1.2 ? 0 : Math.min(1, Math.abs(stick.v) / SPIN);
+  return Math.abs(stick.run) < 0.6 ? 0 : Math.min(1, Math.abs(stick.v) / SPIN);
 }
-export function listen({ press, letGo, side, menu, crank, paint, quiet }) {
+export function listen({ press, letGo, side, menu, crank, water, paint, quiet }) {
   addEventListener('keydown', (e) => { if (e.repeat) return; if (e.code === 'KeyP') paint(); if (e.code === 'KeyM') quiet(); });
-  const rod = makeStick(press), cut = { id: null, x: 0, y: 0 };   // cut: 끊기를 누르고 있는 손가락
+  const rod = makeStick(press, water), cut = { id: null, x: 0, y: 0 };   // cut: 끊기를 누르고 있는 손가락
   if (matchMedia('(pointer: coarse)').matches) by('touch');
   addEventListener('keydown', (e) => { const k = KEYS[e.code]; if (!k) return; e.preventDefault(); by('key'); if (!e.repeat) press(k, true); });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) press(k, false); });
@@ -52,33 +52,37 @@ export function listen({ press, letGo, side, menu, crank, paint, quiet }) {
     });
   }
   document.getElementById('view').addEventListener('pointerdown', (e) => {
+    const sub = e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.45 && water();   // 밤에 줄이 물에 있는 동안 왼쪽은 낚싯대다
+    if (sub === 'bite') { press('a', true); press('a', false); } if (['wait', 'bite', 'fight'].includes(sub)) { rod.grab(e, true); return; }
     if (e.pointerType !== 'mouse' && side(e.clientX) !== 'a') { if (e.clientX < innerWidth * 0.55) rod.grab(e, true); return; }   // 걸을 때 왼쪽은 조이스틱이다
     const k = e.button === 2 ? 'b' : side(e.clientX);   // 빈 곳: 낮에는 그쪽으로 걷고 밤에는 큰 단추
     down.set(e.pointerId, k); press(k, true);
   });
   addEventListener('pointerdown', (e) => by(e.pointerType === 'mouse' ? 'mouse' : 'touch'), true);
   addEventListener('pointermove', rod.move);
-  const lift = (e, off) => {
+  const up = (e, off) => {
     rod.drop(e); end(e); if (e.pointerId !== cut.id) return;
     cut.id = null; document.getElementById('b').classList.remove('on');
     if (!off && Math.hypot(e.clientX - cut.x, e.clientY - cut.y) < 40) { press('b', true); press('b', false); }
   };
-  addEventListener('pointerup', (e) => lift(e, false)); addEventListener('pointercancel', (e) => lift(e, true));
+  addEventListener('pointerup', (e) => up(e, false)); addEventListener('pointercancel', (e) => up(e, true));
   addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('blur', () => { down.clear(); rod.drop(); cut.id = null; letGo(); });
   const was = {};
   return function poll() {
     const p = [...navigator.getGamepads()].find(Boolean);
-    if (!p) { crank(0, 0, false); return; }
-    const now = {}, wind = spin(p.axes[2], p.axes[3]), view = !!p.buttons[8]?.pressed;
+    if (!p) { crank(0, 0, false, rod.lift()); return; }
+    const now = {}, wind = spin(p.axes[2], p.axes[3]), lift = haul(p.axes[0], p.axes[1]), view = !!p.buttons[8]?.pressed;
     if (view && !was.view) paint(); was.view = view;
     for (const [i, k] of Object.entries(PAD)) now[k] ||= p.buttons[i]?.pressed;
-    if (p.axes[0] < -0.4) now.left = true;
-    if (p.axes[0] > 0.4) now.right = true;
-    if (p.axes[1] < -0.6) now.up = true;
+    if (!water() || menu()) {   // 밤에는 왼쪽 스틱이 낚싯대다. 미끼는 십자키로만 고른다
+      if (p.axes[0] < -0.4) now.left = true;
+      if (p.axes[0] > 0.4) now.right = true;
+      if (p.axes[1] < -0.6) now.up = true;
+    }
     if (p.axes[1] > 0.6 && menu()) now.down = true;   // 걷다가 막대를 내려도 텐트에 들어가지 않게
-    if (wind > 0.2 || Object.values(now).some(Boolean)) by('pad');
-    crank(wind, stick.at || 0, document.body.dataset.by === 'pad');
+    if (wind > 0.2 || lift > 0.2 || Object.values(now).some(Boolean)) by('pad');
+    crank(wind, stick.at || 0, document.body.dataset.by === 'pad', Math.max(lift, rod.lift()));
     for (const k of Object.values(PAD)) { if (!!now[k] !== !!was[k]) press(k, !!now[k]); was[k] = now[k]; }
   };
 }

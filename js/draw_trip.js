@@ -11,7 +11,8 @@ import { PLACES, TRIP } from './world.js';
 
 export function drawTrip(g, S, w, h, time) {
   const M = S.M, k = Math.max(0.8, Math.min(1.4, Math.min(w * 1.2, h) / 560));
-  if (M.sub === 'vow') shop(g, M, w, h, time, k); else if (M.sub === 'map') map(g, M, S.world(), w, h, time, k); else arrive(g, M, w, h, time, k);
+  if (M.sub === 'vow') shop(g, M, w, h, time, k); else if (M.sub === 'map' || M.sub === 'back') map(g, M, S.world(), w, h, time, k);
+  else arrive(g, M, w, h, time, k);
   return w / 2;
 }
 // 도착한 곳의 마을: 그곳의 집과 말해 주는 사람, 그곳 차림을 한 나
@@ -129,10 +130,12 @@ function chart(s) {   // 움직이지 않는 바탕은 한 번만 그려 둔다
   put(q, 'serpent', 262 * s, 118 * s, 14 * s, { a: 0.9, flip: true });
   return sea;
 }
+const HOME = { at: [128, 36] };   // 처음 그 호수
 // 지도는 글자판 위쪽에 보인다. 고른 곳이 가운데에 오도록 천천히 밀려 간다
 function map(g, M, world, w, h, time, k) {
   const room = Math.max(90, (document.getElementById('shopTop').offsetTop || h * 0.5) - 4), s = Math.max(w / 360, (room + 20) / 104), x0 = w / 2 / s,
-    y0 = room / 2 / s, sel = PLACES[M.shop?.sel ?? 0], [a, b] = sel ? sel.at : [0, 20], want = [near(a, x0 - 180, 180 - x0), near(b + 4, LOW + y0,
+    y0 = room / 2 / s, sel = M.sub === 'back' ? HOME : PLACES[M.shop?.sel ?? 0], [a, b] = sel ? sel.at : [0, 20],
+    want = [near(a, x0 - 180, 180 - x0), near(b + 4, LOW + y0,
       TOP - y0)];
   eye = eye ? eye.map((v, i) => v + (want[i] - v) * 0.09) : want;
   const X = (v) => w / 2 + (v - eye[0]) * s, Y = (v) => room / 2 - (v - eye[1]) * s;
@@ -152,6 +155,9 @@ function map(g, M, world, w, h, time, k) {
     }
     if (p === sel) put(g, 'pin', x - 2 * k, y - z + 8 * k - Math.abs(Math.sin(time * 3)) * 6 * k, 28 * k);
   });
+  if (got.length === PLACES.length) { const x = X(HOME.at[0]), y = Y(HOME.at[1]), q = (time * 0.7) % 1; glow(g, x, y, 26 * k, '90,160,240', 0.8);
+    circ(g, x, y, 5 * k, '#2f6fb4'); g.strokeStyle = `rgba(47,111,180,${1 - q})`; g.lineWidth = 2.4 * k; g.beginPath(); g.arc(x, y, (6 + q * 22) * k, 0, 7);
+    g.stroke(); }   // 찍은 적 없는 젖은 점
   fade(g, -20, room - 34 * k, w + 40, 36 * k, 'rgba(14,10,9,0)', 'rgba(14,10,9,.96)'); box(g, -20, room + 1, w + 40, h, 'rgba(14,10,9,.96)');
     vignette(g, w, h, 0.35);
 }

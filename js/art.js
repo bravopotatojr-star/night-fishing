@@ -1,6 +1,7 @@
 // 묶음 그림(assets/art.webp)에서 조각을 꺼내 그린다. 파일 하나에 여러 장이 이어져 있다: 첫 장은 늘 쓰는 것, 뒤는 세계의 물고기와 곳마다의 장
 // 첫 장과 물고기 장이 오면 시작하고(그때까지는 #load가 덮는다), 뒤의 장은 처음 그리려 할 때 푼다. 아직 없는 조각은 그리지 않는다
 import { SHEETS, SPOTS } from './atlas.js';
+SPOTS.chamegi ??= SPOTS.jugeok;   // 채널메기 그림이 들어올 때까지 같은 강의 물고기로 보인다
 
 const pages = new Map(), used = new Map(), asked = new Set(), tones = new Map(), FILE = 'assets/art.webp', KEEP = 4;
 const ears = []; let bytes = null, got = 0;

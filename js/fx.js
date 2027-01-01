@@ -23,6 +23,7 @@ export function makeFx() {
     for (const w of words) w.t += dt;
     bits = bits.filter((b) => b.t < b.life); words = words.filter((w) => w.t < 1.1);
   };
+  F.mute = () => { words = []; };   // 먼저 뜬 글을 지운다
   F.clear = () => { bits = []; words = []; F.fly = F.outAt = null; F.hand = F.scare = 0; F.rope = null; F.bend = v = 0; F.swing = 9; };
   F.draw = (g, X = (x) => x, Y = (y) => y, k = 1) => {
     for (const b of bits) {

@@ -47,6 +47,11 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #left{text-align:left;text-indent:12px;border-radius:74px 0 0 74px}#right{text-align:right;border-radius:0 74px 74px 0}#walk #right{padding-right:12px}
 #knob{position:absolute;left:42px;top:42px;width:64px;height:64px;border-radius:50%;background:#5d5040;pointer-events:none}
 .drawn #knob{background:var(--disc) center/100% 100% no-repeat;filter:drop-shadow(0 4px 5px rgba(0,0,0,.6))}
+#walk.rod #right{color:transparent}#walk.rod #left{color:#ffd678;opacity:1}
+#pull{display:none;position:fixed;left:18px;bottom:calc(182px + env(safe-area-inset-bottom));font-size:16px;font-weight:bold;color:#cfe9ff;
+  text-shadow:0 1px 2px #000,0 0 6px #000;pointer-events:none}
+#pull.on{color:#ffd678}
+#local{margin:0 0 3px;font-size:.92em;font-weight:normal;line-height:1.4;color:#5b4a36}
 #walk.held #knob{filter:brightness(1.35) drop-shadow(0 4px 5px rgba(0,0,0,.6))}
 /* 감기 단추 둘레의 고리: 줄이 팽팽할수록 차오르고 붉어진다. 엄지에 가리지 않게 바깥에 그린다 */
 #a::before{content:"";position:absolute;inset:-11px;border-radius:50%;opacity:0;pointer-events:none;

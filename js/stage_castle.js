@@ -1,7 +1,7 @@
 // 네스호: 무너진 성의 돌 난간. 높은 곳에서 내려다보고, 물은 낮고, 하늘과 안개가 넓다. 네시가 솟으면 눈높이가 맞는다
 import { cover, put, strip, wide } from './art.js';
 import { backdrop } from './draw_world.js';
-import { afar } from './draw_nessie.js';
+import { afar, watch } from './draw_nessie.js';
 import { mist, nightLake, nightSky } from './scene.js';
 import { box, fade, glow, mirror, oval, seedy, slab } from './shapes.js';
 
@@ -22,7 +22,7 @@ export const CASTLE = {
       b.addColorStop(0, 'rgba(255,240,196,.95)'); b.addColorStop(1, 'rgba(255,240,196,0)'); g.fillStyle = b; g.beginPath(); g.moveTo(x, top - 2 * k);
       g.lineTo(x + l, top - 34 * k); g.lineTo(x + l, top + 30 * k); g.lineTo(x, top + 3 * k); g.fill(); g.restore(); }
     put(g, 'ns_light', x, y, tall); glow(g, x, top, 20 * k * (1 + 0.3 * Math.abs(Math.sin(a))), '255,236,180', 0.8 * dim);
-    if (!M.nes && M.bite?.kind !== 'nessie') afar(g, { w, y: wy + 8 * k, k, time });
+    if (M.watcher && M.bite?.twin && M.sub === 'fight') watch(g, M, P); else if (!M.nes && M.bite?.kind !== 'nessie') afar(g, { w, y: wy + 8 * k, k, time });
     for (let i = 0; i < 5; i++) mist(g, w * 1.1, wy - (i * 34 - 30) * k, k * (1.5 - i * 0.12), time * (0.7 + i * 0.16) + i * 41, 0.17);   // 층층이 지나는 안개
     if (dim < 1) box(g, -20, 0, w + 40, h + 20, `rgba(2,4,12,${(1 - dim) * 0.5})`);
   },

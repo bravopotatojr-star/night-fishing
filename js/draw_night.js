@@ -3,7 +3,8 @@ import { VISIT } from './rules.js';
 import { doll } from './doll.js';
 import { drawLine, strain } from './line.js';
 import { climb, eyes, inside, lunge, stare } from './scare.js';
-import { box, buoy, ease, fish, glow, guest, oval, put, slab, text } from './shapes.js';
+import { beast, tangle } from './draw_beast.js';
+import { box, buoy, circ, ease, fish, glow, guest, oval, put, slab, text } from './shapes.js';
 import { below, greet } from './draw_nessie.js';
 import { hands, mist, vignette } from './scene.js';
 import { stageOf, wear } from './stage.js';
@@ -11,25 +12,30 @@ import { clock, sky, still } from './sky.js';
 
 export function drawNight(g, S, w, h, time, fx) {
   const M = S.M, P = stageOf(M, w, h, time), { k, c, wy, gy, home, tip, tx, set } = P, hide = ease(M.hide), me = home + (tx - home) * hide;
-  const out = P.out = S.phase === 'over' || (M.over && M.over[0] === 'over'); P.dim = out ? 0.25 : 1 - M.seats * 0.16;
-  clock(M, time); set.back(g, P, M); hands(g, w, h, P.water, k, time, out ? 9 : M.seats * 2, P.down); set.trees?.(g, P, M);
+  const out = P.out = S.phase === 'over' || (M.over && M.over[0] === 'over'), pet = M.place?.beast,
+    sit = pet || M.calm ? 0 : M.seats; P.dim = out ? 0.25 : 1 - sit * 0.16;   // 마지막 밤과 괴담 없는 곳에서는 등불이 어두워지지 않는다
+  clock(M, time); set.back(g, P, M); hands(g, w, h, P.water, k, time, out && !pet ? 9 : sit * 2, P.down); set.trees?.(g, P, M);
   if (sky.dawn > 0.01) { g.globalCompositeOperation = 'screen'; box(g, -20, 0, w + 40, h, `rgba(150,96,84,${sky.dawn * 0.34 * P.dim})`);
     g.globalCompositeOperation = 'source-over'; }   // 새벽빛이 산과 물에도 든다
-  mist(g, w, wy, k, time, 0.1 + M.seats * 0.05);
+  mist(g, w, wy, k, time, 0.1 + sit * 0.05);
   if (M.place?.nessie) below(g, M, P);
   if (out) fx.outAt ??= time;
   const near = M.sub === 'fight' && M.dist < 0.35, calm = M.visitor || near ? Math.sin(time * 23) * 0.05 : Math.sin(time * 7) * 0.012;
-  if (!out) glow(g, P.lamp[0], P.lamp[1], Math.min(w, h) * (P.lamp[2] - M.seats * 0.1) * (1 + calm), P.lamp[3] || '255,170,80', 0.5);
+  if (!out) glow(g, P.lamp[0], P.lamp[1], Math.min(w, h) * (P.lamp[2] - sit * 0.1) * (1 + calm), P.lamp[3] || '255,170,80', 0.5);
   set.floor(g, P, M);
   if (fx.knock > 0) fx.knock -= 1 / 60;
   set.hut(g, P, fx.knock > 0 ? Math.sin(time * 70) * 3 * k : 0, hide > 0.5 ? 0.5 : 0);
   if (S.bag.set) buoy(g, w * 0.3, wy + 40 * k, k * 1.1, time, false);
   if (M.freed > 0 && M.freed < 7) {   // 보내 준 주인이 선착장 밑을 지나간다
     g.save(); g.beginPath(); g.rect(-20, wy + 24 * k, w + 40, h); g.clip(); g.globalAlpha = Math.min(0.9, M.freed, 7 - M.freed);
-    fish(g, 'juin', w * 1.1 - M.freed / 7 * (w * 1.15 + 330 * k), wy + 124 * k, 52 * k, false, time * 3); g.restore();
+    fish(g, 'juin', w * 1.1 - M.freed / 7 * (w * 1.15 + 330 * k), wy + 124 * k, 52 * k, false, time * 3);
+    if (M.young) fish(g, 'juin', w * 1.1 + 110 * k - M.freed / 7 * (w * 1.15 + 330 * k), wy + 92 * k, 20 * k, false, time * 4); g.restore();
   }
+  for (let i = 0; i < (M.lights || 0); i++) { const x = w * (0.5 + i * 0.045), y = wy - (3 + (i % 3) * 3) * k; glow(g, x, y, 16 * k, '255,214,130',
+    0.7); circ(g, x, y, 2 * k, '#fff0c0'); }   // 물속 마을에 하나씩 켜지는 불
   set.light(g, P, M);
-  for (let i = M.seats - 1; i >= 0; i--) {
+  if (pet) for (let i = 0; i < M.seats; i++) tangle(g, P.seat(i), gy, c);
+  else for (let i = M.seats - 1; i >= 0; i--) {
     oval(g, P.seat(i), gy + 2 * c, 20 * c, 3.5 * c, 'rgba(0,0,0,.5)');
     const lean = near ? (0.35 - M.dist) * 26 * k * Math.abs(Math.sin(time * 2.6 + i)) : Math.sin(time * 0.35 + i) * 2 * k;   // 다 끌려오면 어깨너머로 내다본다
     guest(g, P.seat(i) + lean, gy - (near ? 23 : 19) * c + Math.sin(time * 1.1 + i) * c, 20 * c,
@@ -42,15 +48,16 @@ export function drawNight(g, S, w, h, time, fx) {
     rot: -R.lean });
   if (M.nes) greet(g, M, P);
   drawLine(g, M, S, P, { me: at, hide, fx, R });
-  if (M.sub === 'climb') climb(g, M, P);
-  if (M.sub === 'stare') stare(g, M, P);
+  if (pet && (M.sub === 'climb' || M.sub === 'stare')) beast(g, pet[0], ...(P.hole || [P.near[0] + 24 * c, P.near[1] + 12 * c]), c * 1.1, time);
+  else if (M.sub === 'climb') climb(g, M, P);
+  if (!pet && M.sub === 'stare') stare(g, M, P);
   if (out) box(g, -20, 0, w + 40, h, 'rgba(1,3,10,.42)');
   set.front(g, P, M);
   fx.draw(g, undefined, undefined, k);
-  if (out && M.seats >= 3) eyes(g, { w, h, wy: P.water, k, time, since: time - fx.outAt });
+  if (out && !pet && M.seats >= 3) eyes(g, { w, h, wy: P.water, k, time, since: time - fx.outAt });
   if (hide > 0.3) inside(g, M, { w, h, k, time, a: Math.min(1, (hide - 0.3) * 1.6), fx });
-  vignette(g, w, h, Math.min(1, 0.5 + M.seats * 0.12 + (M.sub === 'fight' ? Math.max(0, M.tension - 0.6) * 0.8 : 0)));
-  if ((hide < 0.3 || M.sub === 'fight') && !P.show) trace(g, M, S, w, h, P.trace);
+  vignette(g, w, h, Math.min(1, 0.5 + sit * 0.12 + (M.sub === 'fight' ? Math.max(0, M.tension - 0.6) * 0.8 : 0)));
+  if (!M.calm && (hide < 0.3 || M.sub === 'fight') && !P.show) trace(g, M, S, w, h, P.trace);
   lunge(g, fx, w, h); still();
   return me;
 }
@@ -81,7 +88,7 @@ function foot() {   // 화면 아래의 막대(홈 표시줄)가 차지하는 �
 function trace(g, M, S, w, h, at) {
   if (!M.trace.length) return;
   const wide = w > h && w > 560, fight = M.sub === 'fight', low = foot();   // 왼손 자리와 미끼 칸과 오른쪽 세 단추를 비켜 놓는다. 세로에서는 세 단추 위
-  const from0 = Math.max(at ? at[0] : 0, fight ? (w > 780 ? 200 : 150) : M.canFeed() ? 412 : 344), to0 = Math.min(at ? at[1] : w,
+  const from0 = Math.max(at ? at[0] : 0, fight ? 184 : M.canFeed() ? 412 : 344), to0 = Math.min(at ? at[1] : w,
     w - (fight ? 216 : 132));
   const sw = wide ? Math.max(110, Math.min(520, to0 - from0)) : w - 40, sx = wide ? Math.max(from0, Math.min(to0 - sw, (w - sw) / 2)) : 20,
     sh = Math.min(72, h * (wide ? 0.12 : 0.085)), sy = h - low - (wide ? 44 : 248);

@@ -135,3 +135,19 @@ export function backdrop(g, M, { w, h, wy, k, time, dim, bare = false }) {
     put(g, n, w * 0.005, foot, Math.min(wy * 0.95, l * k), { rot: sway });
   if (dim < 1) box(g, -20, 0, w + 40, h + 20, `rgba(2,4,12,${(1 - dim) * 0.5})`);
 }
+// 코앞에 선 증기선: 창문의 손님이 모두 이쪽을 본다. 마지막에는 창 하나만 남는다
+function steamer(g, w, y, k, time, on, since) {
+  const s = k * 2.1, x = w * 0.52 + (1 - on) * w * 0.6, v = y + 14 * k, left = Math.max(1, 10 - Math.floor(Math.max(0, since - 2.4) * 2.6));
+  box(g, x, v - 26 * s, 260 * s, 26 * s, '#1f272d'); box(g, x, v - 26 * s, 260 * s, 4 * s, '#a5423a'); box(g, x + 8 * s, v - 52 * s, 240 * s, 25 * s,
+    '#5d686e'); box(g, x + 8 * s, v - 54 * s, 240 * s,
+    3 * s, '#9aa4a6');
+  for (let i = 0; i < 10; i++) {
+    const a = x + (16 + i * 22) * s, lit = i < left, b = v - 47 * s;
+    slab(g, a, b, 14 * s, 17 * s, 3 * s, lit ? '#c9f0dc' : '#20282e'); if (!lit) continue;
+    circ(g, a + 7 * s, b + 9 * s, 5 * s, '#12191d'); box(g, a + 2.5 * s, b + 12 * s, 9 * s, 5 * s, '#12191d');
+    for (const d of [5, 8.4]) box(g, a + d * s, b + 7.5 * s, 1.7 * s, 1.7 * s, '#e8fff4');
+    if (i === 0 && left === 1) { slab(g, a + s, b + 3 * s, 12 * s, 2 * s, s, '#e2b968'); slab(g, a + 4 * s, b - 0.5 * s, 6 * s, 4 * s, s, '#e2b968');
+      }   // 내 밀짚모자
+  }
+  glow(g, x + 120 * s, v - 40 * s, 150 * s, '190,240,220', 0.22 + 0.04 * Math.sin(time * 2));
+}

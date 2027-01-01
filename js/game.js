@@ -7,7 +7,8 @@ import { makeDive } from './dive.js';
 import { makeDeep } from './deep.js';
 import { STORY, ending } from './story.js';
 import { makeTrip } from './trip.js';
-import { LAST, PLACES, TRIP } from './world.js';
+import { makeLast } from './last.js';
+import { PLACES, TRIP } from './world.js';
 
 export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   const saved = store.get();
@@ -41,12 +42,16 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     say(text) { hush('user'); S.cap = { text, shown: 0, left: Math.max(MIN_TEXT_MS, [...text].length * MS_PER_CHAR) / 1000 }; },
     caught(id, cm) { const o = bag.fish[id] || [0, 0]; bag.fish[id] = [o[0] + 1, Math.max(o[1], cm)]; keep(); },
     next: night, end, home: title,
+    last() { place = null; S.fx.length = 0; S.M = makeLast({ io, lord: saved.world.lord }); S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK;
+      clear(); note('start', { at: S.at }); },
+    finale(head, line) { saved.world.last = true; keep(); show('end', head, line, '다시 물가로'); },
     depart(p) { place = p; baits = [...TRIP.baits]; bell = true; S.tries = 0; night(); note('start', { at: S.at }); },
     dive(day) { S.fx.length = 0; S.M = makeDive({ rand: rng(seed * 53 + S.day * 11), io, day: S.day }); S.M.from = day; clear(); },
     learn(n) { S.stories.village = Math.max(S.stories.village || 0, n); keep(); },   // 마을의 비밀: 1 들었다, 2 밝혔다
     risen() { bag.story.met = true; io.learn(1); end('clear', '물가에서 눈을 떴다. 바구니는 그대로 있다.'); },
     surface(dive) { S.fx.length = 0; S.M = dive.from; S.M.back(dive.got); keep(); clear(); },
   };
+  io.unsay = (text) => { if (S.cap?.text === text) hush('done'); };   // 그 말이 아직 떠 있으면 지운다
   function hush(by) { if (S.cap) note('text', { text: S.cap.text, ms: S.cap.shown * 1000, by }); S.cap = null; }
   function clear() { inp.a = inp.b = inp.c = inp.aHit = inp.bHit = inp.cHit = false; }
   function show(phase, head, line, ok) { hush('user'); S.phase = phase; S.panel = { head, line, ok }; S.lock = PANEL_LOCK; clear(); }
@@ -78,22 +83,22 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     baits = null; bag.haul.push(...S.M.haul); bag.follow = false;
     if (S.day < last) { keep(S.day + 1); show('clear', '아침이 왔다', line, `${DAYS[S.day + 1]}로`); } else {
       const [head, tale] = ending(bag.story, Object.keys(ASKS).filter((k) => bag.helped[k]).length);
+      if (saved.world) Object.assign(saved.world, { lord: bag.story.lord || null, last: false });   // 네 밤을 다시 하면 마지막 끝도 다시 정해진다
       keep('end'); show('end', head, `${tale} (모두 ${bag.earned}냥을 벌었다)`, '그런데…');
     }
   }
   // 넷째 날을 끝낸 뒤: 강태공이 되겠다며 세계로 떠난다. 도장은 저장에 남는다
   const roam = () => !!saved.world || saved.day === 'end';
   function travel() {
-    saved.world ||= { done: {} }; place = null; baits = null;
+    saved.world ||= { done: {} }; if (saved.world.lord === undefined) saved.world.lord = bag.story.lord || null; place = null; baits = null;
     Object.assign(bag, { set: null, follow: false, cake: 0, suit: false }); S.day = DAYS.length - 1; S.at = STARTS.at(-1).id;
     S.fx.length = 0; S.M = makeTrip({ io, world: saved.world, first: !saved.world.vowed, wet: bag.story.lord === 'took' });
     S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear();
   }
   function stamp(line) {
-    const done = saved.world.done, before = Object.keys(done).length; baits = null;
+    const done = saved.world.done; baits = null;
     done[place.id] = Math.max(done[place.id] || 0, S.M.kg); keep();
-    if (before < PLACES.length && Object.keys(done).length === PLACES.length) show('end', LAST[0], LAST[1], '처음으로');
-    else show('clear', `${place.name} 도장을 찍었다`, line, '세계 지도로');
+    show('clear', `${place.name} 도장을 찍었다`, line, '세계 지도로');
   }
   function title() { hush('user'); S.phase = 'title'; S.at = null; S.M = null; place = null; S.panel = null; S.lock = PANEL_LOCK; }
   function fresh(from) {
@@ -112,7 +117,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     else if (S.phase === 'title') fresh(due());
     else if (S.phase === 'over') { S.tries++; night(); note('start', { at: S.at }); }
     else if (S.phase === 'clear') { if (place) travel(); else begin(S.day + 1); }
-    else if (S.phase === 'end') { if (place) title(); else travel(); }
+    else if (S.phase === 'end') travel();
     else if (S.phase === 'book') book();
   }
   function book() {
@@ -129,7 +134,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     if (k === 'book') { if (down) book(); return; }
     if (S.phase === 'play' && S.M.shop && down) { S.M.shop.key(k); return; }
     if (S.phase === 'book' && down) { if (k === 'up' || k === 'down') S.scroll += k === 'up' ? -1 : 1; else if (k === 'c') book(); }
-    if (k === 'down') k = 'c';
+    if (k === 'down') { if (down && S.phase === 'play' && S.M.sub === 'fight') return; k = 'c'; }   // 싸울 때 ↓는 대 눕히기다. 텐트는 C
     if (k === 'trap') { if (down && S.phase === 'play' && S.M.kind === 'night') S.M.trap(); return; }
     if (S.phase === 'play') {
       const M = S.M;
@@ -145,8 +150,9 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     if (k === 'again' && S.phase === 'title' && S.lock <= 0) { io.sfx('tick'); fresh(0); return; }
     if (k === 'ok' || k === 'a') confirm();
   }
-  function crank(wind, turn, pad) { inp.wind = wind; inp.turn = turn; inp.pad = pad; }   // 패드의 오른쪽 스틱으로 릴을 돌린다
-  function letGo() { inp.a = inp.b = inp.c = false; inp.wind = 0; held.left = held.right = false; inp.dir = 0; }
+  // 패드: 오른쪽 스틱으로 릴을 돌리고, 왼쪽 스틱으로 낚싯대를 당긴다
+  function crank(wind, turn, pad, lift = 0) { inp.wind = wind; inp.turn = turn; inp.pad = pad; inp.lift = lift; }
+  function letGo() { inp.a = inp.b = inp.c = false; inp.wind = inp.lift = 0; held.left = held.right = false; inp.dir = 0; }
   function tick(dt) {
     clock += dt;
     S.shake = Math.max(0, S.shake - dt);   // 떨림을 줄이는 곳은 여기 하나뿐

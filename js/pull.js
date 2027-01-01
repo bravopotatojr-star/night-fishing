@@ -1,0 +1,81 @@
+// 줄 끝의 힘과 낚싯대: 달리기와 쉬기, 미리 까딱이는 예고, 버티기, 뛰기와 처박기, 발밑의 마지막 달리기, 당겼다 눕히기. 화면을 모른다
+import { FIGHT as F } from './rules.js';
+
+export const PULL = {
+  nudge: [0.3, 0.1],            // 달리기 전에 초릿대가 까딱이는 시간과 힘
+  tire: [1, 0.5],               // 한 번 달릴 때마다 지치는 만큼: 그냥, 세우고 버티면 더. 1보다 작으면 안 지치는 손님과 헷갈린다
+  brace: 0.5,                   // 끝까지 세우고 버티면 끌려가는 거리가 이만큼 준다
+  last: [0.3, 0.4, 12],         // 이만큼 가까워지면 마지막으로 날뛴다, 남는 지침, 이 크기부터
+  hop: [0.5, 1.1, 0.8, 0.14], // 뛸 확률, 떠 있는 시간, 그 안에 눕히면 산다, 세우고 있으면 멀어지는 거리
+  dive: 1.3, again: 0.25,       // 처박을 때 세우지 않으면 끌려가는 배, 이 밑으로 눕혀야 다음 당기기로 친다
+  lift: 0.2,                    // 세우는 동안 감는 힘
+};
+// 왼쪽 스틱, 손가락, 글쇠를 한 가지로. 패드에서는 스틱만 본다
+export const raise = (inp) => Math.max(inp.lift || 0, !inp.pad && inp.dir < 0 ? 1 : 0);
+
+export function makePull({ M, io, rand, late }) {
+  const between = ([a, b]) => a + (b - a) * rand();
+  let top = 0, gain = 0, held = 0, hopAt = 0, told = {};
+  const say = (k, s) => { if (!told[k]) { told[k] = true; io.say(s); } };
+  const P = { cast() { top = gain = held = hopAt = 0; M.hop = 0; }, strike(v) { M.lift = top = v; gain = 0; } };
+  function surge(b, near) {
+    b.i++; b.wear = b.i ? (b.wear || 0) + PULL.tire[0] + PULL.tire[1] * Math.min(1, held / Math.max(0.1, b.s?.dur || 1)) : 0; held = 0;
+    if (near) b.wear *= PULL.last[1];
+    const even = b.tells.includes('clock'), tired = b.tells.includes('same') ? 1 : b.tire ** b.wear, noise = 1 + (rand() * 2 - 1) * F.noise;
+    const long = 0.8 + rand() * 0.4, gap = between(F.gap), echo = b.tells.includes('echo');
+    b.s = { t: echo ? 0 : -PULL.nudge[0], hit: false, amp: b.amp * tired * noise, dur: b.dur * (even ? 1 : long), 
+      rest: Math.max(0.15, b.rest * (even ? 1 : gap) - (echo ? 0 : PULL.nudge[0])) };   // 예고는 쉬는 시간 안에서 한다. 박자가 흐려지지 않게
+    // 뛰는 것은 물고기뿐이다. 안 뛰었다고 손님은 아니다
+    b.s.hop = b.kind === 'fish' && b.fish.way === 'leap' && b.i > 0 && rand() < PULL.hop[0];
+  }
+  P.pulling = (dt, b, hold) => {
+    if (b.kind === 'thing') return F.thing + Math.sin(M.time * 3) * 0.01;
+    if (!b.s) surge(b);
+    if (late && b.kind === 'fish' && !b.last && b.i > 0 && M.dist < PULL.last[0] && b.fish.size >= PULL.last[2]) {
+      b.last = true; surge(b, true); say('last', '발밑에서 마지막 힘을 쓴다! 대를 세우고 버티자.');
+    }
+    const s = b.s;
+    if (b.tells.includes('echo') && !s.hit) {   // 감기 시작해야 따라 당긴다
+      b.held = hold ? (b.held || 0) + dt : 0;
+      if (b.held < F.echoWait) return 0;
+    }
+    if (s.t < 0) {   // 까딱: 곧 달린다
+      if (!s.hint) { s.hint = true; io.feel('nibble'); io.fx('tug', { amp: 0.2 }); }
+      s.t += dt; return PULL.nudge[1];
+    }
+    if (!s.hit) { s.hit = true; io.sfx('tug', s.amp); io.feel('tug', s.amp, s.dur * 500); io.fx('tug', { amp: s.amp }); }
+    s.t += dt;
+    const x = s.t / s.dur, pull = x < 1 ? s.amp * Math.min(1, Math.sin(Math.PI * x) * 1.6) : 0;
+    if (pull > 0.3) held += dt * M.lift;
+    if (b.fish.way === 'dive' && pull > 0.3) say('dive', '바닥으로 처박는다! 대를 세워 버티자.');
+    hop(dt, b, s);
+    if (s.t >= s.dur + (b.tells.includes('echo') ? F.echoRest : s.rest)) { surge(b); b.held = 0; }
+    return pull;
+  };
+  // 물고기가 뛰면 대를 숙여 줄을 늦춘다. 세우고 있으면 바늘이 헐거워진다
+  function hop(dt, b, s) {
+    if (s.hop && s.t > 0.12) { s.hop = false; hopAt = dt; b.judged = false; io.sfx('splash'); io.feel('land'); io.fx('tug', { amp: 1.3 });
+      say('hop', '뛰어오른다! 대를 숙이자.'); }
+    if (!hopAt) return;
+    hopAt += dt; M.hop = Math.min(1, hopAt / PULL.hop[1]);
+    if (!b.judged && hopAt > PULL.hop[2]) {
+      b.judged = true;
+      if (M.lift > 0.5) { M.dist += PULL.hop[3]; io.say('대를 세운 채라 바늘이 헐거워졌다. 뛸 때는 숙이자.'); io.sfx('no'); io.feel('no'); } else b.wear += 0.5;
+    }
+    if (hopAt > PULL.hop[1]) { hopAt = M.hop = 0; io.sfx('plop'); io.fx('tug', { amp: 1 }); }
+  }
+  // 달리는 힘에 끌려가는 빠르기. 세우고 버티면 줄고, 처박는 놈은 세우지 않으면 더 간다
+  P.away = (b) => F.run * M.pull * (1 - PULL.brace * M.lift) * (b.fish.way === 'dive' && M.lift < 0.5 && b.kind !== 'thing' ? PULL.dive : 1) + F.drift;
+  // 낚싯대를 세워 끌어오고, 눕히면서 감아 거둔다. 눕힐 때 감지 않으면 끌어온 만큼 도로 간다. 떠는 것은 치지 않는다
+  P.haul = (dt, inp, free, power) => {
+    const goal = free ? raise(inp) : 0, was = M.lift;
+    M.lift += Math.max(-dt / F.lower, Math.min(dt / F.raise, goal - was));
+    const up = Math.max(0, M.lift - was), down = Math.max(0, was - M.lift);
+    if (M.lift < PULL.again) top = M.lift;
+    if (M.lift > top) { const got = (M.lift ** 2 - top ** 2) * F.pump * (1 - 0.9 * Math.min(1, M.pull)); top = M.lift; gain += got; M.dist -= got; }
+    if (down && was > 0) { const back = gain * down / was; gain -= back; M.dist += back * (1 - Math.min(1, power * 1.4)); }
+    return { up, slow: up / dt * F.raise > 0.3 ? PULL.lift : 1,
+      load: M.lift * (F.liftHold + F.liftPull * M.pull) + (up / dt * F.raise) * F.jerk - (down / dt * F.lower) * F.bow };
+  };
+  return P;
+}

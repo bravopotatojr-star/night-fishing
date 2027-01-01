@@ -20,16 +20,18 @@ if (test) hook({ game, muted, isReady: () => isReady });
 const view = makeView(), panels = makePanels();
 const poll = listen({
   paint: panels.turn, quiet: panels.hush,
+  water: () => (S.phase === 'play' && S.M.kind === 'night' && !S.M.over ? S.M.sub : null),
   press: game.press, letGo: game.letGo, crank: game.crank, menu: () => S.phase === 'book' || !!S.M?.shop,
   side: (x) => (S.phase === 'play' && S.M.kind !== 'night' && !S.M.talk ? (x < view.meX() ? 'left' : 'right') : 'a'),
 });
+const sat = (M) => (M.place?.beast || M.calm ? 0 : M.seats);   // 겁나는 손님만 센다
 // 호수가 조용해지는 정도. 사람이 와도 똑같이 조용해져서 소리만으로는 가리지 못한다
 function hush() {
   const M = S.M, v = M?.kind === 'night' && M.visitor;
   if (M?.kind === 'deep') return M.sub === 'drag' ? 1 : 0.6;
   if (M?.kind !== 'night') return 0;
   if (M.over?.[0] === 'over' || v?.mode === 'peek') return 1;
-  return M.sub === 'climb' || M.sub === 'stare' ? 0.85 : v && v.mode === 'come' ? v.x * 0.7 : M.seats * 0.12;
+  return M.sub === 'climb' || M.sub === 'stare' ? 0.85 : v && v.mode === 'come' ? v.x * 0.7 : sat(M) * 0.12;
 }
 function mood() {
   const M = S.M;
@@ -37,7 +39,7 @@ function mood() {
   if (M?.kind === 'dive') return Math.min(1, 0.4 + M.y / 1800 + M.close * 0.4);
   if (M?.kind === 'trip') return 0;
   if (!M || M.kind === 'day') return M?.dusk() ? 0.2 : 0;
-  return Math.min(1, 0.25 + M.seats * 0.2 + (M.visitor ? 0.25 : 0) + (M.sub === 'fight' && M.dist < 0.35 ? 0.3 : 0));
+  return Math.min(1, 0.25 + sat(M) * 0.2 + (M.visitor ? 0.25 : 0) + (M.sub === 'fight' && M.dist < 0.35 ? 0.3 : 0));
 }
 function frame(t) {
   const dt = Math.min(0.05, last ? (t - last) / 1000 : 0);
