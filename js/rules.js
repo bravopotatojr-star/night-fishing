@@ -52,7 +52,8 @@ export const TELLS = {
 };
 
 export const FIGHT = {
-  wait: [1.0, 2.0], air: 0.55, nibble: [0, 1, 2], nibbleGap: [0.45, 0.9], early: 0.8, earlyAll: 2, window: 1.1, quick: 0.08, late: 0.06, startDist: 0.78,
+  wait: [1.0, 2.0], air: 0.55, nibble: { leap: [0, 1], dive: [2, 1.3], small: [2, 0.6], plain: [1, 1] }, nibbleGap: [0.45, 0.9], early: 0.8,
+    earlyAll: 2, window: 1.1, quick: 0.08, late: 0.06, startDist: 0.78,
     reel: 0.115, run: 0.17, drift: 0.012, creep: 0.05,
   // 낚싯대 당기기: 세우는 데 raise초, 눕히는 데 lower초. 한 번 세우면 pump만큼 끌려오고, 눕힐 때 감지 않으면 도로 간다
   raise: 0.45, lower: 0.5, pump: 0.11, liftHold: 0.1, liftPull: 0.3, jerk: 0.16, bow: 0.14,
@@ -84,7 +85,8 @@ export const DAY = {
 // 떡밥: 재료를 다섯까지 섞는다. best 물의 알맞은 양, near와 far 봐주는 폭, fussy 재료마다 줄어드는 폭, pour 1초에 붓는 양,
 // beat 한 박자(초), ok 박자를 봐주는 폭, casts 한 덩이로 몇 번. big과 rare는 떡밥 없이는 안 무는 물고기가 물 확률
 export const DOUGH = {
-  x: 500, best: 0.68, near: 0.088, fussy: 0.008, far: 0.17, pour: 0.5, beat: 0.8, ok: 0.17, casts: 2, wait: 0.7,
+  x: 500, best: 0.68, near: 0.088, fussy: 0.008, far: 0.17, pour: 0.5, beat: 0.8, ok: 0.17, casts: 2, wait: 0.7, balls: [0, 4, 4, 3, 3,
+    2],   // balls: 재료 가짓수마다 잘 되면 나오는 덩이
   items: [
     { name: '지렁이', line: '한 마리가 더 따라온다', does: { more: 0.6 } },
     { name: '산딸기', line: '아주 빨리 문다', does: { fast: 0.3 } },
@@ -126,6 +128,7 @@ export const TIPS = [
   { name: '미끼의 성격', text: '산딸기는 손님이 싫어하고, 반딧불이는 큰 고기도 손님도 좋아한다네.' },
   { name: '떡밥의 재료', text: '반딧불이를 넣으면 큰 놈이, 깻묵을 넣으면 귀한 놈이 온다네. 둘 다 떡밥이 없으면 안 무네.' },
   { name: '따라 하는 것', text: '내가 감을 때만 당기는 놈이 있네. 손을 떼면 조용해지지. 그건 끊게.' },
+  { name: '찌의 버릇', text: '대번에 쑥 들어가면 뛰는 놈, 천천히 두 번 건드리면 처박는 놈, 빠르게 두 번이면 잔챙이일세.' },
 ];
 // 손맛: 이름마다 [진동 시간 ms, 묵직한 모터, 잔떨림 모터, 잠깐 멈춤(초)]. 낮은 가볍고 밤은 묵직하다
 export const FEEL = {

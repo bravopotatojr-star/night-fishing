@@ -260,3 +260,5 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   #shop:not(.chart) #goods{gap:4px;width:100%}#shop:not(.chart) #goods button{min-height:84px;padding:4px 4px 6px;gap:0 4px;line-height:1.2}
   #shop:not(.chart) #goods canvas{width:26px;height:26px}#shop:not(.chart) #goods b,#shop:not(.chart) #goods i{font-size:14px;letter-spacing:-.5px}
   #shop:not(.chart) #goods span{letter-spacing:-.6px}}
+/* 작은 가로 휴대폰: 안내 글을 넓고 낮게 펴서 낚싯대 끝을 가리지 않는다 */
+@media (max-height:400px) and (max-width:760px) and (orientation:landscape){#msg{left:232px;right:96px;font-size:15px;line-height:1.35}}

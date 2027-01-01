@@ -75,7 +75,11 @@ export function makeTrip({ io, world, first, wet, seen, bag }) {
       if (was < fall && M.stab.t >= fall) { io.sfx('pin'); io.feel('rod'); io.shake(); }
       if (M.stab.t < land) return;
       const p = M.to; M.stab = null; M.shop = null; io.sfx('page');
-      talk('arrive', [...p.say.map((q, i) => [p.who, q, TONGUE[p.id].say[i], TONGUE[p.id].lang]), ['나', p.rule]]); return;
+      const say = p.say.map((q, i) => [p.who, q, TONGUE[p.id].say[i], TONGUE[p.id].lang]), h = hintOf(bag, p);
+      // 다시 온 곳에서는 한마디만 듣고 바로 간다. 내 말은 그곳에서 아직 모르는 것
+      if (world.done[p.id]) { world.calls = (world.calls || 0) + 1; talk('arrive', [say[world.calls % say.length],
+        ['나', h ? `아직 모르는 것: ${h}` : small(bag, p) || p.rule]]); return; }
+      talk('arrive', [...say, ['나', p.rule]]); return;
     }
     if (!M.talk || !inp.aHit) return;
     io.sfx('tick'); M.t = 0;

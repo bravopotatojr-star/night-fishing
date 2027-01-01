@@ -43,10 +43,15 @@ export function drawNight(g, S, w, h, time, fx) {
   for (let i = 0; i < (M.lights || 0); i++) { const x = w * (0.5 + i * 0.045), y = wy - (3 + (i % 3) * 3) * k; glow(g, x, y, 16 * k, '255,214,130',
     0.7); circ(g, x, y, 2 * k, '#fff0c0'); }   // 물속 마을에 하나씩 켜지는 불
   set.light(g, P, M);
+  if (M.sat?.length > 3) { const seat = P.seat; P.seat = (i) => seat(i * 0.67); }   // 넷이 다 오는 마지막 밤에는 조금씩 붙어 앉는다
   if (pet) for (let i = 0; i < M.seats; i++) tangle(g, P.seat(i), gy, c);
   else for (let i = M.seats - 1, tight = Math.max(0, 1 - (P.seat(0) - P.seat(1)) / (30 * c)); i >= 0; i--) {   // 자리가 좁으면(tight) 뒤의 손님이 어깨너머로 눈을 내민다
     oval(g, P.seat(i), gy + 2 * c, 20 * c, 3.5 * c, 'rgba(0,0,0,.5)');
     const lean = near ? (0.35 - M.dist) * 26 * k * Math.abs(Math.sin(time * 2.6 + i)) : Math.sin(time * 0.35 + i) * 2 * k;   // 다 끌려오면 어깨너머로 내다본다
+    const who = M.sat?.[i]; if (who) {   // 마지막 밤: 이름을 찾은 이는 제 모습으로 앉는다
+      if (who === 'lantern') glow(g, P.seat(i), gy - 26 * c, 46 * c, '255,176,96', 0.6);
+      doll(g, 'visitor', P.seat(i) + lean * 0.4, gy + 3 * c, 62 * c, { feet: true, shadow: false, dir: 1, breathe: time + i * 2, wear: 'vis_' + who });
+        continue; }
     guest(g, P.seat(i) + lean, gy - (near ? 23 : 19) * c + Math.sin(time * 1.1 + i) * c - i * tight * 24 * c, 20 * c,
       Math.sin(time * 0.9 + i * 2) > 0.97 ? 0.1 : near ? 1.4 : 1, i ? -tight * 0.9 : 0);
   }
@@ -73,7 +78,8 @@ export function drawNight(g, S, w, h, time, fx) {
   if (M.visitor?.dark && hide > 0.3) { box(g, -20, 0, w + 40, h, `rgba(2,3,12,${0.78 * hide})`); glow(g, w * 0.5, h * 0.4, 70 * k, '90,150,255',
     0.25 + 0.1 * Math.sin(time * 5)); }
   vignette(g, w, h, Math.min(1, 0.5 + sit * 0.12 + (M.sub === 'fight' ? Math.max(0, M.tension - 0.6) * 0.8 : 0)));
-  if (!M.calm && !(out && !pet && M.seats >= 3) && (hide < 0.3 || M.sub === 'fight') && !P.show && !(M.freed > 0 && M.freed < 7)) { g.save(); fx.flat?.();
+  if (!M.calm && !(out && !pet && M.seats >= 3) && (hide < 0.3 || M.sub === 'fight') && !P.show && !(M.freed > 0 && (M.freed < 7 || M.over))) { g.save();
+    fx.flat?.();
     fx.hud = trace(g, M, S, w, h, P.trace);
     g.restore(); }
   lunge(g, fx, w, h); still(); crowd(null);

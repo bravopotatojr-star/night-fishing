@@ -55,7 +55,8 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
       const sat = how === 'land'; saved.tasted = true; bag.follow = sat && 'first'; bag.gift = !sat; keep();
       show('clear', sat ? '그것이 뒤에 앉았다' : how === 'cut' ? '줄을 끊었다' : '그것이 줄을 놓았다',
         sat ? '돌아보지 않고 텐트까지 걸었다. 발소리가 하나 더 들렸다.' : '미끼가 그대로 떠올랐다. 줄 끝에 있던 것은 무엇이었을까?', '첫째 날로'); S.first = true; },
-    last() { place = null; S.fx.length = 0; S.M = makeLast({ io, lord: saved.world.lord, back: bag.back }); S.phase = 'play'; S.panel = null;
+    last() { place = null; S.fx.length = 0; S.M = makeLast({ io, lord: saved.world.lord, back: bag.back ||= {}, odd: bag.odd }); S.phase = 'play';
+      S.panel = null;
       S.lock = PANEL_LOCK;
       clear(); note('start', { at: S.at }); },
     finale(head, line) { saved.world.last = true; keep(); show('end', head, line, '다시 물가로'); },

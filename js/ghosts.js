@@ -33,7 +33,8 @@ const MORE = {
 };
 // 돌려줄 것: 귀신마다 못 떠나는 까닭이 하나 있다(gone의 말). 그것을 건져 온 밤에 숨어 있으면 저절로 건네고, 그이는 이름을 말하고 떠난다
 export const GIVE = {
-  well: { item: 'jar', name: '순이', line: '된장독을 천 밑으로 밀어 주었다. "…뚜껑이 덮여 있네." 한참 안고 있다가 이름을 말했다. "순이예요."',
+  well: { item: 'jar', name: '순이', here: '된장독을 곁에 놓아 주었다. "…뚜껑이 덮여 있네." 한참 안고 있다가 이름을 말했다. "순이예요."',
+    line: '된장독을 천 밑으로 밀어 주었다. "…뚜껑이 덮여 있네." 한참 안고 있다가 이름을 말했다. "순이예요."',
     seat: '순이가 앉았다. 손에서 된장 냄새가 난다.' },
   bride: { item: 'gate', name: '연화', line: '대문 한 짝을 밖에 세워 주었다. 끼익, 하고 열린다. "이제 나갈 수 있네요. 연화예요."', seat: '연화가 앉았다. 신을 두 짝 다 신었다.' },
   lantern: { item: 'naga', name: '막동이', line: '붉은 불씨가 떠올라 초롱으로 들어갔다. 젖은 초롱이 환하다. "막동이라고 합니다. 이제 길이 보입니다."',
@@ -46,11 +47,19 @@ export const GIVE = {
 export const givenTo = (bag, item) => { const k = Object.keys(GIVE).find((id) => GIVE[id].item === item && bag.back?.[id]); return k ? GIVE[k].name : ''; };
 // 첫 호수에 돌려줄 것이 내게 있나
 export const owed = (bag) => Object.keys(GIVE).find((id) => GIVE[id].seat && bag.odd?.[GIVE[id].item] && !bag.back?.[id]);
+// 이름을 말하고 떠난 이의 자리에 오는 이. 그 강의 말투는 남는다
+const NEXT = {
+  nile: [{ peek: '가르랑 소리가 텐트를 한 바퀴 돈다. 발소리는 없다.', lure: '"바스마는 잘 있어요. 나와서 같이 쓰다듬어요."', gone: '가르랑 소리가 강 쪽으로 멀어진다.' },
+    { peek: '모래 위에 고양이 발자국이 하나씩 생긴다. 텐트 앞에서 멎는다.', lure: '"야옹." 사람이 낸 소리다.', gone: '발자국이 물가에서 끝난다.' }],
+  missi: [{ peek: '"헨리 대신 왔습니다. 표는 안 봅니다." 빈 제복이 서 있다.', lure: '"그런데 짐이 하나 많으시네요. 나와서 세어 보시지요."', gone: '빈 제복이 모자를 고쳐 쓰고 간다.' },
+    { peek: '멀리서 트럼펫이 한 곡 울린다. 그 박자에 맞춰 천이 부푼다.', lure: '"신청곡 받습니다. 가까이 와서 말씀하세요."', gone: '마지막 음이 물 위에 오래 남는다.' }],
+};
 export const keyOf = (day, place) => (place ? place.id : day);
 export const ghostOf = (day, place, nth = 0, met = 0, back = {}) => {
   const g = place ? GHOSTS[place.id] || BASE : day === 3 ? LAST[Math.min(nth, 3)] : GHOSTS[day] || BASE, more = MORE[keyOf(day,
     place)], i = more ? met % (more.length + 1) : 0;
-  if (back[g.id]) return BASE;   // 이름을 말하고 떠난 이는 다시 오지 않는다. 모르는 이가 온다
+  if (back[g.id]) { const L = place && NEXT[place.id]; return L ? { ...BASE, knock: [2, 0.8], stay: 0.8, sfx: 'soft', ...L[met % L.length] } : BASE;
+    }   // 이름을 말하고 떠난 이는 다시 오지 않는다. 모르는 이가 온다
   return i ? { ...g, ...more[i - 1] } : g;
 };
 // 무섭지 않은 손님: 귀신처럼 그림자가 없지만 해코지하지 않는다. 숨으면 선물을 두고 가고, 맞이하면 장난을 친다
@@ -58,7 +67,8 @@ export const DOK = { come: '누가 콧노래를 부르며 온다. 그림자가 �
   play: ['도깨비다! 방망이로 물을 톡 치자 물고기가 바구니로 뛰어든다. +3칸', '도깨비다! "씨름 한 판!" 내가 이겼다. 미끼를 한 줌 내놓고 간다.', '도깨비다! 미끼 통을 뒤섞어 놓고 배를 잡고 웃는다.'] };
 // 편안한 밤에 찾아오는 이
 export const WARM = { home: ['상점 아저씨가 뜨거운 어묵 국물을 들고 왔다. 둘이서 말없이 찌를 본다. 미끼도 한 줌 주고 간다.', '별똥별이 떨어진다. 하나, 둘… 세다가 그만두었다.'],
-  away: ['지나가던 이가 뜨거운 차를 따라 주고 간다. 말은 안 통해도 맛있다. 미끼도 한 줌 준다.', '별똥별이 떨어진다. 어디서 보아도 같은 하늘이다.'] };
+  away: ['지나가던 이가 뜨거운 차를 따라 주고 간다. 말은 안 통해도 맛있다. 미끼도 한 줌 준다.', ['별똥별이 떨어진다. 어디서 보아도 같은 하늘이다.', '별똥별이 물에 먼저 비쳤다. 고개를 들었을 때는 이미 없었다.',
+    '별똥별 하나. 소원 대신 횟집 불이 켜져 있을까 생각했다.', '별똥별이 길게 떨어졌다. 옆에서 누가 "아" 하고 말한 것 같다.']] };
 /* 그 밤의 기분. 첫 호수는 정해져 있다: 배우는 밤, 우스운 밤, 편안하다가 물에 끌려가는 밤, 무서운 밤. 여행지는 갈 때마다 다르다 */
 export function moodOf({ day, place, rand, seen }) {
   if (!place) return ['fear', 'odd', 'calm', 'fear'][day];

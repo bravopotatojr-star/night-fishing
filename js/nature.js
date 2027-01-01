@@ -31,7 +31,7 @@ export function wild(id, hush = 0, rain = false) {
   const still = 1 - hush * 0.9, to = (g, v) => g.setTargetAtTime(v, t, 0.9), [bug, frog, wave, wind, stream] = P || [0, 0, 0, 0, 0];
   to(parts.wave, wave * 0.12 * still); to(parts.wind, wind * 0.17); to(parts.stream, stream * 0.11 * still); to(parts.rain, rain ? 0.13 : 0);
   if (bug && hush < 0.25 && t > chirp) {   // 귀뚜라미는 세 번에서 다섯 번을 잇달아 비빈다
-    const f = 3900 + R() * 700, n = 3 + Math.floor(R() * 3), pan = R() * 1.6 - 0.8, v = (0.014 + R() * 0.02) * bug; for (let i = 0; i < n;
+    const f = 3900 + R() * 700, n = 3 + Math.floor(R() * 3), pan = R() * 1.6 - 0.8, v = (0.021 + R() * 0.03) * bug; for (let i = 0; i < n;
       i++) pip(f, t + i * 0.062, 0.045, v, pan);
     chirp = t + 0.35 + R() * 1.5 / bug;
   }

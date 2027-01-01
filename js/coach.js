@@ -23,7 +23,7 @@ const LESSONS = [
   { id: 'reel', key: 'reel', at: 'a', say: '물고기가 쉴 때 감는다. 세게 당기면 손을 뗀다.', when: (S) => n0(S) && S.M.sub === 'fight', hush: true,
     still: true,
     done: (S, o, dt) => (o.n = (o.n || 0) + (S.M.reeling ? dt : 0)) > 1.6 },
-  { id: 'pull', key: 'pull', at: 'walk', say: '세게 당기면 낚싯대를 세워 버틴다.', hush: true, sec: 14,
+  { id: 'pull', key: 'pull', at: 'walk', say: '세게 당기면 낚싯대를 세워 버틴다.', hush: true, sec: 8,
     when: (S) => night(S) && (S.day > 0 || S.M.place) && S.M.sub === 'fight',
     done: (S, o, dt) => (o.n = (o.n || 0) + (S.M.lift > 0.5 ? dt : 0)) > 0.7 },
   { id: 'slide', say: '한 손으로는 감기를 누른 채 엄지를 위로 밀면 대가 선다. 되돌리면 감긴다.', hush: true, sec: 8,
@@ -43,7 +43,7 @@ const LESSONS = [
     still: (S, o) => S.M.seats > o.seats },
   { id: 'book', key: 'book', say: '잡은 물고기는 사전에 적힌다. 낮에는 언제든 펼쳐 볼 수 있다.', when: (S) => day(S) && S.day === 1, sec: 6 },
   { id: 'shop', line: true, say: '칸을 골라 산다. 낚시 팁은 날마다 하나 공짜로 들려준다네.', when: (S) => S.M.kind === 'day' && !!S.M.shop && !S.M.shop.bench, sec: 6 },
-  { id: 'dough', line: true, say: '무엇을 넣느냐에 따라 오는 것이 다르다. 크고 귀한 물고기는 떡밥에만 온다.', when: (S) => S.M.kind === 'day' && !!S.M.shop?.bench, sec: 7 },
+  { id: 'dough', line: true, say: '적게 섞으면 여러 덩이, 많이 섞으면 효과가 여럿이다. 크고 귀한 물고기는 떡밥에만 온다.', when: (S) => S.M.kind === 'day' && !!S.M.shop?.bench, sec: 7 },
   { id: 'dive', key: 'walk', say: '숨이 다 닳기 전에 떠오르자. 하얀 것이 다가오면 멀리 비킨다.', when: (S) => S.M.kind === 'dive', sec: 6 },
 ];
 let taught = []; try { taught = JSON.parse(localStorage.getItem(NAME)) || []; } catch { /* 저장을 못 하면 다시 알려 준다 */ }

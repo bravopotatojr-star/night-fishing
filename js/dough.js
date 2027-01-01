@@ -8,7 +8,7 @@ export function makeBench({ M, bag, io, start }) {
   let lock = 0.3;
   W.items = () => [
     ...D.items.map((o, i) => ({ kind: 'mix', i, name: o.name, line: o.line, state: mix[i] ? '넣음' : `${have(i)}개`, on: mix[i], off: !have(i), price: 0 })),
-    { kind: 'knead', name: '반죽하기', line: many() ? `재료 ${many()}가지` : '재료를 먼저 넣자', price: 0, off: !many() },
+    { kind: 'knead', name: '반죽하기', line: many() ? `재료 ${many()}가지 · ${D.balls[many()]}덩이까지` : '재료를 먼저 넣자', price: 0, off: !many() },
     { kind: 'leave', name: '나가기', line: '다음에 만들자', price: 0 },
   ];
   function pick(i) {
@@ -61,11 +61,11 @@ export function makeDough({ M, bag, io, mix, done }) {
     if (ok) Q.hit++;
     io.sfx('knead', ok ? 1 : 0.4); io.feel(ok ? 'knead' : 'digMiss'); io.fx('knead', { ok });
     if (Q.n < Q.beats) return;
-    const good = Q.water * 0.2 + Q.hit / Q.beats * 0.6, balls = good > 0.78 ? 3 : good > 0.42 ? 2 : 1;
+    const good = Q.water * 0.2 + Q.hit / Q.beats * 0.6, top = D.balls[kinds], fine = good > 0.78, balls = fine ? top : good > 0.42 ? Math.max(1, top - 1) : 1;
     mix.forEach((on, i) => { if (!on) return; if (i < 4) M.baits[i]--; else bag.cake--; });
     bag.feed = { mix: [...mix], n: balls };
-    io.sfx(balls === 3 ? 'sold' : 'pick'); io.feel('berryAll');
-    io.say(`떡밥 ${balls}덩이! ${balls === 3 ? '찰지게 잘 되었다.' : balls === 2 ? '쓸 만하다.' : '조금 부스러졌다.'} 밤에 던지자.`);
+    io.sfx(fine ? 'sold' : 'pick'); io.feel('berryAll');
+    io.say(`떡밥 ${balls}덩이! ${fine ? '찰지게 잘 되었다.' : good > 0.42 ? '쓸 만하다.' : '조금 부스러졌다.'} 밤에 던지자.`);
     done();
   }
   Q.tick = (dt, inp) => { if (Q.phase === 'pour') pour(dt, inp.a, inp.aHit); else knead(dt, inp.aHit); };

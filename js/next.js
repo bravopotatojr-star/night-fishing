@@ -20,11 +20,12 @@ export function hintOf(bag, place) {
 export function small(bag, place) { const f = !hintOf(bag, place) && place.fish.find((q) => !isGrand(q, bag.fish[q.id]));
   return f ? `${f.name}, 아직 작은 것만 만났다. ${grandOf(f)}cm부터 큰 놈이다.` : ''; }
 // 첫 호수의 누가 찾던 것이 내 가방에 있다
-export function owing(bag) { const id = owed(bag); return id ? `첫 호수에 이것을 찾던 이가 있다: ${oddOf(GIVE[id].item).name}.` : ''; }
+export function owing(bag, id = owed(bag)) { return id ? `첫 호수에 이것을 찾던 이가 있다: ${oddOf(GIVE[id].item).name}.` : ''; }
 // 밤을 넘긴 뒤에 붙이는 말. 첫 호수에서는 다음 밤에 정말 만날 것만 말한다
 export function after(bag, place, day) {
-  if (place) { const s = hintOf(bag, place), id = owed(bag), last = small(bag, place);
-    if (id && oddAt(place.id)?.id === GIVE[id].item) return ' ' + owing(bag);   // 그 물건을 얻은 곳에서만 말한다
+  if (place) { const s = hintOf(bag, place), last = small(bag, place),
+      id = Object.keys(GIVE).find((k) => GIVE[k].seat && GIVE[k].item === oddAt(place.id)?.id && bag.odd?.[GIVE[k].item] && !bag.back?.[k]);
+    if (id) return ' ' + owing(bag, id);   // 그 물건을 얻은 곳에서만 말한다
     return s ? ` 아직 모르는 것 하나: ${s}` : last && ' ' + last; }
   const seen = day === 0 ? bag.odd?.me && bag.odd?.hook : bag.odd?.moon;
   return HOME[day] && !seen ? ' ' + HOME[day] : '';
