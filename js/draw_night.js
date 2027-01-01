@@ -46,7 +46,7 @@ export function drawNight(g, S, w, h, time, fx) {
   }
   visitor(g, M, gy + 3 * c, home, c, time);
   const R = strain(M, fx, time), at = me + R.slide * c;   // 줄에 맞서 뒤로 기대고, 세게 당기면 조금씩 끌려간다
-  const hung = M.sub === 'hooked'; if (hung) hooked(g, M, { x: at, y: gy + 3 * c, c, w, h, time, wear: wear(M.place, 'me'), k });
+  const hung = M.sub === 'hooked'; if (hung) fx.fly = null; if (hung) hooked(g, M, { x: at, y: gy + 3 * c, c, w, h, time, wear: wear(M.place, 'me'), k });
   rising(g, M, P.splash(Math.max(0, M.dist), R.side), k, time, fx);
   if (hide < 0.97 && !hung) doll(g, 'hero', at, gy + 3 * c, 62 * c, { dir: hide > 0 && M.inside ? -1 : 1, breathe: time, wear: wear(M.place, 'me'),
     walk: hide > 0 ? { beat: 0.18, pace: (home - tx) / VISIT.hide, sum: time } : null,
@@ -67,7 +67,7 @@ export function drawNight(g, S, w, h, time, fx) {
   if (M.visitor?.dark && hide > 0.3) { box(g, -20, 0, w + 40, h, `rgba(2,3,12,${0.78 * hide})`); glow(g, w * 0.5, h * 0.4, 70 * k, '90,150,255',
     0.25 + 0.1 * Math.sin(time * 5)); }
   vignette(g, w, h, Math.min(1, 0.5 + sit * 0.12 + (M.sub === 'fight' ? Math.max(0, M.tension - 0.6) * 0.8 : 0)));
-  if (!M.calm && (hide < 0.3 || M.sub === 'fight') && !P.show) trace(g, M, S, w, h, P.trace);
+  if (!M.calm && !(out && !pet && M.seats >= 3) && (hide < 0.3 || M.sub === 'fight') && !P.show) trace(g, M, S, w, h, P.trace);
   lunge(g, fx, w, h); still(); crowd(null);
   return me;
 }
@@ -81,7 +81,8 @@ function visitor(g, M, y, home, c, time) {
   oval(g, x + 6 * c, y + 3 * c, 46 * c, 7 * c, 'rgba(255,200,124,.42)');   // 초롱이 비춘 널빤지
   if (v.shadow) { oval(g, x - 4 * c, y + 3 * c, 32 * c, 6.5 * c, 'rgba(4,3,6,.6)'); oval(g, x - 4 * c, y + 3 * c, 26 * c, 5 * c, 'rgba(4,3,6,.75)'); }
     // 그림자가 없으면 발밑이 훤하다
-  doll(g, 'visitor', x, y, hgt, { feet: v.feet, shadow: false, dir, breathe: time, wear: has(v.look) ? v.look : wear(M.place, 'vis'),
+  doll(g, 'visitor', x, y, hgt, { feet: v.feet, shadow: false, dir, breathe: time, wear: has(v.look) ? v.look : wear(M.place,
+    'vis'), garb: has(v.look) ? null : v.look.slice(4),
     walk: moving && v.feet ? { beat: 0.55, pace: (home - 20 * c) / (v.mode === 'go' ? VISIT.back : VISIT.walk), at: v.step } : null });
   if (bad) for (const d of [0.02, 0.2]) { const ex = x + dir * d * hgt, ey = y - lift - hgt * 0.72; box(g, ex - 4 * c, ey, 8 * c, 8 * c, '#020206');
     box(g, ex - 2.5 * c, ey + 7 * c, 2 * c, (8 + Math.sin(time * 1.4 + d * 9) * 4) * c, '#020206'); }

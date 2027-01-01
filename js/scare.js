@@ -20,7 +20,7 @@ export function inside(g, M, { w, h, k, time, a, fx }) {
   g.save(); g.globalAlpha = a; g.translate(shiver, 0);
   cover(g, has(wear(M.place, 'in')) ? wear(M.place, 'in') : 'canvas', -30, -4, w + 60, h + 14, 0.5, 0.6, 1.05 + Math.sin(time * 0.7) * 0.006);
   glow(g, cx + w * 0.04, h * 0.56, Math.max(w, h) * 0.5, '255,150,70', 0.44 * dimmer);
-  if (v) shade(g, v, { wear: wear(M.place, 'vis'), w, h, cx, floor, time, peek, k });
+  if (v) shade(g, v, { wear: has(v.look) ? v.look : wear(M.place, 'vis'), garb: has(v.look) ? null : v.look.slice(4), w, h, cx, floor, time, peek, k });
   for (const s of [-1, 1]) {   // 양옆의 어둠
     const l = g.createLinearGradient(cx + s * w * 0.18, 0, cx + s * w * 0.56, 0); l.addColorStop(0, 'rgba(4,4,8,0)');
       l.addColorStop(1, 'rgba(4,4,8,.92)');
@@ -42,17 +42,17 @@ export function inside(g, M, { w, h, k, time, a, fx }) {
   g.restore();
 }
 const cloth = document.createElement('canvas');   // 천에 비칠 그림자를 먼저 그려 두는 작은 자리
-function shade(g, v, { wear: cloak, w, h, cx, floor, time, peek, k }) {
+function shade(g, v, { wear: cloak, garb, w, h, cx, floor, time, peek, k }) {
   const near = peek ? 1 + 0.16 * ease((4.8 - v.t) / 4.8) : 0.45 + 0.55 * ease(v.x), tall = h * 0.5 * near, x = cx + (v.x - 1) * w * 0.42;
   const going = v.mode === 'go', moving = going || v.mode === 'come', lean = peek ? ease((4.2 - v.t) / 3) * 0.34 : 0, S = 260;
   glow(g, x, floor - tall * 0.5, tall * 0.9, '255,190,110', peek ? 0.16 : 0.4);
-  cloth.width = 420; cloth.height = 340;   // 너비를 다시 넣으면 비워진다
+  cloth.width = 420; cloth.height = 380;   // 너비를 다시 넣으면 비워진다
   // 발이 있으면 다리로 걷고, 발이 없으면 다리 없이 떠서 미끄러진다: 밖에서 본 단서와 같아야 한다
-  doll(cloth.getContext('2d'), 'visitor', 210, 325, S, { feet: v.feet, shadow: false, rot: lean, dir: going ? -1 : 1, breathe: time, tone: '#060305',
-    wear: cloak,
+  doll(cloth.getContext('2d'), 'visitor', 210, 365, S, { feet: v.feet, shadow: false, rot: lean, dir: going ? -1 : 1, breathe: time, tone: '#060305',
+    wear: cloak, garb,
     walk: moving && v.feet ? { beat: 0.55, pace: Math.max(w * 0.42 / (going ? VISIT.back : VISIT.walk) / tall, 0.5) * S, at: v.step } : null });
   for (const [f, a] of [[1.07, 0.22], [1.03, 0.3], [1, 0.84]]) {   // 번진 가장자리
-    const z = tall / S * f; g.save(); g.globalAlpha *= a; g.drawImage(cloth, x - 210 * z, floor - 325 * z, 420 * z, 340 * z); g.restore();
+    const z = tall / S * f; g.save(); g.globalAlpha *= a; g.drawImage(cloth, x - 210 * z, floor - 365 * z, 420 * z, 380 * z); g.restore();
   }
   if (!peek) return;
   const reach = ease((3.6 - v.t) / 2.4);   // 팔이 천천히 길어진다

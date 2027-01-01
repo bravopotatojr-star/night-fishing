@@ -56,7 +56,7 @@ function turn(s, deep = 0) {
       ? `「${r}」` : quote[1] + r + quote[3]; }
   const neat = fit(m, deep, false); if (neat != null) return neat;
   for (let i = m.length - 1; i > 0; i--) {   // 여러 글이 이어진 것: 앞에서부터 가장 길게 맞는 만큼
-    if (!/[.!?…"”\u2069\n,·:)]/.test(m[i - 1]) && !/^근 /.test(m.slice(i - 1)) && m[i] !== '·' && m[i] !== '(' && m[i] !== '\n') continue;
+    if (!/[.!?…"”\u2069\n,·:)]/.test(m[i - 1]) && !/^칸 /.test(m.slice(i - 1)) && m[i] !== '·' && m[i] !== '(' && m[i] !== '\n') continue;
     const a = m.slice(0, i), b = m.slice(i); if (!HAN.test(a) && !/\s/.test(b[0])) continue;
     const list = a.at(-1) === ',', c = list ? a.slice(0,
       -1) : a.trim(), x0 = !HAN.test(a) ? a : exact.get(c) ?? (/^[\u2068"]/.test(c) || forms.some((f) => f.re.test(c)) ? turn(c, deep + 1) : null);

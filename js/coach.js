@@ -16,7 +16,8 @@ const LESSONS = [
   { id: 'more', say: '지렁이는 가운데를 찌르고, 산딸기는 떨어질 때 받는다. 해 질 녘에는 반딧불이가 나온다.', when: d0, sec: 7 },
   { id: 'dock', key: 'a', say: '다 모았으면 선착장에서 바로 밤낚시를 시작할 수 있다.', when: (S) => d0(S) && S.M.picked > 4, sec: 7 },
   { id: 'cast', key: 'a', at: 'a', say: '아래에서 미끼를 고르고 물로 던지자.', when: (S) => n0(S) && idle(S), done: (S) => S.M.sub === 'wait' },
-  { id: 'wait', say: '찌를 보자. 톡톡 건드릴 때는 참고, 쑥 들어갈 때를 기다린다.', hush: true, when: (S) => n0(S) && S.M.sub === 'wait', done: (S) => S.M.sub === 'bite' },
+  { id: 'wait', say: (S) => (S.M.hasty > 2 ? '손을 떼고 찌만 보자. 쑥 들어가면 그때 한 번!' : '찌를 보자. 톡톡 건드릴 때는 참고, 쑥 들어갈 때를 기다린다.'),
+    hush: true, when: (S) => n0(S) && S.M.sub === 'wait', done: (S) => S.M.sub === 'bite' },
   { id: 'strike', key: 'a', at: 'a', say: '찌가 들어갔다. 지금 챔질!', hush: true, when: (S) => n0(S) && S.M.sub === 'bite',
     done: (S) => S.M.sub === 'fight', hold: 'nightbite' },
   { id: 'reel', key: 'reel', at: 'a', say: '물고기가 쉴 때 감는다. 세게 당기면 손을 뗀다.', when: (S) => n0(S) && S.M.sub === 'fight', hush: true,
@@ -25,15 +26,19 @@ const LESSONS = [
   { id: 'pull', key: 'pull', at: 'walk', say: '세게 당기면 낚싯대를 세워 버틴다.', hush: true, sec: 14,
     when: (S) => night(S) && (S.day > 0 || S.M.place) && S.M.sub === 'fight',
     done: (S, o, dt) => (o.n = (o.n || 0) + (S.M.lift > 0.5 ? dt : 0)) > 0.7 },
+  { id: 'slide', say: '한 손으로는 감기를 누른 채 엄지를 위로 밀면 대가 선다. 되돌리면 감긴다.', hush: true, sec: 8,
+    when: (S) => document.body.dataset.by === 'touch' && night(S) && (S.day > 0 || S.M.place) && S.M.sub === 'fight' && S.M.n > 0 },
   { id: 'cut', key: 'cut', at: 'b', say: (S) => (S.M.bite?.tells[0] === 'comes'
     ? '이상하다. 손을 떼도 스스로 다가온다. 물고기가 아닌 것 같으면 줄을 끊자.'
     : S.M.bite?.tells[0] === 'clock'
     ? '이상하다. 쉬는 때가 시계처럼 똑같다. 물고기가 아닌 것 같으면 줄을 끊자.' : '이상하다. 지치지도 않고 똑같이 당긴다. 물고기가 아닌 것 같으면 줄을 끊자.'),
     when: (S) => n0(S) && S.M.sub === 'fight' && S.M.bite.kind === 'guest' && S.M.time > 5 && S.M.cutOpen(),
       done: (S) => S.M.sub !== 'fight' && S.M.last?.how === 'cut' },
-  { id: 'tent', key: 'tent', at: 'c', say: '누가 온다. 초롱 밑의 발과 그림자를 보자. 없으면 텐트에 숨는다.', when: (S) => night(S) && S.M.visitor?.mode === 'come' && !S.M.inside,
+  { id: 'tent', key: 'tent', at: 'c', say: '누가 온다. 초롱 밑의 발과 그림자를 보자. 없으면 텐트에 숨는다.',
+    when: (S) => night(S) && S.M.visitor?.mode === 'come' && !S.M.inside && (!S.M.place || !!S.M.place.ghosts),
     done: (S) => S.M.inside },
-  { id: 'hide', say: '발소리가 멀어지면 나간다.', when: (S) => night(S) && S.M.inside && !!S.M.visitor, done: (S) => !S.M.visitor },
+  { id: 'hide', say: '그림자가 작아지면 나간다.', when: (S) => night(S) && S.M.inside && !!S.M.visitor, done: (S) => !S.M.visitor,
+    still: (S, o) => S.M.seats > o.seats },
   { id: 'book', key: 'book', say: '잡은 물고기는 사전에 적힌다. 낮에는 언제든 펼쳐 볼 수 있다.', when: (S) => day(S) && S.day === 1, sec: 6 },
   { id: 'shop', line: true, say: '칸을 골라 산다. 낚시 팁은 날마다 하나 공짜로 들려준다네.', when: (S) => S.M.kind === 'day' && !!S.M.shop && !S.M.shop.bench, sec: 6 },
   { id: 'dough', line: true, say: '재료를 다섯 가지까지 넣고 반죽하자. 크고 귀한 물고기는 떡밥에만 온다.', when: (S) => S.M.kind === 'day' && !!S.M.shop?.bench, sec: 7 },
@@ -63,13 +68,14 @@ export function makeCoach() {
       S.hold = ''; if (S.phase !== 'play' || !S.M) { paint('', ''); light(null); now = null; return; }
       if (bye > 0) { bye -= dt; now = null; light(null); paint('배우기를 껐다. 사전에서 다시 켤 수 있다.', ''); return; }
       if (ok > 0) { ok -= dt; if (ok > 0 && S.M.sub !== 'bite') return; }
-      if (now && now.done?.(S, o, dt)) { taught.push(now.id); keep(); const calm = now.still; now = null; light(null); shut = 0; if (!calm) { ok = 0.5;
+      if (now && now.done?.(S, o, dt)) { taught.push(now.id); keep(); const calm = typeof now.still === 'function' ? now.still(S, o) : now.still;
+        now = null; light(null); shut = 0; if (!calm) { ok = 0.5;
         paint('좋아!', ''); return; } }
       if (now && (!now.when(S) || (now.sec && (seen[now.id] = (seen[now.id] || 0) + dt) > now.sec))) { if (now.sec
       && seen[now.id] > now.sec) { taught.push(now.id); keep(); } now = null; }
-      if (!now) { now = LESSONS.find((l) => !taught.includes(l.id) && l.when(S)) || null; if (now) o = { t: 0, x: S.M.x };
+      if (!now) { now = LESSONS.find((l) => !taught.includes(l.id) && l.when(S)) || null; if (now) o = { t: 0, x: S.M.x, seats: S.M.seats };
         if (now?.line) { S.M.shop.line = now.say; taught.push(now.id); keep(); now = null; } }   // 상점에서는 상점의 글판에 적는다
-      if (!now) { paint('', ''); light(null); return; }
+      if (!now || S.M.dig || S.M.drops?.length) { paint('', ''); light(null); return; }   // 찌르고 받는 동안에는 눈앞을 비운다
       const by = { pad: 1, touch: 2 }[document.body.dataset.by] || 0; S.hold = now.hold || '';
         light(by === 2 ? (typeof now.at === 'function' ? now.at(S) : now.at) || null : null);
       paint(typeof now.say === 'function' ? now.say(S) : now.say, now.key ? HOW[now.key][by] : '', !!now.hush);

@@ -43,7 +43,8 @@ export function makeView() {
     }
     g.imageSmoothingQuality = 'medium';
     if (S.M !== fx.scene) { fx.scene = S.M; fx.clear(); }
-    if (S.phase === 'play' && S.freeze <= 0) fx.step(dt, S.M.kind === 'night' ? S.M.tension : 0);
+    if (S.phase === 'play' && S.freeze <= 0) document.body.classList.toggle('aghast', fx.scare > 0), fx.step(dt,
+      S.M.kind !== 'night' ? 0 : S.M.tension || (S.M.sub === 'after' && fx.fly && !fx.fly.lay ? 0.12 + fx.fly.size / 70 : 0));   // 매달린 무게만큼 대 끝이 휜다
     const z = 1 + Math.min(1, fx.punch) * 0.022;   // 맞는 순간 화면이 살짝 다가온다
     g.setTransform(q * z, 0, 0, q * z, (Math.sin(time * 90) * 14 * S.shake - (z - 1) * w / 2) * q, -(z - 1) * h / 2 * q);
     brush(!S.M ? 'home' : S.M.kind === 'night' ? S.M.place?.id || 'home' : null);

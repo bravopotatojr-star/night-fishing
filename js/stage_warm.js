@@ -149,7 +149,7 @@ export const SAND = {
   pre: 'cr',
   lay(P) {
     const { w, h, c, tall } = P; P.gy = Math.round(h * (tall ? 0.41 : 0.43)); P.wy = Math.round(P.gy + 8 * c); P.water = P.wy + 12 * c;
-      P.down = true; const x = P.tip + 62 * c; P.hole = [x, P.wy + 6 * c];
+      P.down = P.cross = true; const x = P.tip + 62 * c; P.hole = [x, P.wy + 6 * c];
     P.rod = [x - 10 * c, P.gy - 74 * c]; P.near = [x + 4 * c, P.water + 20 * c];
       P.far = [Math.max(x + 8 * c, w * (tall ? 0.8 : 0.78)), tall ? Math.min(h * 0.66, h - 346) : h * 0.8]; P.sway = 26 * c;
       P.lamp = [P.tip - 4 * c, P.gy - 18 * c, 0.5, '190,255,170'];

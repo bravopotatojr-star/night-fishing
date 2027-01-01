@@ -3,6 +3,7 @@ import { hourWord } from './sky.js';
 import { artist, flip, isOn } from './paint.js';
 import { MINE, ODDS } from './odd.js';
 import { thing } from './draw_odd.js';
+import { lureOn } from './lures.js';
 import { LANGS, lang, onLang, setLang, sweep, t } from './lang.js';
 import { canTilt, flipTilt, isTilt } from './phone.js';
 import * as sound from './sound.js';
@@ -66,7 +67,7 @@ export function makePanels() {
         const only = f.big ? '반딧불이를 넣은 떡밥에만 문다.' : f.rare ? `깻묵을 넣은 떡밥에만 문다.${f.deep ? ' 깊은 물속에도 산다.' : ''}` : '',
           hint = f.hint || (only ? `${only}${f.rod ?? f.day ? ` ${DAYS[f.rod ?? f.day]}부터 나온다.` : ''}` : bait ? `${bait}를 좋아한다.${f.day ? ` ${
           DAYS[f.day]}부터 나온다.` : ''}` : '깊은 물속에 산다. 잠수복이 있어야 한다.');
-        return card(!!o, f.name, o ? `${o[0]}마리 · 가장 큰 것 ${o[1]}cm · ${f.kg}근` : hint, (g) => still(g, f.id, f.big ? 122 : Math.min(116,
+        return card(!!o, f.name, o ? `${o[0]}마리 · 가장 큰 것 ${o[1]}cm · ${f.kg}칸` : hint, (g) => still(g, f.id, f.big ? 122 : Math.min(116,
           62 + f.size * 4), !o));
       }),
       ...WILD.map((f) => {
@@ -84,7 +85,9 @@ export function makePanels() {
       ...TIPS.map((q, i) => { const on = S.bag.tips.includes(i); return card(on, q.name, on ? q.text : '상점 아저씨가 알려 준다.', (g) => keeper(g, on)); }),
     );
   }
-  function still(g, id, w, dark) { const q = Math.min(w, 62 * wide(id)); swim(g, id, 66, 36, q, 0, { tone: dark ? DARK : null }); }
+  function still(g, id, w, dark) {   // 넙치는 눈이 오른쪽에 있는 물고기라 머리를 오른쪽에 두어야 등이 위다
+    const q = Math.min(w, 62 * wide(id)); if (id === 'neopchi') { g.translate(132, 72); g.rotate(Math.PI); }
+    swim(g, id, 66, 36, q, 0, { tone: dark ? DARK : null }); }
   function house(g, n) {
     paint(g, 'house2', 34, 68, 46, { tone: n ? null : DARK }); paint(g, n > 1 ? 'spring' : 'house1', 84, 70, 60, { tone: n ? null : DARK });
   }
@@ -137,8 +140,9 @@ export function makePanels() {
       put('hud', !play || store || deep || M.calm ? '' : dive ? under() : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
         S.bag.bottles}` : ''}${M.baits[3] ? ` · 팥알 ${M.baits[3]}` : ''}${S.bag.cake ? ` · 깻묵 ${
           S.bag.cake}` : ''}\n지렁이 ${M.baits[0]} 산딸기 ${M.baits[1]} 반딧불이 ${M.baits[2]}`
-        : `${hourWord(M)}${artist() && ` · ${artist()}`}\n바구니 ${M.kg}/${M.need}근 · ${M.place?.beast ? '엉킴' : '손님'} ${
+        : `${hourWord(M)}${artist() && ` · ${artist()}`}\n${M.place ? '조과' : '바구니'} ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${
           M.seats}/${SEATS_MAX}${S.bag.bell ? ' · 방울' : ''}`);
+      document.body.classList.toggle('scenic', night && M.watching()); document.body.classList.toggle('sunk', deep && !trip);   // 그곳만의 장면을 볼 때는 글을 아래로 내린다
       put('msg', night && !M.watching() ? M.msg : ''); put('cap', play && !store && S.cap ? S.cap.text : '');
       see('talk', talk, 'flex'); if (talk) { const l = M.talk.lines[M.talk.i], two = Array.isArray(l); put('who', two ? l[0] : M.talk.who);
         const far = two && l[3] && l[2], own = far && lang() !== 'ko' && l[3].startsWith(lang());   // 그곳 말이 내가 고른 말이면 한 번만 보여 준다
@@ -163,7 +167,7 @@ export function makePanels() {
       see('walk', rod || dive || (day && !talk && !store && !M.dough), 'flex'); $('walk').classList.toggle('rod', rod);
       see('baits', idle && !M.calm && !M.watching() && !M.visitor && M.hide === 0);
       if (idle) {
-        put('baitLine', M.bait(M.pick).line);
+        put('baitLine', M.bait(M.pick).line); lureOn($('bait1'), M.place);
         BAITS.forEach((b, i) => { put('bait' + i, `${M.bait(i).name}\n${M.baits[i]}개`); $('bait' + i).classList.toggle('pick', i === M.pick);
           $('bait' + i).disabled = !M.baits[i]; });
       }

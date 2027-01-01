@@ -1,5 +1,6 @@
 // 걷는 인형: 몸, 모자, 두 발을 따로 그린다. 땅에 닿은 발은 걷는 빠르기만큼 뒤로 밀려 미끄러지지 않는다. 발 없는 이는 발을 아예 그리지 않는다
 import { PARTS } from './atlas.js';
+import { dress } from './garb.js';
 import { oval, put, stroke } from './shapes.js';
 
 // 키를 1로 볼 때: legs 다리 색과 뒷다리 색, wide 다리 굵기, hip 엉덩이 사이, low 배 밑의 높이, big 신발을 키우는 배,
@@ -41,7 +42,7 @@ function gaitOf(n, walk, clock) {
 }
 // 발밑이 x, y다. walk가 있으면 걷는다: { beat 한 걸음(초), pace 화면에서의 빠르기, sum 걸은 시간 또는 at 이번 걸음에서 지난 시간, hold 멈춤을 늦게 알아챌 시간 }
 // feet가 없으면 발 없이 떠 있고, shadow가 없으면 발밑이 비어 있다. rot은 발을 둔 채 몸만 기울인다. tone을 주면 한 가지 색 그림자다. wear는 그곳의 차림을 한 몸 조각
-export function doll(g, n, x, y, h, { walk = null, dir = 1, feet = true, shadow = true, rot = 0, breathe = 0, tone = null, wear = null } = {}) {
+export function doll(g, n, x, y, h, { walk = null, dir = 1, feet = true, shadow = true, rot = 0, breathe = 0, tone = null, wear = null, garb = null } = {}) {
   const L = LOOK[n], G = gaitOf(n, feet ? walk : null, breathe), on = feet ? ease(G.on) : 0, far = 2 * G.beat * G.pace;
   // 걸음이 빠르면 두 발이 함께 뜨는 순간이 생긴다. 다리가 닿는 만큼만 딛는다
   const d = lim(0.58 * h / Math.max(1, far), 0.3, 0.56), span = Math.min(far * d, h * 0.8),
@@ -70,7 +71,7 @@ export function doll(g, n, x, y, h, { walk = null, dir = 1, feet = true, shadow 
   if (feet) { leg(1, back); shoe(1, back); leg(0, near); }
   const part = (name, dx = 0, dy = 0, r = 0) => { const q = PARTS[name]; put(g, name, q[0] * h + dx, q[1] * h + dy, q[2] * h, { rot: r, tone }); };
   g.save(); g.rotate(lean); g.translate(0, -up - air - L.low * h); g.scale(sx, sy); g.translate(0, L.low * h);
-    part(wear && PARTS[wear] ? wear : L.body);
+    part(wear && PARTS[wear] ? wear : L.body); if (garb) dress(g, garb, h, tone, breathe);
   if (L.hat && !(wear && PARTS[wear])) part(L.hat, 0, on * lim((bounce(v) - bounce(v - 0.25)) * high * 0.7, -h * 0.03, h * 0.02),
     on * Math.sin(TAU * (v - 0.4)) * 0.045);   // 모자는 한 박자 늦게
   g.restore();

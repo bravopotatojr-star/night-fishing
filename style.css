@@ -71,9 +71,9 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #a.ring::before{opacity:1}
 #baits{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:none}
 #baitLine{font-size:14px;color:#e6dcc4;margin-bottom:6px;text-shadow:0 1px 2px #000,0 0 5px #000}
-#baits button{width:74px;height:60px;padding:0;margin-right:4px;font-size:14px;line-height:1.3;white-space:pre-line}
+#baits button{width:74px;height:60px;padding:0;margin-right:4px;font-size:14px;line-height:1.13;white-space:pre-line;vertical-align:bottom}
 .drawn #baits button{height:82px;padding-top:32px;background:var(--worm) center 14px/42px auto no-repeat,var(--plank) center/100% 100% no-repeat}
-.drawn #baits #bait1{background:var(--berry) center 8px/auto 25px no-repeat,var(--plank) center/100% 100% no-repeat}
+.drawn #baits #bait1{background:var(--lure,var(--berry)) center 8px/auto 25px no-repeat,var(--plank) center/100% 100% no-repeat}
 .drawn #baits #bait3{background:var(--redbean) center 9px/auto 23px no-repeat,var(--plank) center/100% 100% no-repeat}
 .drawn #baits #bait2{background:var(--firefly) center 8px/auto 25px no-repeat,var(--plank) center/100% 100% no-repeat}
 #baits button.pick{box-shadow:0 0 0 3px #ffcf66,0 0 14px rgba(255,190,80,.6)}
@@ -153,6 +153,8 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #coachOff{pointer-events:auto;flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;padding:0;border:0;background:none;box-shadow:none;color:#d8bf93;
   font-size:16px}
 .quietly #msg{visibility:hidden}
+/* 얼굴이 덮치는 동안에는 글을 모두 거둔다 */
+.aghast #msg,.aghast #cap,.aghast #coach{opacity:0}
 .lit{animation:lit 1s ease-in-out infinite alternate}
 @keyframes lit{to{box-shadow:0 0 0 6px rgba(255,206,110,.85),0 0 26px 8px rgba(255,190,80,.65)}}
 #turn{display:none;position:fixed;inset:0;z-index:40;flex-direction:column;align-items:center;justify-content:center;gap:20px;
@@ -163,7 +165,10 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #turn button{min-width:200px;height:54px}
 /* 배우는 쪽지가 다른 글을 덮지 않게: 넓은 화면은 옆으로, 낮은 화면은 아래로 비킨다 */
 @media (min-width:781px) and (min-height:481px){.learning #msg{right:380px}.learning #cap{left:16px;transform:none;max-width:calc(100% - 396px)}}
-@media (max-height:480px){#coach{top:96px}.learning #msg{left:216px;right:14px;font-size:15px}}
+@media (max-height:480px){#shut{position:absolute;top:8px;right:10px;width:92px;min-height:44px;padding:4px 8px}
+  #book{gap:6px;padding:12px 20px 8px}#book h2{align-self:flex-start;margin:2px 110px 2px 0;font-size:16px}#pair2{flex-wrap:nowrap}
+  #pair2 button{min-height:44px;padding:4px 10px;font-size:14px}
+  #coach{top:96px}.learning #msg{left:216px;right:14px;font-size:15px}}
 @media (max-width:480px){#coach{top:96px;left:12px;right:12px;width:auto}.learning #msg{top:184px}.learning #cap{top:200px}}
 @media (min-height:481px){body:has(#talk[style*=flex]) #cap{top:auto;bottom:136px}}   /* 대화창과 겹치지 않게 아래로 */
 @media (max-width:480px){#baits{width:160px}#baitLine{white-space:nowrap}#baits button{margin-bottom:5px}.drawn #baits button{height:72px;
@@ -224,3 +229,5 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #nick{margin:0;font-size:28px;letter-spacing:.06em;color:#f3dfb0;text-shadow:0 2px 6px #000}
 #nick:empty{display:none}
 @media (max-height:480px){#nick{font-size:21px}}
+.scenic #cap{top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom))}
+@media (min-width:781px) and (min-height:481px){.sunk #talk{top:auto;bottom:22px}}

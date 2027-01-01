@@ -1,5 +1,6 @@
 // 키보드, 마우스, 터치, 패드를 같은 이름의 신호로 모은다
 import { haul, makeStick } from './stick.js';
+import { makeSlide } from './slide.js';
 const KEYS = {
   Space: 'a', Enter: 'ok', KeyX: 'b', KeyC: 'c', ArrowDown: 'down', ArrowUp: 'up', ArrowLeft: 'left', ArrowRight: 'right', KeyA: 'left', KeyD: 'right',
   KeyB: 'book', Digit1: 'bait0', Digit2: 'bait1', Digit3: 'bait2',
@@ -28,7 +29,7 @@ function spin(x = 0, y = 0) {
 }
 export function listen({ press, letGo, side, menu, crank, water, paint, quiet, tilt }) {
   addEventListener('keydown', (e) => { if (e.repeat) return; if (e.code === 'KeyP') paint(); if (e.code === 'KeyM') quiet(); });
-  const rod = makeStick(press, water), cut = { id: null, x: 0, y: 0 };   // cut: 끊기를 누르고 있는 손가락
+  const rod = makeStick(press, water), slide = makeSlide(press, water), cut = { id: null, x: 0, y: 0 };   // cut: 끊기를 누르고 있는 손가락
   if (matchMedia('(pointer: coarse)').matches) by('touch');
   addEventListener('keydown', (e) => { const k = KEYS[e.code]; if (!k) return; e.preventDefault(); by('key'); if (!e.repeat) press(k, true); });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) press(k, false); });
@@ -48,6 +49,7 @@ export function listen({ press, letGo, side, menu, crank, water, paint, quiet, t
       if (id === 'left' || id === 'right') { rod.grab(e, false); return; }
       // 되돌릴 수 없는 끊기는 손가락을 뗄 때 끊는다. 밖으로 미끄러뜨리면 그만둔다
       if (k === 'b' && e.pointerType !== 'mouse') { Object.assign(cut, { id: e.pointerId, x: e.clientX, y: e.clientY }); el.classList.add('on'); return; }
+      if (k === 'a') slide.grab(e);
       down.set(e.pointerId, k); press(k, true);
     });
   }
@@ -59,19 +61,19 @@ export function listen({ press, letGo, side, menu, crank, water, paint, quiet, t
     down.set(e.pointerId, k); press(k, true);
   });
   addEventListener('pointerdown', (e) => by(e.pointerType === 'mouse' ? 'mouse' : 'touch'), true);
-  addEventListener('pointermove', rod.move);
+  addEventListener('pointermove', (e) => { rod.move(e); slide.move(e); });
   const up = (e, off) => {
-    rod.drop(e); end(e); if (e.pointerId !== cut.id) return;
+    rod.drop(e); slide.drop(e); end(e); if (e.pointerId !== cut.id) return;
     cut.id = null; document.getElementById('b').classList.remove('on');
     if (!off && Math.hypot(e.clientX - cut.x, e.clientY - cut.y) < 40) { press('b', true); press('b', false); }
   };
   addEventListener('pointerup', (e) => up(e, false)); addEventListener('pointercancel', (e) => up(e, true));
   addEventListener('contextmenu', (e) => e.preventDefault());
-  addEventListener('blur', () => { down.clear(); rod.drop(); cut.id = null; letGo(); });
+  addEventListener('blur', () => { down.clear(); rod.drop(); slide.drop(); cut.id = null; letGo(); });
   const was = {};
   return function poll() {
     const p = [...navigator.getGamepads()].find(Boolean);
-    if (!p) { crank(0, 0, false, Math.max(rod.lift(), tilt(water(), press))); return; }
+    if (!p) { crank(0, 0, false, Math.max(rod.lift(), slide.lift(), tilt(water(), press))); return; }
     const now = {}, wind = spin(p.axes[2], p.axes[3]), lift = haul(p.axes[0], p.axes[1]), view = !!p.buttons[8]?.pressed;
     if (view && !was.view) paint(); was.view = view;
     for (const [i, k] of Object.entries(PAD)) now[k] ||= p.buttons[i]?.pressed;
@@ -82,7 +84,7 @@ export function listen({ press, letGo, side, menu, crank, water, paint, quiet, t
     }
     if (p.axes[1] > 0.6 && menu()) now.down = true;   // 걷다가 막대를 내려도 텐트에 들어가지 않게
     if (wind > 0.2 || lift > 0.2 || Object.values(now).some(Boolean)) by('pad');
-    crank(wind, stick.at || 0, document.body.dataset.by === 'pad', Math.max(lift, rod.lift()));
+    crank(wind, stick.at || 0, document.body.dataset.by === 'pad', Math.max(lift, rod.lift(), slide.lift()));
     for (const k of Object.values(PAD)) { if (!!now[k] !== !!was[k]) press(k, !!now[k]); was[k] = now[k]; }
   };
 }
@@ -90,13 +92,16 @@ let until = 0;   // 한 번 치는 진동이 끝나는 때. 그동안은 이어�
 export function rumble(ms, strong, weak, long) {
   const p = [...navigator.getGamepads()].find(Boolean), v = p && p.vibrationActuator;
   if (v) { until = performance.now() + ms; v.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => {}); }
-  else if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(Math.round(long || ms));
+  else if (navigator.vibrate && navigator.userActivation?.hasBeenActive) {
+    until = performance.now() + (long || ms); navigator.vibrate(Math.round(long || ms)); }
 }
-let beat = 0;
+let beat = 0, buzz = 0;
 export function hum(v) {   // 줄을 잡고 있는 동안 이어지는 떨림. 70ms마다 새로 준다
   const now = performance.now();
   if (!v || now < until || now - beat < 70 || v[0] + v[1] < 0.04) return;
   const p = [...navigator.getGamepads()].find(Boolean), a = p && p.vibrationActuator;
   beat = now;
-  if (a) a.playEffect('dual-rumble', { duration: 110, strongMagnitude: v[0], weakMagnitude: v[1] }).catch(() => {});
+  if (a) { a.playEffect('dual-rumble', { duration: 110, strongMagnitude: v[0], weakMagnitude: v[1] }).catch(() => {}); return; }
+  const push = Math.max(v[0], v[1] * 0.6);   // 휴대폰은 켜고 끄기뿐이라 세기를 길이로 바꾼다. 센 달리기가 굵게 느껴진다
+  if (push > 0.1 && now - buzz > 90 && navigator.vibrate && navigator.userActivation?.hasBeenActive) { buzz = now; navigator.vibrate(Math.round(push * 70)); }
 }

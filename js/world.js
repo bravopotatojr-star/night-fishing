@@ -1,5 +1,5 @@
 // 강태공의 세계 여행: 호수 셋, 강 다섯, 바다 셋과 그곳의 물고기, 글. 괴담은 네 곳에만 있다. 나머지 일곱 곳에서는 줄 끝의 이상한 것이 그곳 짐승(beast)이다. ghosts 귀신이 찾아온다, nessie 네시가 산다, scene 밤마다 한 번 나오는 장면
-export const TRIP = { baits: [7, 5, 4, 3], mix: [false, false, true, false, true], lumps: 2, open: 3, big: 0.5, likes: 0.4, show: 6, beast: 1.6 };
+export const TRIP = { baits: [7, 5, 4, 3], mix: [false, false, true, false, true], lumps: 2, open: 3, big: 0.5, likes: 0.4, show: 6, soon: 2.2, beast: 1.6 };
   // open 처음부터 갈 수 있는 곳 수, beast 괴담이 없는 곳에서는 짐승이 그만큼 더 자주 문다
 const ME = '나', DAD = '아버지', KEEPER = '상점 아저씨';
 export const VOW = [
@@ -16,7 +16,8 @@ export const WET = [ME, '그런데 가방이 젖어 있다. 그 호수의 물이
 // 물의 성질(quirk)은 곳마다 하나씩이고 water.js가 움직인다. 물고기: big은 떡밥에만 문다, free는 보호받는 물고기라 재어 보고 놓아준다
 // few는 큰 놈이 드문 만큼(클수록 드물다). look은 [몸 색, 지느러미 색, 무늬 수, 몸 길이], like는 그 물고기의 그림을 빌린다
 const GLOW = ' 놓아주자 파란 빛을 끌며 멀어진다. 할머니: "Άντε, στο καλό!" 잘 가거라.';   // 지중해의 큰 물고기는 놓아준다. 할머니의 인사는 잘 가거라
-const F = (id, name, bait, kg, worth, cm, amp, dur, rest, size, look, more) => ({ id, name, bait, kg, worth, cm, amp, dur, rest, size, look, day: 0, ...more });
+const F = (id, name, bait, kg, worth, cm, amp, dur, rest, size, look, more) => ({ id, name, bait, kg, worth, cm, amp, dur, rest,
+  size, look, day: 0, ...more });
 const ALL = ['same', 'clock', 'comes', 'echo'];
 export const PLACES = [
   { id: 'tumen', beast: ['otter', '수달'], bait: '연어알', trick: { kind: 'lull', fish: ['sancheon', 'yeoneo', 'dumanyeol'], say: [['바우 뒤꾸마!',
@@ -46,7 +47,8 @@ export const PLACES = [
       '줄이 아주 느리고 크게 당기거든 끊지 말고 버텨 봐. 얼굴을 보여 줄지도 모르니까.'],
     fish: [F('gondeul', '북극곤들매기', 'fly', 2, 3, [20, 38], 0.88, 0.6, 0.9, 11, ['#7f8f86', '#c8643e', 4, 2]),
       F('pike', '강꼬치고기', 'berry', 3, 5, [55, 100], 1.0, 0.6, 1.1, 14, ['#8b9a5a', '#5d6a38', 5, 4]),
-      F('ferox', '페록스송어', 'worm', 6, 12, [60, 90], 1.06, 0.85, 1.05, 19, ['#9a7c46', '#4f3d22', 6, 3], { big: true, free: ' 오래 산 페록스는 드물다. 재어 보고 놓아주었다.' })] },
+      F('ferox', '페록스송어', 'worm', 6, 12, [60, 90], 1.06, 0.85, 1.05, 19, ['#9a7c46', '#4f3d22',
+        6, 3], { big: true, free: ' 오래 산 페록스는 드물다. 재어 보고 놓아주었다.' })] },
   { id: 'mekong', beast: ['softshell', '자라'], bait: '찹쌀 반죽', trick: { kind: 'revive', fish: ['mekongmegi', 'siamingeo'],
       say: [['ไปดีมาดีนะ', '꼬리가 마루를 탁 친다. 잘 가고, 또 오너라.']] },
     name: '메콩강', type: '강', land: '동남아시아', at: [103, 18], line: '소나기가 지나가는 큰 강', need: 25, visits: [3, 7, 11], tells: ALL, quirk: 'rain',
@@ -94,7 +96,7 @@ export const PLACES = [
     quirk: 'gnaw',
     rule: '오래 끌면 피라냐가 줄을 갉는다. 빨리 끌어올리거나 빨리 끊자.', who: '숲의 뱃사람', say: ['분홍 돌고래는 건드리지 말게. 잔칫날 밤이면 사람이 되어 춤추러 온다네.',
       '하얀 옷에 모자를 벗지 않는 사내가 오면, 숨지 말고 맞이하게. 그게 그 돌고래일세.'],
-    scene: ['흰옷 사내가 모자를 살짝 든다. 정수리에 숨구멍! 첨벙, 분홍 돌고래가 투쿠나레를 몰아다 주고 떠난다. +3근', 'splash'],
+    scene: ['흰옷 사내가 모자를 살짝 든다. 정수리에 숨구멍! 첨벙, 분홍 돌고래가 투쿠나레를 몰아다 주고 떠난다. +3칸', 'splash'],
     fish: [F('piranha', '피라냐', 'berry', 2, 3, [18, 32], 0.96, 0.4, 0.6, 11, ['#8d98a2', '#d0452f', 2, 2]),
       F('tucunare', '투쿠나레', 'fly', 3, 6, [40, 80], 1.0, 0.65, 0.9, 15, ['#c9b23c', '#3f4a2a', 4, 2]),
       F('pirarucu', '피라루쿠', 'berry', 8, 18, [180, 290], 1.08, 1.1, 1.3, 27, ['#6f7f6c', '#b8443a', 6, 5], { big: true,
@@ -106,7 +108,7 @@ export const PLACES = [
       '골로먄카는 몸이 비칠 만큼 투명해. 낮엔 깊이 있다가 밤에 올라오지. 낚싯바늘엔 어쩌다 한 번이야.'],
     scene: ['쩌엉. 얼음이 운다. 발밑으로 커다란 그림자가 지나간다. 옆 구멍에서 둥근 머리가 쑥. 바이칼 물범이다.', 'creak', 0.45],
     fish: [F('omul', '오물', 'berry', 2, 4, [28, 52], 0.9, 0.6, 0.85, 12, ['#cfdbe2', '#8fa4b2', 0, 3]),
-      F('golomyanka', '골로먄카', 'fly', 1, 8, [12, 20], 0.9, 0.5, 0.75, 11, ['#f0d9d2', '#dba8a0', 0, 3]),
+      F('golomyanka', '골로먄카', 'fly', 1, 8, [12, 20], 0.9, 0.5, 0.75, 11, ['#f0d9d2', '#dba8a0', 0, 3], { often: 0.2 }),
       F('baikalcheol', '바이칼철갑상어', 'worm', 8, 20, [90, 170], 1.06, 1.1, 1.3, 25, ['#6c7480', '#c9d0d6', 6, 5], { big: true, free: true })] },
   { id: 'bering', beast: ['furseal', '바다사자'], bait: '청어 토막', trick: { kind: 'mother', fish: ['neopchi'],
     say: [['That\'s a big ol\' breeder. Your call.', '알 밴 큰 어미다. 감을까, 끊어 보낼까?'],

@@ -34,7 +34,8 @@ export function stageOf(M, w, h, time) {
   P.sway ??= Math.min(34 * c, (P.far[0] - P.near[0]) * 0.12); P.lamp ||= [P.tip, P.gy - 26 * c, 0.6];
   // 줄 끝의 자리: d는 남은 거리(0~1), side는 옆으로 끄는 정도
   P.end = (d, side = 0) => [mix(P.near[0], P.far[0], d) + side * P.sway * (P.down ? 0.3 + d * 0.7 : 1), mix(P.near[1], P.far[1], d)];
-  P.splash = (d, side = 0) => P.hole || P.end(d, side);
+  P.splash = (d, side = 0) => {   // cross: 줄이 물낯을 지나는 자리
+    const e = P.end(d, side); return P.cross ? [mix(P.rod[0], e[0], (P.hole[1] - P.rod[1]) / (e[1] - P.rod[1])), P.hole[1]] : P.hole || e; };
   const room = Math.max(14, (P.home - 46 * c - P.tx) / 2.2); P.seat = (i) => P.home - 44 * c - i * Math.min(38 * c, room);
   return P;
 }

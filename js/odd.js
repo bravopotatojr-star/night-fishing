@@ -54,7 +54,8 @@ function pullOf(M, io, b, dt, hold) {
   const each = (gap, f) => { const n = Math.floor(t / gap); if (n !== o.n) { o.n = n; f(n); } };
   switch (b.odd.feel) {
     case 'clock': each(1, (n) => { io.sfx('tock', n % 2); io.feel('nibble'); }); return 0.2 + 0.3 * beat(t, 1, 0.14);
-    case 'jar': each(0.75, () => { io.sfx('bubble'); io.feel('nibble'); }); return 0.14 + 0.5 * Math.min(1, M.dist / o.from) ** 1.3 + 0.1 * beat(t,
+    case 'jar': each(0.75, () => { io.sfx('bubble'); io.feel('nibble'); }); return 0.14 + 0.5 * Math.max(0, Math.min(1,
+      M.dist / o.from)) ** 1.3 + 0.1 * beat(t,
       0.75, 0.3);
     case 'moon': M.glow = Math.min(1, (M.glow || 0) + dt * 0.5); each(2.4, (n) => io.sfx('glass', n)); return 0;
     case 'gate': each(3, () => { io.sfx('creak', 0.8); io.feel('tug', 0.6, 400); }); return 0.28 + 0.5 * beat(t, 3, 0.9);

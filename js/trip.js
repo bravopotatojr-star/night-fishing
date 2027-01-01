@@ -19,7 +19,7 @@ export function makeTrip({ io, world, first, wet }) {
       purse: () => `도장 ${stamps()}/${PLACES.length}`,
       line: word() };
     W.items = () => [...PLACES.map((p, i) => ({ kind: 'place', id: p.id, name: p.name, on: !!world.done[p.id], off: !open(i), price: 0,
-      state: world.done[p.id] ? `도장 · ${world.done[p.id]}근` : open(i) ? p.type : '아직', line: open(i) ? p.line : '도장을 더 모으자' })),
+      state: world.done[p.id] ? `도장 · ${world.done[p.id]}칸` : open(i) ? p.type : '아직', line: open(i) ? p.line : '도장을 더 모으자' })),
     ...(all() ? [{ kind: 'home', name: '처음 그 호수', on: !!world.last, off: false, price: 0, state: world.last ? '다녀옴' : '젖은 점', line: '곧은 바늘 하나만 챙긴다' }] : []),
     { kind: 'leave', name: '횟집으로', line: '잠깐 쉰다', price: 0 }];
     function pick(i) {

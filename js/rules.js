@@ -13,7 +13,7 @@ export const BAITS = [
   { id: 'fly', name: '반딧불이', line: '메기와 쏘가리. 손님도 좋아한다', guest: 0.6 },
   { id: 'bean', name: '팥알', line: '손님이 아주 싫어한다. 작은 물고기가 문다', guest: 0.12, eats: ['berry', 'worm'] },   // 상점에서만 판다
 ];
-// kg은 바구니 무게(근), worth는 상점 값(냥), amp는 당기는 힘, dur은 당기는 시간, rest는 쉬는 시간, day는 나오기 시작하는 날(0부터)
+// kg은 바구니 바구니에서 차지하는 칸, worth는 상점 값(냥), amp는 당기는 힘, dur은 당기는 시간, rest는 쉬는 시간, day는 나오기 시작하는 날(0부터)
 export const FISH = [
   { id: 'pirami', name: '피라미', bait: 'berry', kg: 1, worth: 1, cm: [8, 14], amp: 0.8, dur: 0.6, rest: 0.9, size: 8, day: 0 },
   { id: 'gaksi', name: '각시붕어', bait: 'berry', kg: 1, worth: 1, cm: [5, 9], amp: 0.84, dur: 0.5, rest: 0.75, size: 7, day: 0 },
@@ -61,7 +61,7 @@ export const FIGHT = {
 };
 export const NIGHTS = [
   { need: 14, tells: ['same', 'clock', 'comes'], first: ['fish', 'fish', 'guest'], visits: [2, 5, 9], both: true },
-  { need: 18, tells: ['same', 'clock', 'comes', 'echo'], first: ['fish', 'guest'], visits: [3, 7, 11], both: false },
+  { need: 18, tells: ['same', 'clock', 'comes', 'echo'], first: ['fish', 'guest'], visits: [3, 6, 9], both: false },
   { need: 19, tells: ['same', 'clock', 'comes', 'echo'], first: ['fish', 'fish', 'guest', 'fish', 'guest'], visits: [2, 6, 10], both: false },
   { need: 21, tells: ['same', 'clock', 'comes', 'echo'], first: ['fish'], visits: [2, 5, 9, 13], both: false },
 ];
@@ -69,10 +69,10 @@ export const NIGHTS = [
 export const MOON = { ghost: [0.3, 0.8], more: 0.15, hook: [0.8, 1.2], none: 0.85, full: 0.06 };
 export const NIGHT = { guestRun: 2, see: [9, 6.5, 4.5, 4.5], retryBaits: 12, climb: 2.6, stare: 1.5 };
 export const VISIT = { delay: [1.5, 4], walk: 7, back: 5, stay: 2, peek: 3, hide: 0.35, takes: 2, knock: 0.6, knockAt: 1.8, knockMore: 1.8 };
-  // takes: 사람이 왔는데 숨어 있으면 바구니에서 가져가는 근, knock: 귀신이 노크할 확률
+  // takes: 사람이 왔는데 숨어 있으면 바구니에서 가져가는 칸, knock: 귀신이 노크할 확률
 
 export const DAY = {
-  len: 74, first: 54, firstFly: 26, few: 6, width: 2300, speed: 210, start: 335, reach: 48, flyReach: 95, flyCatch: 46, flyAt: 32, act: 0.25,
+  len: 74, first: 40, firstFly: 18, few: 6, width: 2300, speed: 210, start: 335, reach: 48, flyReach: 95, flyCatch: 46, flyAt: 32, act: 0.25,
   dock: 200, dive: 120, trap: 290, shop: 410, npc: 600, shoe: 2130, worms: [860, 1200, 1640], berries: [1020, 1880], flies: [1300, 1560, 1750, 1960],
   bottles: [760, 330, 250, 4], base: [2, 0, 0, 0],   // 빈 병: 첫 자리, 간격, 흔들림, 개수
 };
