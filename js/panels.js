@@ -141,9 +141,9 @@ export function makePanels() {
           M.seats}/${SEATS_MAX}${S.bag.bell ? ' · 방울' : ''}`);
       put('msg', night && !M.watching() ? M.msg : ''); put('cap', play && !store && S.cap ? S.cap.text : '');
       see('talk', talk, 'flex'); if (talk) { const l = M.talk.lines[M.talk.i], two = Array.isArray(l); put('who', two ? l[0] : M.talk.who);
-        const own = two && l[2] && lang() !== 'ko' && l[3].startsWith(lang());   // 그곳 말이 내가 고른 말이면 한 번만 보여 준다
-        put('said', own ? l[2] : two ? l[1] : l); see('local', two && l[2] && !own); if (two && l[2] && !own) { put('local', l[2]); $('local').lang = l[3]; }
-        speak(two ? l[0] : M.talk.who, M.to); utter(two && l[2], M.to?.id); } else utter('');
+        const far = two && l[3] && l[2], own = far && lang() !== 'ko' && l[3].startsWith(lang());   // 그곳 말이 내가 고른 말이면 한 번만 보여 준다
+        put('said', own ? l[2] : two ? l[1] : l); see('local', far && !own); if (far && !own) { put('local', l[2]); $('local').lang = l[3]; }
+        speak(two ? l[0] : M.talk.who, M.to); utter(far, M.to?.id); } else utter('');
       see('shop', store, 'flex'); if (store) shop(M, S.bag);
       see('a', play && !still && !store && M.sub !== 'part' && M.sub !== 'pass' && !M.still && (!deep || M.talk));
       const NOW = { revive: '붙잡기', bite: '챔질!', hooked: M?.hung === 'lure' ? '먹기' : '당기기' };

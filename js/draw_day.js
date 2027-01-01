@@ -132,6 +132,10 @@ function thing(g, o, x, y, k, time, M, S) {   // y는 땅
   if (o.type === 'bowl') bowl(g, x, y, k, S.bag);
   if (o.type === 'clue' && S.bag.story.joined) relic(g, o.clue, x, y, k, o.left ? time : null);
   if (o.type === 'shop') stall(g, x, y, k, time, S, M);
+  if (o.type === 'dock') {   // 배 타는 곳의 팻말
+    g.fillStyle = '#2a1a10'; g.fillRect(x - 4 * k, y - 62 * k, 8 * k, 64 * k); g.fillStyle = '#6b4a2c'; g.fillRect(x - 2 * k, y - 62 * k, 4 * k, 62 * k);
+    put(g, 'plank', x, y - 44 * k, 36 * k); text(g, '밤낚시', x, y - 54 * k, 16 * k, '#ffe2a2');
+  }
   if (o.type === 'npc') {
     const child = o.ask === 'shoe', s = (child ? 60 : 86) * k, fy = y - 4 * k + Math.sin(time * 1.6) * 4 * k;   // 발이 없이 떠 있다
     glow(g, x, fy - s * 0.5, s * 0.95, '190,222,244', 0.42); put(g, child ? 'child' : 'grandpa', x, fy, s, { a: 0.9, rot: Math.sin(time * 1.1) * 0.03 });

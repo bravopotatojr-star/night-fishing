@@ -1,7 +1,7 @@
 // 낚시로는 못 잡을 것들: 곳마다 다른 물건과 생물이 저마다 다른 느낌으로 줄을 당긴다. 물고기도 손님도 아니다. 화면을 모른다
 import { FIGHT as F } from './rules.js';
 
-export const ODD = { at: [2, 5], chance: 0.55, again: 3, tire: 9 };   // 몇 번째 던질 때 처음 무나, 이미 건진 곳에서 또 물 확률, 놓치면 몇 번 뒤에
+export const ODD = { at: [2, 5], chance: 0.55, again: 3, tire: 9, tell: 4.5 };   // 몇 번째 던질 때 처음 무나, 이미 건진 곳에서 또 물 확률, 놓치면 몇 번 뒤에
 /* at 곳(home은 첫 호수, 숫자는 그 밤), feel 줄의 느낌, kg 바꿔 받는 물고기, hint 아직 못 건졌을 때 사전에 적힌 말, first 물었을 때, got 건졌을 때, book 사전 */
 export const ODDS = [
   { id: 'clock', at: 0, feel: 'clock', kg: 2, name: '괘종시계', hint: '물속에서 시간이 간다.', first: '똑, 똑. 줄이 초를 센다.',

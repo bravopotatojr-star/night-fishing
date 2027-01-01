@@ -1,6 +1,6 @@
 // 누가 오나: 밤마다, 곳마다 다른 손님의 생김새와 버릇. 그리고 그 밤의 기분(무서운 밤, 우스운 밤, 편안한 밤). 화면을 모른다
 /* peek 텐트 앞에서, lure 나오라고 꾀는 말, knock [두드리는 횟수, 사이], stay 더 머무는 초, sfx 두드리는 소리, gone 갈 때, sat 뒤에 앉을 때 */
-const BASE = { peek: '"계세요?" 텐트 앞에 서 있다. 나가지 말자.', lure: '"똑똑. 갔어요. 이제 나와도 돼요."', knock: [3, 0.42], stay: 0, sfx: 'knock',
+const BASE = { peek: '"계세요?" 텐트 앞에 서 있다.', lure: '"똑똑. 갔어요. 이제 나와도 돼요."', knock: [3, 0.42], stay: 0, sfx: 'knock',
   gone: '돌아간다. 이제 나가도 된다.', sat: '구경 온 것은 사람이 아니었다. 그대로 뒤에 앉았다.' };
 const who = (id, o) => ({ ...BASE, id, ...o });
 export const GHOSTS = {
@@ -31,5 +31,5 @@ export function moodOf({ day, place, rand, seen }) {
   if (!place.ghosts) return rand() < 0.5 ? 'calm' : 'odd';
   return !seen || rand() < 0.6 ? 'fear' : rand() < 0.5 ? 'calm' : 'odd';   // 괴담이 있는 곳도 다시 가면 조용한 밤이 있다
 }
-export const MOOD = { fear: { hook: 1, ghosts: true, odd: 0 }, odd: { hook: 0.7, ghosts: true, odd: 0.3, dok: true }, calm: { hook: 0.4,
+export const MOOD = { fear: { hook: 1, ghosts: true, odd: 0 }, odd: { hook: 1, ghosts: true, odd: 0.3, dok: true }, calm: { hook: 0.9,
   ghosts: false, odd: 0.1, warm: true } };

@@ -52,7 +52,7 @@ export const TELLS = {
 };
 
 export const FIGHT = {
-  wait: [1.0, 2.0], air: 0.55, nibble: [0, 1, 2], nibbleGap: [0.45, 0.9], early: 0.8, window: 0.8, quick: 0.08, late: 0.06, startDist: 0.78,
+  wait: [1.0, 2.0], air: 0.55, nibble: [0, 1, 2], nibbleGap: [0.45, 0.9], early: 0.8, earlyAll: 2, window: 0.8, quick: 0.08, late: 0.06, startDist: 0.78,
     reel: 0.115, run: 0.17, drift: 0.012, creep: 0.05,
   // 낚싯대 당기기: 세우는 데 raise초, 눕히는 데 lower초. 한 번 세우면 pump만큼 끌려오고, 눕힐 때 감지 않으면 도로 간다
   raise: 0.45, lower: 0.5, pump: 0.11, liftHold: 0.1, liftPull: 0.3, jerk: 0.16, bow: 0.14,
@@ -62,7 +62,7 @@ export const FIGHT = {
 export const NIGHTS = [
   { need: 14, tells: ['same', 'clock', 'comes'], first: ['fish', 'fish', 'guest'], visits: [2, 5, 9], both: true },
   { need: 18, tells: ['same', 'clock', 'comes', 'echo'], first: ['fish', 'guest'], visits: [3, 7, 11], both: false },
-  { need: 19, tells: ['same', 'clock', 'comes', 'echo'], first: ['fish'], visits: [2, 6, 10], both: false },
+  { need: 19, tells: ['same', 'clock', 'comes', 'echo'], first: ['fish', 'fish', 'guest', 'fish', 'guest'], visits: [2, 6, 10], both: false },
   { need: 21, tells: ['same', 'clock', 'comes', 'echo'], first: ['fish'], visits: [2, 5, 9, 13], both: false },
 ];
 // 진짜 달의 어두움(보름 0, 반달 0.5, 그믐 1)에 따라 달라진다. ghost 온 이가 귀신일 확률, more 그믐에 더 찾아올 확률, hook 줄 끝이 손님일 확률에 곱하기
@@ -72,7 +72,7 @@ export const VISIT = { delay: [1.5, 4], walk: 7, back: 5, stay: 2, peek: 3, hide
   // takes: 사람이 왔는데 숨어 있으면 바구니에서 가져가는 근, knock: 귀신이 노크할 확률
 
 export const DAY = {
-  len: 74, width: 2300, speed: 210, start: 335, reach: 48, flyReach: 95, flyCatch: 46, flyAt: 32, act: 0.25,
+  len: 74, first: 54, firstFly: 26, few: 6, width: 2300, speed: 210, start: 335, reach: 48, flyReach: 95, flyCatch: 46, flyAt: 32, act: 0.25,
   dock: 200, dive: 120, trap: 290, shop: 410, npc: 600, shoe: 2130, worms: [860, 1200, 1640], berries: [1020, 1880], flies: [1300, 1560, 1750, 1960],
   bottles: [760, 330, 250, 4], base: [2, 0, 0, 0],   // 빈 병: 첫 자리, 간격, 흔들림, 개수
 };

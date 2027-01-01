@@ -23,7 +23,8 @@ export function makeDay({ rand, io, day, bag }) {
   bag.feed = null;   // 떡밥은 하루가 지나면 쉰다
   const story = bag.story ||= {}, search = day === STORY.search && !!story.met;
   if (search) CLUES.forEach((c, i) => things.push({ id: 'clue' + i, type: 'clue', clue: i, x: c.x, left: 1 }));
-  const M = { kind: 'day', day, t: 0, mate: null, len: D.len + (search ? STORY.more : 0), x: D.start, dir: 1, walk: 0, moving: false, things,
+  const M = { kind: 'day', day, t: 0, mate: null, len: (day ? D.len : D.first) + (search ? STORY.more : 0), x: D.start, dir: 1, walk: 0, moving: false,
+    things,
     baits: [...D.base], talk: null, busy: 0,
     picked: 0, near: null, shoe: false, tries: 0, swing: 0, shop: null, shopped: false, tipped: false, dived: false };
   M.ready = () => !!bag.set && bag.set.day < day;   // 어제 던진 통발
@@ -32,7 +33,7 @@ export function makeDay({ rand, io, day, bag }) {
 
   const got = (o, n) => { M.baits[o.bait] += n; M.picked++; };
   const play = makeGather({ M, rand, io, got });
-  const dusk = () => M.t > D.flyAt;
+  const dusk = () => M.t > (day ? D.flyAt : D.firstFly);
   function nearest() {
     let best = null, gap = 1e9;
     for (const o of things) {
@@ -102,7 +103,11 @@ export function makeDay({ rand, io, day, bag }) {
   function use(o) {
     M.busy = D.act;
     if (o.type === 'npc') { talkTo(o); return; }
-    if (o.type === 'dock') { io.sfx('tick'); io.next(); return; }
+    if (o.type === 'dock') {
+      const few = M.baits.reduce((a, b) => a + b, 0);
+      if (day === 0 && few < D.few && !M.warned) { M.warned = true; io.sfx('no'); io.say(`미끼가 ${few}개뿐이다. 여섯 개는 있어야 아침까지 버틴다. 그래도 가려면 한 번 더.`); return; }
+      io.sfx('tick'); io.next(); return;
+    }
     if (o.type === 'shop') {
       if (search && !story.joined) tell(JOIN, () => { story.joined = true; M.mate = M.x; M.picked++; store(); }); else store();
       return;
