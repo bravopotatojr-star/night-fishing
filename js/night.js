@@ -173,8 +173,8 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
     io.caught('nessie', 0); io.caught(g.id, cm); M.kg += g.kg; M.caught.push(g.id); M.haul.push([g.id, cm]); M.nes = 0.01;
     io.sfx('rise'); io.sfx('low'); io.feel('land'); io.shake(); io.fx('land', { id: g.id, size: g.size, kg: g.kg });
     const fled = M.seats > 0; if (fled) M.seats--;
-    const hi = met ? '네시가 또 왔다!' : '네시다!', bye = '소리 없이 가라앉는다. 뒤늦게 큰 물결이 발밑을 친다.';
-    return `긴 목이 물 위로 솟았다. ${hi} 한참 눈을 맞추더니, 입에 문 ${g.name}를 발치에 툭 내려놓고 ${bye} ${g.name}는 재어 보고 놓아주었다. +${g.kg}근${
+    const hi = met ? '네시가 또 왔다!' : '네시다!';
+    return `긴 목이 물 위로 솟았다. ${hi} 한참 눈을 맞추더니, 입에 문 ${g.name}를 발치에 툭 내려놓고 소리 없이 가라앉는다.` + ` ${g.name}는 재어 보고 놓아주었다.` + ` +${g.kg}근${
       fled ? ' 손님 하나가 놀라 달아났다.' : ''}`;
   }
   function settle() {
@@ -323,7 +323,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
   M.bait = (i) => {
     if (!place) return BAITS[i];
     const likes = place.fish.filter((f) => f.bait === BAITS[i].id).map((f) => f.name).join(', '), b = BAITS[i];
-    return i === 1 ? { ...b, name: place.bait, line: `이곳 낚시꾼의 미끼. ${beast ? is(beast[1]) + ' 덜 덤빈다' : '손님은 싫어한다'}` }
+    return i === 1 ? { ...b, name: place.bait, line: `이곳 낚시꾼의 미끼. ${beast ? `${is(beast[1])} 덜 덤빈다` : '손님은 싫어한다'}` }
       : i === 2 ? { ...b, line: likes ? `${is(likes)} 좋아한다` : '무엇이든 가끔 문다' } : i === 3 && beast ? { ...b, line: '작은 물고기가 문다. 이상한 것은 안 문다' } : b;
   }; M.rain = () => water?.rain || 0;
   M.print = () => JSON.stringify([M.baits, day, place?.id]);

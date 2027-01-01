@@ -3,8 +3,10 @@ import { hourWord } from './sky.js';
 import { artist, flip, isOn } from './paint.js';
 import { MINE, ODDS } from './odd.js';
 import { thing } from './draw_odd.js';
+import { LANGS, lang, onLang, setLang, sweep, t } from './lang.js';
 import { canTilt, flipTilt, isTilt } from './phone.js';
 import * as sound from './sound.js';
+import { utter } from './voice.js';
 import { ASKS, BAITS, DAYS, FISH, SEATS_MAX, TIPS } from './rules.js';
 import { has, hear, shown, swim, wide } from './art.js';
 import { wear } from './stage.js';
@@ -14,7 +16,7 @@ import { VILLAGE } from './story.js';
 import { NESSIE, PLACES, WILD } from './world.js';
 import { MARK } from './draw_world.js';
 
-const $ = (id) => document.getElementById(id), put = (id, s) => { const e = $(id); if (e.textContent !== s) e.textContent = s; };
+const tr = t, $ = (id) => document.getElementById(id), put = (id, s0) => { const e = $(id), s = t(s0); if (e.textContent !== s) e.textContent = s; };
 const see = (id, on, how = 'block') => { const v = on ? how : 'none', e = $(id); if (e.style.display !== v) e.style.display = v; };
 const DARK = '#2b2622';   // 아직 모르는 것은 그림자만
 const USE = { worm: '파기', berry: '흔들기', fly: '잡기', shop: '들르기', dive: '잠수', trap: '통발', npc: '말 걸기', shoe: '줍기', dock: '낚시',
@@ -29,22 +31,26 @@ const GOODS = { sell: 'coins', tip: 'scroll', trap: 'tong', suit: 'helmet', leav
 export function makePanels() {
   let open = false, scroll = 0, face = '';
   let ring = -1;
-  const label = () => { for (const id of ['brush', 'brush2']) $(id).textContent = isOn() ? '화가 모드 끄기' : '화가 모드 켜기';
-    for (const id of ['mute', 'mute2']) $(id).textContent = sound.isOn() ? '소리 끄기' : '소리 켜기'; };
+  const label = () => { for (const id of ['brush', 'brush2']) put(id, isOn() ? '화가 모드 끄기' : '화가 모드 켜기');
+    for (const id of ['mute', 'mute2']) put(id, sound.isOn() ? '소리 끄기' : '소리 켜기'); };
   const turn = () => { flip(); label(); }; label();
   for (const id of ['brush', 'brush2']) $(id).addEventListener('click', (e) => { if (e.detail) turn(); });
   const hush = () => { sound.flip(); label(); };
   for (const id of ['mute', 'mute2']) $(id).addEventListener('click', (e) => { if (e.detail) hush(); });
-  const lean = () => { $('tilt').textContent = isTilt() ? '기울여 당기기 끄기' : '기울여 당기기 켜기'; }; $('tilt').style.display = canTilt ? '' : 'none'; lean();
+  const lean = () => { put('tilt', isTilt() ? '기울여 당기기 끄기' : '기울여 당기기 켜기'); }; $('tilt').style.display = canTilt ? '' : 'none'; lean();
   $('tilt').addEventListener('click', async () => { const was = isTilt(), now = await flipTilt(); lean();
-    if (!was && !now) $('tilt').textContent = '센서를 못 쓴다'; });
+    if (!was && !now) put('tilt', '센서를 못 쓴다'); });
+  const speech = () => { for (const id of ['tongue', 'tongue2']) $(id).textContent = `Language: ${LANGS.find((q) => q[0] === lang())[1]}`; };
+  for (const id of ['tongue', 'tongue2']) $(id).addEventListener('click', () => { const i = LANGS.findIndex((q) => q[0] === lang());
+    setLang(LANGS[(i + 1) % LANGS.length][0]); });
+  onLang(() => { sweep(); label(); lean(); speech(); open = false; document.title = t('밤낚시'); }); speech();
   function pic(draw) {
     const c = document.createElement('canvas'); c.width = 264; c.height = 140;
     const g = c.getContext('2d'); g.scale(2, 2); g.imageSmoothingQuality = 'high'; draw(g); return c;
   }
   function card(got, name, line, draw) {
     const d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
-    d.className = got ? 'card' : 'card none'; b.textContent = got ? name : '？？？'; p.textContent = line;
+    d.className = got ? 'card' : 'card none'; b.textContent = got ? t(name) : '？？？'; p.textContent = t(line);
     d.append(pic(draw), b, p); return d;
   }
   function fill(S) {
@@ -71,7 +77,7 @@ export function makePanels() {
       card(!!S.bag.fish.nessie, NESSIE.name, S.bag.fish.nessie ? `네스호에 산다. ${S.bag.fish.nessie[0]}번 만났다. 길이는 재지 못했다.`
         : '네스호의 큰 그림자. 줄이 느리고 크게 당기면 버텨 보자.', (g) => paint(g, 'nes', 66, 69, 66, { tone: S.bag.fish.nessie ? null : DARK })),
       ...[...ODDS, ...MINE].map((o) => { const on = !!S.bag.odd[o.id], at = PLACES.find((p) => p.id === o.at)?.name || (o.at >= 0 ? '첫 호수' : '어디선가');
-        return card(on, o.name, on ? o.book : `${at}. ${o.hint}`, (g) => thing(g, o.id, 66, 35, 60, { tone: on ? null : DARK })); }),
+        return card(on, o.name, on ? o.book : `${t(at)} · ${t(o.hint)}`, (g) => thing(g, o.id, 66, 35, 60, { tone: on ? null : DARK })); }),
       ...Object.keys(ASKS).map((k) => card(met.includes(k), ASKS[k].name, met.includes(k) ? ASKS[k].book : '아직 사연을 모른다. 낮에 물가를 살펴보자.', (g) => paint(g,
         k === 'shoe' ? 'child' : 'grandpa', 66, 68, 64, { tone: met.includes(k) ? null : DARK }))),
       card(town > 0, VILLAGE.name, town > 1 ? VILLAGE.all : town ? VILLAGE.some : VILLAGE.none, (g) => house(g, town)),
@@ -102,15 +108,15 @@ export function makePanels() {
     put('purse', M.shop.purse ? M.shop.purse() : `${bag.money}냥`); put('shopLine', M.shop.line);
     list.forEach((o, i) => {
       const e = $('buy' + i), s = `${o.name}\n${o.state ? o.state : o.done ? '샀다' : o.price ? o.price + '냥' : o.kind === 'tip' ? '공짜' : ''}\n${o.line}`;
-      if (e.dataset.s !== s) { e.dataset.s = s; const [a, b, c] = s.split('\n'); e.replaceChildren(...[['b', a], ['i', b], ['span',
-        c]].filter((q) => q[1]).map(([t, v]) => { const d = document.createElement(t); d.textContent = v; return d; }));
+      if (e.dataset.s !== s + lang()) { e.dataset.s = s + lang(); const [a, b, c] = s.split('\n'); e.replaceChildren(...[['b', a], ['i', b], ['span',
+        c]].filter((q) => q[1]).map(([t, v]) => { const d = document.createElement(t); d.textContent = tr(v); return d; }));
       e.prepend(icon(o.kind === 'bait' || o.kind === 'mix' ? BAIT[o.i] : GOODS[o.id === 'tip' ? 'tip1' : o.id || o.kind])); }
       e.classList.toggle('pick', i === M.shop.sel); e.classList.toggle('in', !!o.on);
       e.classList.toggle('dim', !!(o.done || o.off || o.price > bag.money));
     });
   }
   function title(S) {
-    put('head', '밤낚시'); put('line', '줄 끝에 있는 것이 물고기인지 아닌지, 끌어올리기 전에 알아내자.');
+    put('head', '밤낚시'); put('nick', lang() === 'ko' ? '' : '밤낚시'); put('line', '줄 끝에 있는 것이 물고기인지 아닌지, 끌어올리기 전에 알아내자.');
     put('ok', S.goOn()); see('again', S.canGoOn()); see('pair', true, 'flex');
     see('keys', !matchMedia('(pointer: coarse)').matches);
     put('again', matchMedia('(pointer: coarse)').matches ? '처음부터' : '처음부터 (X)');
@@ -134,9 +140,10 @@ export function makePanels() {
         : `${hourWord(M)}${artist() && ` · ${artist()}`}\n바구니 ${M.kg}/${M.need}근 · ${M.place?.beast ? '엉킴' : '손님'} ${
           M.seats}/${SEATS_MAX}${S.bag.bell ? ' · 방울' : ''}`);
       put('msg', night && !M.watching() ? M.msg : ''); put('cap', play && !store && S.cap ? S.cap.text : '');
-      see('talk', talk, 'flex'); if (talk) { const l = M.talk.lines[M.talk.i], two = Array.isArray(l); put('who', two ? l[0] : M.talk.who); put('said',
-        two ? l[1] : l); see('local', two && l[2]); if (two && l[2]) { put('local', l[2]); $('local').lang = l[3]; }
-        speak($('who').textContent, M.to); }
+      see('talk', talk, 'flex'); if (talk) { const l = M.talk.lines[M.talk.i], two = Array.isArray(l); put('who', two ? l[0] : M.talk.who);
+        const own = two && l[2] && lang() !== 'ko' && l[3].startsWith(lang());   // 그곳 말이 내가 고른 말이면 한 번만 보여 준다
+        put('said', own ? l[2] : two ? l[1] : l); see('local', two && l[2] && !own); if (two && l[2] && !own) { put('local', l[2]); $('local').lang = l[3]; }
+        speak(two ? l[0] : M.talk.who, M.to); utter(two && l[2], M.to?.id); } else utter('');
       see('shop', store, 'flex'); if (store) shop(M, S.bag);
       see('a', play && !still && !store && M.sub !== 'part' && M.sub !== 'pass' && !M.still && (!deep || M.talk));
       const NOW = { revive: '붙잡기', bite: '챔질!', hooked: M?.hung === 'lure' ? '먹기' : '당기기' };

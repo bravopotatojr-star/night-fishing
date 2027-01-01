@@ -85,7 +85,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     if (S.day < last) { keep(S.day + 1); show('clear', '아침이 왔다', line, `${DAYS[S.day + 1]}로`); } else {
       const [head, tale] = ending(bag.story, Object.keys(ASKS).filter((k) => bag.helped[k]).length);
       if (saved.world) Object.assign(saved.world, { lord: bag.story.lord || null, last: false });   // 네 밤을 다시 하면 마지막 끝도 다시 정해진다
-      keep('end'); show('end', head, `${tale} (모두 ${bag.earned}냥을 벌었다)`, '그런데…');
+      keep('end'); show('end', head, `${tale} (모두 ${bag.earned}냥을 벌었다)`, '그런데…'); S.panel.more = true;
     }
   }
   // 넷째 날을 끝낸 뒤: 강태공이 되겠다며 세계로 떠난다. 도장은 저장에 남는다

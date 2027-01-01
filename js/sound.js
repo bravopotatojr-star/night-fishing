@@ -15,6 +15,8 @@ export function flip() {
   on = !on; try { localStorage.setItem(NAME, on ? '1' : '0'); } catch { /* 이번에만 바뀐다 */ }
   if (gate) gate.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.03);
 }
+// 사람이 말하는 동안 다른 소리를 낮춘다
+export function duck(low) { if (gate && on) gate.gain.setTargetAtTime(low ? 0.45 : 1, ctx.currentTime, 0.12); }
 // 아이폰은 웹 소리를 주변 소리로 쳐서 무음 스위치에 함께 꺼 버린다. 게임 소리라고 알린다. 그것을 모르는 옛 아이폰에서는 빈 소리를 하나 틀어 둔다
 function loud() {
   if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; }

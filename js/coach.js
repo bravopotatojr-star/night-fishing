@@ -1,4 +1,5 @@
 // 처음 배우기: 그 순간이 왔을 때 하나씩 알려 주고 직접 해 보게 한다. 한 번 해낸 것은 다시 말하지 않는다
+import { lang, t } from './lang.js';
 const NAME = 'night-fishing-taught';
 // 누를 것의 이름 [키보드, 패드, 손가락]
 const HOW = {
@@ -40,8 +41,9 @@ export function makeCoach() {
   const $ = (id) => document.getElementById(id), box = $('coach'), word = $('coachWord'), cap = $('coachKey');
   let now = null, o = null, ok = 0, lit = null, shown = '';
   const light = (id) => { if (lit === id) return; if (lit) $(lit).classList.remove('lit'); lit = id; if (id) $(id).classList.add('lit'); };
-  const paint = (s, key, quiet = false) => { document.body.classList.toggle('quietly', quiet); const v = s + '|' + key; if (v === shown) return; shown = v;
-    box.style.display = s ? 'flex' : 'none'; word.textContent = s; cap.textContent = key;
+  const paint = (s, key, quiet = false) => { document.body.classList.toggle('quietly', quiet); const v = s + '|' + key + lang(); if (v === shown) return;
+    shown = v;
+    box.style.display = s ? 'flex' : 'none'; word.textContent = t(s); cap.textContent = t(key);
     cap.style.display = key ? '' : 'none'; document.body.classList.toggle('learning', !!s); };
   $('coachOff').addEventListener('click', () => { taught = LESSONS.map((l) => l.id); keep(); now = null; ok = 0; });
   return {

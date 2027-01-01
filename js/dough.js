@@ -15,8 +15,8 @@ export function makeBench({ M, bag, io, start }) {
     const o = W.items()[i]; W.sel = i;
     if (o.kind === 'leave') { M.shop = null; io.sfx('tick'); return; }
     if (o.off) {
-      const shop = i === 4 && !M.day ? '깻묵은 둘째 날부터 상점에서 판다.' : o.name + '은 상점에서 판다.';
-      W.line = o.kind === 'knead' ? '재료를 하나라도 넣어야 한다.' : i > 2 ? shop : o.name + '가 없다. 물가에서 모으자.';
+      const shop = i === 4 && !M.day ? '깻묵은 둘째 날부터 상점에서 판다.' : `${o.name}은 상점에서 판다.`;
+      W.line = o.kind === 'knead' ? '재료를 하나라도 넣어야 한다.' : i > 2 ? shop : `${o.name}가 없다. 물가에서 모으자.`;
       io.sfx('no'); io.feel('no'); return;
     }
     if (o.kind === 'knead') { M.shop = null; start(mix); return; }
@@ -39,8 +39,9 @@ export function makeDough({ M, bag, io, mix, done }) {
   const kinds = mix.filter(Boolean).length, near = D.near - kinds * D.fussy;
   const Q = { phase: 'pour', mix, wet: 0, ring: 0, hit: 0, n: 0, beats: kinds + 2, near, show: 0, last: null };
   let free = false, drip = 0;
-  function pour(dt, hold) {
-    if (!free) { free = !hold; return; }   // 고를 때 누른 손을 떼고 나서부터 붓는다
+  function pour(dt, hold, fresh) {
+    if (!free && !fresh) { free = !hold; return; }   // 고를 때 누른 손을 떼거나 새로 눌러야 붓는다
+    free = true;
     if (hold) {
       Q.wet = Math.min(1, Q.wet + D.pour * dt);
       if ((drip -= dt) <= 0) { drip = 0.09; io.sfx('pour', Q.wet); io.feel('pour'); }
@@ -67,7 +68,7 @@ export function makeDough({ M, bag, io, mix, done }) {
     io.say(`떡밥 ${balls}덩이! ${balls === 3 ? '찰지게 잘 되었다.' : balls === 2 ? '쓸 만하다.' : '조금 부스러졌다.'} 밤에 던지자.`);
     done();
   }
-  Q.tick = (dt, inp) => { if (Q.phase === 'pour') pour(dt, inp.a); else knead(dt, inp.aHit); };
+  Q.tick = (dt, inp) => { if (Q.phase === 'pour') pour(dt, inp.a, inp.aHit); else knead(dt, inp.aHit); };
   return Q;
 }
 // 밤에 떡밥을 던진다. 던지면 두 번 동안 물고기가 모인다

@@ -5,6 +5,8 @@ import { makePanels } from './panels.js';
 import { hook } from './hook.js';
 import { hum, listen, rumble } from './input.js';
 import * as sound from './sound.js';
+import { wakeVoice } from './voice.js';
+import { firstLang, missing, setLang, t } from './lang.js';
 import { makeCoach } from './coach.js';
 import { makeTurn, tilt } from './phone.js';
 import { pinMoon, theMoon } from './moon.js';
@@ -14,14 +16,14 @@ const q = new URLSearchParams(location.search), test = q.get('test') === '1', mu
 const seed = test && q.has('seed') ? +q.get('seed') : Date.now() % 100000;
 if (test) pinMoon(q.get('date') || '2027-01-15', q.get('place'));   // 시험은 늘 반달에서. 날마다 결과가 달라지지 않게 한다
 const game = makeGame({ seed, at: test ? q.get('at') : null, sound: sound.play, rumble, store: browserStore, dark: () => 1 - theMoon().lit }), S = game.S;
-sound.setup(muted);
+sound.setup(muted); wakeVoice(muted);
 
 const speed = test ? Math.max(1, Math.min(6, +q.get('speed') || 1)) : 1;   // 시험할 때만 빨리 돌린다
 let isReady = false, last = 0;
 if (test) hook({ game, muted, isReady: () => isReady });
 const view = makeView(), panels = makePanels();
 const coach = makeCoach(), resting = makeTurn(test && q.get('turn') !== '1');
-document.getElementById('learn').addEventListener('click', () => { coach.again(); document.getElementById('learn').textContent = '첫날 밤에 다시 알려 준다'; });
+document.getElementById('learn').addEventListener('click', () => { coach.again(); document.getElementById('learn').textContent = t('첫날 밤에 다시 알려 준다'); });
 const poll = listen({
   paint: panels.turn, quiet: panels.hush,
   water: () => (S.phase === 'play' && S.M.kind === 'night' && !S.M.over ? S.M.sub : null),
@@ -71,8 +73,9 @@ function frame(t) {
 // 그림이 다 올 때까지 어두운 화면으로 덮고 게임도 시작하지 않는다. 그림 없는 모습은 보이지 않는다
 const load = document.getElementById('load'), bar = setInterval(() => { load.querySelector('i').style.width = share() * 100 + '%'; }, 80);
 document.getElementById('reload').addEventListener('click', () => location.reload());
-dressed.catch(() => false).then((ok) => {
+const tongue = setLang(firstLang(q.get('lang') || (test ? 'ko' : '')), false).catch(() => {}); if (test) window.__missing = missing;
+Promise.all([dressed.catch(() => false), tongue]).then(([ok]) => {
   clearInterval(bar);
-  if (!ok) { load.className = 'bad'; document.getElementById('loadWord').textContent = '그림을 불러오지 못했다. 인터넷을 확인하자.'; return; }
+  if (!ok) { load.className = 'bad'; document.getElementById('loadWord').textContent = t('그림을 불러오지 못했다. 인터넷을 확인하자.'); return; }
   requestAnimationFrame((t) => { frame(t); requestAnimationFrame(() => { load.className = 'off'; isReady = true; }); });
 });

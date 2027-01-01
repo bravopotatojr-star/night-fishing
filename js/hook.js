@@ -18,7 +18,7 @@ export function hook({ game, muted, isReady }) {
     if (M.shop.bench) {   // 하나씩은 남기고 있는 재료를 다 넣는다
       const W = M.shop, l = W.items(), j = l.findIndex((o) => o.kind === 'mix' && !o.on && W.have(o.i) > (o.i < 2 ? 1 : 0)),
         to = j < 0 ? l.findIndex((o) => o.kind === 'knead') : j;
-      if (l[to].off) return tap('b');
+      if (l[to].off) return mode === 'pad' ? tap('b') : tap('buy' + l.findIndex((o) => o.kind === 'leave'));
       return mode !== 'pad' ? tap('buy' + to) : W.sel === to ? tap('a') : tap(W.sel < to ? 'right' : 'left');
     }
     const list = M.shop.items(), can = (o) => !o.done && !o.off && o.price <= S.bag.money, few = M.baits.reduce((a, b) => a + b, 0) < 14;
@@ -74,6 +74,7 @@ export function hook({ game, muted, isReady }) {
     if (win && v?.ghost && v.mode !== 'go' && v.x > 0.5) return M.inside ? null : tap('c');
     if (M.inside) return tap('c');
     if (M.hide > 0 || (idle && M.t > 0)) return null;
+    if (M.watching()) return null;   // 장면을 보여 주는 동안에는 단추가 없다
     if (idle && win && M.canFeed()) return tap('b');
     if (idle) {
       const i = [3, 0, 2, 1].find((k) => M.baits[k] > 0);
@@ -93,7 +94,7 @@ export function hook({ game, muted, isReady }) {
     ready: isReady,
     starts: () => STARTS.filter((s) => s.id !== 'd3'),   // 지금 단계의 시작점은 둘까지. 셋째 날은 첫날에서 이어 간다
     state: () => ({
-      phase: S.phase, at: S.at, step: S.phase === 'play' ? S.M.step() : S.phase, progress: S.M ? S.day * 1000 + S.M.progress() : 0,
+      phase: S.panel?.more ? 'clear' : S.phase, at: S.at, step: S.phase === 'play' ? S.M.step() : S.phase, progress: S.M ? S.day * 1000 + S.M.progress() : 0,
       fails: S.fails, shake: S.shake, seed: S.seed, muted,
     }),
     controls: () => ({

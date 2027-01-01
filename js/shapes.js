@@ -1,7 +1,9 @@
 // 그리기의 작은 도구: 색과 빛, 그리고 그림 조각으로 만든 물고기, 사람, 손님, 천막, 찌
+import { t, lang } from './lang.js';
 import { loaded, put, swim, wide } from './art.js';
 
-export const FONT = '"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+const FONTS = { ja: '"Yu Gothic UI","Hiragino Sans","Noto Sans JP",', zh: '"Microsoft YaHei UI","PingFang SC","Noto Sans SC",' };
+const font = () => `${FONTS[lang()] || ''}"Malgun Gothic","Apple SD Gothic Neo",sans-serif`;
 export const circ = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, Math.max(0, r), 0, 7); g.fill(); };
 export const oval = (g, x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, 7); g.fill(); };
 export const box = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -27,8 +29,9 @@ export const fade = (g, x, y, w, h, ...stops) => {   // 위에서 아래로 번�
   g.fillStyle = l; g.fillRect(x, y, w, h);
 };
 // 그림 위의 글자에는 늘 어두운 테두리를 두른다
-export const text = (g, s, x, y, size, c, align = 'center') => {
-  g.font = `bold ${size}px ${FONT}`; g.textAlign = align; g.lineJoin = 'round'; g.lineWidth = Math.max(3, size * 0.2);
+export const text = (g, s0, x, y, size, c, align = 'center') => {
+  const s = t(s0);
+  g.font = `bold ${size}px ${font()}`; g.textAlign = align; g.lineJoin = 'round'; g.lineWidth = Math.max(3, size * 0.2);
     g.strokeStyle = 'rgba(10,8,12,.85)';
   g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y);
 };
