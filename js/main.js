@@ -19,7 +19,7 @@ let isReady = false, last = 0;
 if (test) hook({ game, muted, isReady: () => isReady });
 const view = makeView(), panels = makePanels();
 const poll = listen({
-  paint: panels.turn,
+  paint: panels.turn, quiet: panels.hush,
   press: game.press, letGo: game.letGo, crank: game.crank, menu: () => S.phase === 'book' || !!S.M?.shop,
   side: (x) => (S.phase === 'play' && S.M.kind !== 'night' && !S.M.talk ? (x < view.meX() ? 'left' : 'right') : 'a'),
 });

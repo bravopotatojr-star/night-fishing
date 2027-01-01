@@ -26,8 +26,8 @@ function spin(x = 0, y = 0) {
   stick.v += (d / dt - stick.v) * (1 - Math.exp(-dt / EASE));
   return Math.abs(stick.run) < 1.2 ? 0 : Math.min(1, Math.abs(stick.v) / SPIN);
 }
-export function listen({ press, letGo, side, menu, crank, paint }) {
-  addEventListener('keydown', (e) => { if (e.code === 'KeyP' && !e.repeat) paint(); });
+export function listen({ press, letGo, side, menu, crank, paint, quiet }) {
+  addEventListener('keydown', (e) => { if (e.repeat) return; if (e.code === 'KeyP') paint(); if (e.code === 'KeyM') quiet(); });
   const rod = makeStick(press), cut = { id: null, x: 0, y: 0 };   // cut: 끊기를 누르고 있는 손가락
   if (matchMedia('(pointer: coarse)').matches) by('touch');
   addEventListener('keydown', (e) => { const k = KEYS[e.code]; if (!k) return; e.preventDefault(); by('key'); if (!e.repeat) press(k, true); });

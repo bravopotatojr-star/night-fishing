@@ -1,14 +1,35 @@
 // 소리: 첫 손짓에서 켜고, 만든 소리 파일과 짧은 합성음을 섞어 낸다
-let ctx = null, out = null, heavy = null, lake = null, quiet = 0;
+const NAME = 'night-fishing-sound';
+let on = true, gate = null, ctx = null, out = null, heavy = null, lake = null, quiet = 0;
 const buf = {}, FILES = { lake: 'assets/lake.mp3', steps: 'assets/wet_steps.mp3', step: 'assets/step.wav', splash: 'assets/splash.mp3',
   rise: 'assets/rise.mp3', click: 'assets/click.wav', whisper: 'assets/whisper.mp3', breath: 'assets/breath.mp3', crawl: 'assets/crawl.mp3' };
 
+try { on = localStorage.getItem(NAME) !== '0'; } catch { /* 저장을 못 하면 늘 켜진 채로 시작한다 */ }
+export const isOn = () => on;
+export function flip() {
+  on = !on; try { localStorage.setItem(NAME, on ? '1' : '0'); } catch { /* 이번에만 바뀐다 */ }
+  if (gate) gate.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.03);
+}
+// 아이폰은 웹 소리를 주변 소리로 쳐서 무음 스위치에 함께 꺼 버린다. 게임 소리라고 알린다. 그것을 모르는 옛 아이폰에서는 빈 소리를 하나 틀어 둔다
+function loud() {
+  if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; }
+  if (!/iP(hone|ad|od)/.test(navigator.userAgent)) return;
+  const n = 4000, v = new DataView(new ArrayBuffer(44 + n)), put = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+  put(0, 'RIFF'); v.setUint32(4, 36 + n, true); put(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); put(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  const a = new Audio(URL.createObjectURL(new Blob([v], { type: 'audio/wav' }))); a.loop = true; a.playsInline = true; a.play().catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (document.hidden) a.pause(); else a.play().catch(() => {}); });
+}
 export function setup(muted) {
   if (muted) return;
   window.AudioUnlock.install({
+    watchdog: true, onRebuild: () => {},   // 시계가 멎은 아이폰에서는 다음 손짓에 처음부터 다시 만든다
     create: () => {
-      ctx = new AudioContext();
-      out = ctx.createDynamicsCompressor(); out.connect(ctx.destination);
+      try { loud(); } catch { /* 못 알려도 소리는 낸다 */ }
+      ctx = new (window.AudioContext || window.webkitAudioContext)(); wire = heavy = lake = null; quiet = 0;
+      gate = ctx.createGain(); gate.gain.value = on ? 1 : 0; gate.connect(ctx.destination);
+      out = ctx.createDynamicsCompressor(); out.connect(gate);
       for (const [k, f] of Object.entries(FILES)) {
         fetch(f).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).then((b) => { buf[k] = b; if (k === 'lake') bed(); });
       }
