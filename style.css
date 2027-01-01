@@ -229,7 +229,7 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   #shop.chart #goods button{min-height:82px;padding:4px 3px;gap:0 4px}#shop.chart{gap:6px}}
 #nick{margin:0;font-size:28px;letter-spacing:.06em;color:#f3dfb0;text-shadow:0 2px 6px #000}
 #nick:empty{display:none}
-@media (max-height:480px){#nick{font-size:21px}#panel.title #keys{display:none}}   /* 낮은 화면: 조작은 처음 배우기가 알려 준다. 단추를 가리지 않게 */
+@media (max-height:480px){#nick{font-size:21px}#panel.title #keys{display:none!important}}   /* 낮은 화면: 조작은 처음 배우기가 알려 준다. 단추를 가리지 않게 */
 .scenic #cap{top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom))}
 @media (min-width:781px) and (min-height:481px){.sunk #talk{top:auto;bottom:22px}}
 /* 손에 맞추기와 이어서 */
@@ -252,3 +252,4 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   #panel.title #ok{height:44px}#panel.title #pair{gap:6px}#panel.title #pair button{padding:0 8px;font-size:14px}}
 /* 끝 화면의 글은 찢어진 종이 가장자리에 닿지 않게 */
 #panel:not(.title) #line{max-width:430px;text-wrap:balance}
+@media (max-height:640px){html:not(:lang(ko)) #panel.title #keys{display:none!important}}
