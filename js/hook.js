@@ -67,6 +67,7 @@ export function hook({ game, muted, isReady }) {
     if (Math.abs(to.x - M.x) < 28) return to.type === 'fly' && !M.lit(to) ? null : M.near === to ? tap('a') : { act: to.x > M.x ? 'right' : 'left', ms: 40 };
     return hold(to.x > M.x ? 'right' : 'left');
   }
+  let tired = false;
   function night(M, win) {
     if (M.calm) return M.sub === 'ready' ? tap('a') : M.sub === 'part' ? tap('b') : null;
     if (M.sub === 'climb' || M.sub === 'stare') return null;   // 보고만 있는 장면
@@ -86,6 +87,7 @@ export function hook({ game, muted, isReady }) {
     if (M.sub !== 'fight' || (win && M.warn())) return null;
     const b = M.bite;
     if (win && b.kind === 'guest' && M.time > 3 && M.cutOpen()) return tap('b');
+    const g = win && M.gauge(); if (g && g[0] === '숨') { tired = g[1] < 0.25 || (tired && g[1] < 0.7); if (tired) return null; }   // 높은 호수에서는 숨을 고르며 감는다
     if (M.tension < 0.72 && !(M.pull > 0.7 && M.tension > 0.5)) out.push(hold('a'));
     return out;
   }

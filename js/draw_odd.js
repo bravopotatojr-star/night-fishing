@@ -48,7 +48,7 @@ const LINES = new Set(['#14100f', '#d9ab4c', '#4c2719', '#3b2616', '#d9c49a', '#
   '#56615f', '#b9a67c', '#7a241a', '#a86c4a', '#fff0c0', '#fff0e6', '#8fe0e6']);
 const made = {};
 export function thing(g, id, x, y, h, { tone = null, rot = 0 } = {}) {   // id는 odd_ 없이
-  const n = 'odd_' + id; if (has(n)) { put(g, n, x, y, id === 'skin' ? h * 1.3 : h, { ay: 0.5, tone, rot }); return; }
+  const n = 'odd_' + id; if (has(n)) { put(g, n, x, y, id === 'skin' ? h * 0.72 : h, { ay: 0.5, tone, rot }); return; }
   if (id === 'me') { doll(g, 'hero', x, y + h / 2, h, { breathe: 0, wear: null }); return; }
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(h / 100, h / 100); g.translate(-50, -50); g.lineJoin = g.lineCap = 'round';
   for (const [d, c] of ART[id] || ART.jar) {

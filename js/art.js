@@ -1,4 +1,4 @@
-// 묶음 그림(assets/art.webp)에서 조각을 꺼내 그린다. 파일 하나에 여러 장이 이어져 있다: 첫 장은 늘 쓰는 것, 뒤는 세계의 물고기와 곳마다의 장
+// 묶음 그림(assets/art.webp)에서 조각을 꺼내 그린다. 파일 하나에 여러 장(AVIF)이 이어져 있다: 첫 장은 늘 쓰는 것, 뒤는 세계의 물고기와 곳마다의 장
 // 첫 장과 물고기 장이 오면 시작하고(그때까지는 #load가 덮는다), 뒤의 장은 처음 그리려 할 때 푼다. 아직 없는 조각은 그리지 않는다
 import { SHEETS, SPOTS } from './atlas.js';
 
@@ -7,7 +7,7 @@ const ears = []; let bytes = null, got = 0;
 export const share = () => Math.min(1, got / (SHEETS.far[0] + SHEETS.far[1]));   // 시작하는 데 필요한 그림이 얼마나 왔나
 export const hear = (fn) => ears.push(fn);   // 장이 하나 풀릴 때마다 그 이름을 알린다
 async function unfold(n) {   // n번째 장을 푼다
-  const [from, size] = SHEETS[n], b = new Blob([bytes.subarray(from, from + size)], { type: 'image/webp' });
+  const [from, size] = SHEETS[n], b = new Blob([bytes.subarray(from, from + size)], { type: 'image/avif' });
   pages.set(n, await createImageBitmap(b)); used.set(n, performance.now()); for (const fn of ears) fn(n);
   const old = [...pages.keys()].filter((v) => v && v !== 'far').sort((a, c) => used.get(a) - used.get(c));
   for (const v of old.slice(0, Math.max(0, old.length - KEEP))) {   // 떠나온 곳의 장은 치운다
