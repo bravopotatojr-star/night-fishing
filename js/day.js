@@ -27,7 +27,7 @@ export function makeDay({ rand, io, day, bag }) {
     things,
     baits: [...D.base], talk: null, busy: 0,
     picked: 0, near: null, shoe: false, tries: 0, swing: 0, shop: null, shopped: false, tipped: false, dived: false };
-  const gift = !!bag.gift, thanks = () => { if (gift) io.say('선착장에 지렁이 셋이 가지런히 놓여 있다. 어젯밤에는 없던 것이다.'); };
+  const gift = !!bag.gift;
   if (gift) { M.baits[0] += 3; bag.gift = false; }   // 첫 줄을 끊어 준 답례
   M.ready = () => !!bag.set && bag.set.day < day;   // 어제 던진 통발
   const open = (o) => (o.type === 'trap' ? bag.trap || !!bag.set : o.type === 'dive' ? bag.suit && !M.dived : o.type === 'clue' ? !!story.joined
@@ -74,7 +74,7 @@ export function makeDay({ rand, io, day, bag }) {
   }
   const first0 = opening(day, story);
   const was = day === 0 && (gift || bag.follow === 'first') ? [['나', LASTNIGHT[gift ? 1 : 0]]] : [];
-  if (first0) M.talk = { lines: [...was, ...first0], i: 0, then: thanks }; else thanks();
+  if (first0) M.talk = { lines: [...was, ...first0], i: 0 };
   // 통발: 던지고, 건지고, 줄이 고르게 떨리면(손님) 끊어 버릴 수도 있다
   function trap() {
     if (!bag.set) {

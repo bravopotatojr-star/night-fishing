@@ -1,13 +1,15 @@
 // 넷째 날 뒤: 횟집에서 강태공을 선언하고, 세계 지도에서 갈 곳을 고르고, 도착해 그곳 이야기를 듣는다. 화면을 모른다
 import { hintOf, small } from './next.js';
+import { MOON } from './rules.js';
 import { TONGUE } from './tongue.js';
 import { BACK } from './last.js';
 import { BAG, PLACES, TRIP, VOW, WET } from './world.js';
 
-export function makeTrip({ io, world, first, wet, seen, bag }) {
+export function makeTrip({ io, world, first, wet, seen, bag, tide, dark = 0.5 }) {
   const M = { kind: 'trip', sub: '', t: 0, talk: null, shop: null, to: null, stab: null, seen, hum: () => null };
   const stamps = () => Object.keys(world.done).length, open = (i) => i < stamps() + TRIP.open, all = () => stamps() === PLACES.length;
   const word = () => {
+    if (stamps() && dark > MOON.none && !(all() && !world.last)) return '달이 없는 밤이다. 어느 물이든 큰 놈이 든다.';
     if (all() && world.last) return '모두 다녀왔다. 그래도 물은 밤마다 다르다.';
     if (all()) return '찍은 적 없는 점이 하나 젖어 있다. 처음 그 호수다.';
     if (BAG[stamps()]) return BAG[stamps()][world.lord || 'none'];
@@ -16,17 +18,19 @@ export function makeTrip({ io, world, first, wet, seen, bag }) {
   // 그곳에서 만난 물고기. 셋을 다 만나면 핀이 금빛이 된다
   const met = (p) => p.fish.filter((f) => seen(f.id)), full = (p) => met(p).length === p.fish.length;
   const note = (p) => {
+    if (p === tide?.place) return `오늘 밤 물때: ${tide.fish.name}. 큰 놈이 든다.`;
     if (!world.done[p.id]) return p.line;
     const n = met(p).length, top = met(p).reduce((a, f) => (seen(f.id)[1] > a[1] ? [f.name, seen(f.id)[1]] : a), ['', 0]);
     const more = hintOf(bag, p); if (more) return `물고기 ${n}/${p.fish.length}. 아직 모르는 것: ${more}`;
     const s = small(bag, p); if (s) return s;
     return full(p) ? `물고기를 모두 만났다. 가장 큰 것은 ${top[0]} ${top[1]}cm` : top[1] ? `물고기 ${n}/${p.fish.length}. 가장 큰 것은 ${top[0]} ${top[1]}cm` : p.line; };
-  M.full = (id) => { const p = PLACES.find((q) => q.id === id); return !!p && full(p); };
+  M.tide = tide?.place.id; M.full = (id) => { const p = PLACES.find((q) => q.id === id); return !!p && full(p); };
   function talk(sub, lines) { M.sub = sub; M.talk = { lines, i: 0, who: '' }; M.t = 0; }
   function map() {
     M.sub = 'map'; M.talk = null; M.t = 0; M.stab = null;
     let lock = 0.4;
-    const W = { name: '세계 지도', sel: all() && !world.last ? PLACES.length : Math.max(0, PLACES.findIndex((p, i) => open(i) && !world.done[p.id])), cols: 3,
+    const W = { name: '세계 지도', sel: all() && !world.last ? PLACES.length : stamps() === PLACES.length ? Math.max(0,
+      PLACES.indexOf(tide?.place)) : Math.max(0, PLACES.findIndex((p, i) => open(i) && !world.done[p.id])), cols: 3,
       purse: () => `도장 ${stamps()}/${PLACES.length}`,
       line: word() };
     W.items = () => [...PLACES.map((p, i) => ({ kind: 'place', id: p.id, name: p.name, on: !!world.done[p.id], off: !open(i), price: 0,
@@ -78,7 +82,7 @@ export function makeTrip({ io, world, first, wet, seen, bag }) {
       const say = p.say.map((q, i) => [p.who, q, TONGUE[p.id].say[i], TONGUE[p.id].lang]), h = hintOf(bag, p);
       // 다시 온 곳에서는 한마디만 듣고 바로 간다. 내 말은 그곳에서 아직 모르는 것
       if (world.done[p.id]) { world.calls = (world.calls || 0) + 1; talk('arrive', [say[world.calls % say.length],
-        ['나', h ? `아직 모르는 것: ${h}` : small(bag, p) || p.rule]]); return; }
+        ['나', p === tide?.place ? note(p) : h ? `아직 모르는 것: ${h}` : small(bag, p) || p.rule]]); return; }
       talk('arrive', [...say, ['나', p.rule]]); return;
     }
     if (!M.talk || !inp.aHit) return;

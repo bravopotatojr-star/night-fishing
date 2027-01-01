@@ -6,6 +6,7 @@ import { LAND } from './land.js';
 import { box, circ, fade, glow, seedy, text } from './shapes.js';
 import { vignette } from './scene.js';
 import { isGrand } from './next.js';
+import { moonShade } from './moon.js';
 import { PLACES, TRIP } from './world.js';
 
 let sea = null, seaKey = '', eye = null;
@@ -111,6 +112,10 @@ export function drawMap(g, M, world, w, h, time) {
     if (on && !(stab && stab.i === i)) heads[p.id] = pin(g, q.x, q.y + 4 * k, k, 0, M.full?.(p.id));
   });
   const way = Object.keys(world.done).filter((id) => heads[id]); way.slice(1).forEach((id, i) => thread(g, heads[way[i]], heads[id], k));
+  const up = list.findIndex((p) => p.id && p.id === M.tide); if (up >= 0 && !stab) {   // 오늘 밤 물때가 드는 곳 위에 오늘의 달이 걸린다
+    const r = 12 * k, x = spots[up].x + Math.sin(time * 0.9) * 1.5 * k, y = Math.max(Y(TOP) + r * 1.6, spots[up].y - 46 * k);
+    circ(g, x, y, r * 2, 'rgba(14,24,48,.34)'); glow(g, x, y, r * (3 + Math.sin(time * 2) * 0.3), '176,208,255', 0.9); circ(g, x, y, r + 2.4 * k, '#101a30');
+    circ(g, x, y, r, '#f6f1dc'); moonShade(g, x, y, r); }
   const q = spots[sel];
   if (stab && q) {
     const [fall, land] = TRIP.stab, t = stab.t, x = q.x, y = q.y + 4 * k, lift = t < fall ? (1 - (t / fall) ** 2) * 34 * k : 0,

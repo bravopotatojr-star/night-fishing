@@ -17,8 +17,18 @@ export function hintOf(bag, place) {
   return '';
 }
 // 다 만난 곳에서는 아직 큰 놈을 못 만난 물고기 하나를 말한다
-export function small(bag, place) { const f = !hintOf(bag, place) && place.fish.find((q) => !isGrand(q, bag.fish[q.id]));
+export function small(bag, place) {
+  if (hintOf(bag, place)) return '';
+  const f = place.fish.find((q) => !isGrand(q, bag.fish[q.id])), far = (q) => (bag.fish[q.id][1] - q.cm[0]) / (q.cm[1] - q.cm[0]);
+  if (!f) {   // 모두 큰 놈까지 만났으면, 끝까지 가장 먼 기록 하나
+    const q = [...place.fish].sort((a, b) => far(a) - far(b))[0]; return far(q) < 0.97 ? `${q.name} ${bag.fish[q.id][1]}cm. 이 물에는 ${q.cm[1]}cm까지 산다.` : ''; }
   return f ? `${f.name}, 아직 작은 것만 만났다. ${grandOf(f)}cm부터 큰 놈이다.` : ''; }
+// 오늘 밤의 물때: 날마다 갈 수 있는 물 한 곳에서 물고기 하나가 크게 든다. 진짜 날짜로 정해져 누구에게나 같다
+const roll = (a, b) => { let h = (a * 2654435761 + b * 40503) >>> 0; h = ((h ^ (h >>> 15)) * 2246822519) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
+export function tideOf(places, night) {
+  const p = places.map((q, i) => [roll(night, i + 1), q]).sort((a, b) => a[0] - b[0])[0][1];
+  return { place: p, fish: p.fish[roll(night, 97) % p.fish.length] };
+}
 // 첫 호수의 누가 찾던 것이 내 가방에 있다
 export function owing(bag, id = owed(bag)) { return id ? `첫 호수에 이것을 찾던 이가 있다: ${oddOf(GIVE[id].item).name}.` : ''; }
 // 밤을 넘긴 뒤에 붙이는 말. 첫 호수에서는 다음 밤에 정말 만날 것만 말한다

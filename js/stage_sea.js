@@ -1,6 +1,6 @@
 // 바다의 자리 둘: 지중해의 줄무늬 고깃배, 베링해의 게잡이 배 갑판
 import { painted } from './paint.js';
-import { sheet } from './shade_water.js';
+import { hulk, sheet } from './shade_water.js';
 import { put, swim, wide } from './art.js';
 import { afar, afloat, bank, dark, drift, lapping, ripple, waters } from './draw_world.js';
 import { box, circ, ease, fade, glow, mirror, oval, seedy, slab } from './shapes.js';
@@ -107,7 +107,7 @@ export const DECK = {
       wave(g, P, wy + 44 * k, 1, 1, [17, 48, 64], 0.8);
     if (!painted()) drift(g, 'br_floe', { w, y: wy, k, time }, { h: 36, pace: 0.008, sink: 0.16, low: 74, from: 0.8, flip: true, bob: 5 });
       if (P.show) whale(g, P);
-      wave(g, P, wy + 92 * k, 2, 1.6, [13, 40, 56], 1); dark(g, P);
+      wave(g, P, wy + 92 * k, 2, 1.6, [13, 40, 56], 1); if (!painted()) hulk(g, time); dark(g, P);
   },
   floor(g, P) {
     const { gy, c, tip, tx, time, k, base } = P, end = tip + 34 * c, r = Math.sin(time * 0.8) * 0.006; g.save(); g.translate(tip, gy); g.rotate(r);

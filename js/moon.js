@@ -37,6 +37,8 @@ export function moonAt(ms, [lat, lon]) {
 }
 // 그날 밤 아홉 시. 새벽 여섯 시 전이면 아직 어젯밤이다
 export function tonight(now) { const t = new Date(now); if (t.getHours() < 6) t.setDate(t.getDate() - 1); t.setHours(21, 0, 0, 0); return t; }
+// 며칠째 밤인가. 물때(next.js)가 날마다 바뀌는 셈의 밑수다
+export const nightNo = () => Math.floor(tonight(pin?.date || Date.now()).getTime() / DAY);
 let pin = null, kept = null, when = -1;
 export function pinMoon(date, place) { pin = { date: date ? new Date(`${date}T12:00:00`) : null, place: place ? place.split(',').map(Number) : null };
   kept = null; }   // 시험할 때만

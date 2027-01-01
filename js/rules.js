@@ -71,7 +71,7 @@ export const NIGHTS = [
   { need: 21, tells: ['same', 'clock', 'comes', 'echo'], first: ['fish'], visits: [2, 5, 9, 13], both: false },
 ];
 // 진짜 달의 어두움(보름 0, 반달 0.5, 그믐 1)에 따라 달라진다. ghost 온 이가 귀신일 확률, more 그믐에 더 찾아올 확률, hook 줄 끝이 손님일 확률에 곱하기
-export const MOON = { ghost: [0.3, 0.8], more: 0.15, hook: [0.8, 1.2], none: 0.85, full: 0.06 };
+export const MOON = { ghost: [0.3, 0.8], more: 0.08, hook: [0.8, 1], none: 0.85, full: 0.06 };
 export const NIGHT = { guestRun: 2, see: [9, 6.5, 4.5, 4.5], retryBaits: 12, climb: 2.6, stare: 1.5 };
 export const VISIT = { give: [3.2, 6], delay: [1.5, 4], walk: 7, back: 5, stay: 2, peek: 3, hide: 0.35, takes: 2, knock: 0.6, knockAt: 1.8, knockMore: 1.8 };
   // takes: 사람이 왔는데 숨어 있으면 바구니에서 가져가는 칸, knock: 귀신이 노크할 확률

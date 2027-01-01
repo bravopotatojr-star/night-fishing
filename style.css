@@ -147,7 +147,7 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #shut{width:180px;min-height:52px}
 /* 처음 배우기: 물 위 오른쪽 하늘에 뜨는 쪽지 */
 #coach{display:none;position:fixed;z-index:6;top:calc(64px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));
-  width:min(340px,calc(100% - 24px));
+  width:max-content;max-width:min(340px,calc(100% - 24px));
   box-sizing:border-box;align-items:center;gap:10px;padding:9px 12px;border:2px solid #c79a5c;border-radius:12px;
   background:rgba(18,12,9,.9);
   color:#fff1d2;font-size:16px;line-height:1.4;box-shadow:0 6px 16px rgba(0,0,0,.55);pointer-events:none}
@@ -203,6 +203,7 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   #pull{left:184px;bottom:calc(56px + 13.8vh + env(safe-area-inset-bottom));padding:2px 22px 3px 8px;border-radius:12px;   /* 집과 항아리를 가리지 않게 떨림 선 바로 위의 물에 */
   background:linear-gradient(90deg,rgba(6,9,18,.6) 75%,rgba(6,9,18,0))}body.lefty #pull{left:184px;right:auto}
   #msg{top:44px;font-size:16px;left:300px;right:110px;text-wrap:balance}
+  body:has(#cap:not(:empty)) #msg{top:68px}   /* 위의 말이 두 줄이어도 덮이지 않게 */
   #cap{top:8px;left:calc(50% + 78px);max-width:calc(100% - 374px);box-sizing:border-box;
   padding:4px 14px;font-size:16px}#talk{top:auto;bottom:10px;left:12px;transform:none;width:min(700px,calc(100% - 136px));padding:10px 16px;
   font-size:16px}

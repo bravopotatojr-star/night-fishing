@@ -159,7 +159,7 @@ export function makePanels() {
       put('hud', !play || store || deep || M.calm || M.taste ? '' : dive ? under() : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
         S.bag.bottles}` : ''}${M.baits[3] ? ` · 팥알 ${M.baits[3]}` : ''}${S.bag.cake ? ` · 깻묵 ${
           S.bag.cake}` : ''}\n지렁이 ${M.baits[0]} 산딸기 ${M.baits[1]} 반딧불이 ${M.baits[2]}`
-        : `${hourWord(M)}${artist() && ` · ${artist()}`}\n${M.place ? '조과' : '바구니'} ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${
+        : `${hourWord(M)}${artist() && ` · ${artist()}`}\n바구니 ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${
           M.seats}/${SEATS_MAX}${S.bag.bell ? ' · 방울' : ''}`);
       document.body.classList.toggle('scenic', night && M.watching()); document.body.classList.toggle('sunk', deep && !trip);   // 그곳만의 장면을 볼 때는 글을 아래로 내린다
       put('msgText', night && !M.watching() ? M.msg : ''); put('cap', play && !store && S.cap ? S.cap.text : '');

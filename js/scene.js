@@ -109,7 +109,7 @@ export function nightLake(g, w, h, wy, k, time, dim, lx, home = true) {   // hom
     lull = dim * (0.72 + 0.28 * Math.max(ml, sky.dawn)),
     shaded = !art && water(g, w, h, wy, k, time, { moon: [mx, dim * ml], lamp: [lx, dim > 0.3 ? dim : 0],
       top: home.top || '34,66,98', low: home.low || '5,12,30',
-      rim: home.sky || '96,130,160', lampc: home.lamp, flow: home.flow, wave: home.wave, dawn: sky.dawn, shade: 0.5 + 0.5 * lull });
+      rim: home.sky || '96,130,160', lampc: home.lamp, flow: home.flow, wave: home.wave, dawn: sky.dawn, shade: 0.5 + 0.5 * lull, rough: home.rough });
   if (shaded) { /* 쉐이더가 다 그렸다 */ } else if (art) paintLake(g, w, h, wy, time); else { cover(g, 'water', -20, wy, w + 40,
     h - wy + 20, home.fx ?? 0.5, 0, zoom);
     g.globalAlpha = 0.34; cover(g, 'water', -20, wy, w + 40, h - wy + 20, 0.5 + Math.sin(time * 0.35) * 0.45, 0, zoom * 1.06); g.globalAlpha = 1; }

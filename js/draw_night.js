@@ -10,6 +10,7 @@ import { has } from './art.js';
 import { box, buoy, circ, crowd, ease, fish, glow, guest, oval, put, slab, text } from './shapes.js';
 import { below, greet } from './draw_nessie.js';
 import { hands, mist, vignette } from './scene.js';
+import { view } from './draw_world.js';
 import { stageOf, wear } from './stage.js';
 import { gaze } from './layers.js';
 import { clock, sky, still } from './sky.js';
@@ -58,12 +59,12 @@ export function drawNight(g, S, w, h, time, fx) {
       Math.sin(time * 0.9 + i * 2) > 0.97 ? 0.1 : near ? 1.4 : 1, i ? -tight * 0.9 : 0);
   }
   visitor(g, M, gy + 3 * c, home, c, time);
-  const R = strain(M, fx, time); fx.side = R.side; const at = me + R.slide * c;   // 줄에 맞서 뒤로 기대고, 세게 당기면 조금씩 끌려간다
+  fx.dye(M.place && view(M.place)?.sky); const R = strain(M, fx, time); fx.side = R.side; const at = me + R.slide * c;   // 줄에 맞서 뒤로 기대고, 세게 당기면 조금씩 끌려간다
   const hung = M.sub === 'hooked'; if (hung) fx.fly = null; if (hung) hooked(g, M, { x: at, y: gy + 3 * c, c, w, h, time, wear: wear(M.place, 'me'), k });
   rising(g, M, P.splash(Math.max(0, M.dist), R.side), k, time, fx);
   if (hide < 0.97 && !hung) doll(g, 'hero', at, gy + 3 * c, 62 * c, { dir: hide > 0 && M.inside ? -1 : 1, breathe: time, wear: wear(M.place, 'me'),
     walk: hide > 0 ? { beat: 0.18, pace: (home - tx) / VISIT.hide, sum: time } : null,
-    rot: -R.lean });
+    rot: -R.lean - R.sway });
   if (M.nes) greet(g, M, P);
   if (!hung) drawLine(g, M, S, P, { me: at, hide, fx, R });
   if (pet && (M.sub === 'climb' || M.sub === 'stare')) {

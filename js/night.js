@@ -18,7 +18,7 @@ const LATE = '늦었다. 멀리 끌고 간다.';
 // 찌를 건드리는 버릇: 뛰는 놈은 대번에 물고, 처박는 놈은 천천히, 작은 놈은 빠르게 건드린다. 손님도 똑같이 흉내 낸다
 const tapOf = (f) => f?.way || (f?.kg <= 2 ? 'small' : 'plain');
 export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null, seen = false,
-  tries = 0, stamps = 0, taste = false, kept = 0 }) {   // place: 세계 여행에서 간 곳
+  tries = 0, stamps = 0, taste = false, kept = 0, tide = null }) {   // place: 세계 여행에서 간 곳
   const R = place ? { ...place, first: ['fish'], both: false } : taste ? FIRST : NIGHTS[day], between = ([a, b]) => a + (b - a) * rand();
   const M = {
     kind: 'night', day, place, sub: 'ready', t: 0, n: 0, kg: 0, need: R.need, baits: [...baits], pick: 0, seats: bag.follow ? 1 : 0, bite: null, dist: 0,
@@ -43,7 +43,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
         // 유령 증기선에서는 거의 귀신만 내린다
   const more = Math.max(0, dark * 2 - 1) * MOON.more, hook = (MOON.hook[0] + (MOON.hook[1] - MOON.hook[0]) * dark) * mood.hook
     * (place && !place.ghosts ? TRIP.beast : 1);   // 달이 어두울수록 자주 온다
-  const sky = !mood.ghosts ? '' : dark > MOON.none ? '달이 없는 밤이다. 귀신이 자주 온다.' : dark < MOON.full ? '보름달이 밝다. 귀신이 덜 온다.' : '';
+  const sky = !mood.ghosts ? '' : dark > MOON.none ? '달이 없는 밤이다. 귀신도 큰 놈도 자주 온다.' : dark < MOON.full ? '보름달이 밝다. 귀신이 덜 온다.' : '';
   if (sky && !bag.follow && !taste) M.msg = day ? sky : `${sky} ${M.msg}`;
   // 낚는 법과 힘겨루기의 말은 목소리를 덮지 않고, 그 물고기가 끝나면 지운다
   let word = ''; const soft = Object.create(io, { say: { value: (s) => { if (!M.hushed()) { word = s; io.say(s); } } } });
@@ -97,7 +97,8 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
     if (!place && day > 0 && bag.asked.spoon && !bag.helped.spoon && M.n >= spoonAt) kind = 'thing';
     run = kind === 'guest' ? run + 1 : 0;
     const eats = BAITS[M.pick].eats || [BAITS[M.pick].id], list = place ? place.fish.filter((f) => !f.big).map((f) => ({ ...f,
-      often: (eats.includes(f.bait) ? 1 : TRIP.likes) * (f.often ?? 1) })) : FISH.filter((f) => eats.includes(f.bait) && f.day <= day && !f.big && !f.rare),
+      often: (eats.includes(f.bait) ? 1 : TRIP.likes) * (f.often ?? 1) * (f.id === tide ? 2 : 1) }))
+      : FISH.filter((f) => eats.includes(f.bait) && f.day <= day && !f.big && !f.rare),
       lord = !place && FISH.find((f) => f.bait === 'lord' && f.day <= day);
     const now = feed.now() || {}, calls = !!story.truth || !!now.big;   // 주인은 까닭을 알거나 큰 떡밥을 던져야 온다
     let f = (place && trick.lured() && place.fish.find((q) => q.big)) || special(now) || choose(list, rand());
@@ -111,6 +112,8 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
     const b = { kind, fish: f, rest: f.rest, tells: [], i: -1, s: null, bait: M.pick, twin }, lure = BAITS[M.pick].size || 0;
     let q = rand(); if (M.sharp) q = Math.max(q, rand()); if (lure > 0) q = Math.max(q, rand()); else if (lure < 0 && !f.big) q *= 0.5;
         // 반딧불이는 큰 놈을, 팥알은 작은 놈을 부른다
+    if (rand() < dark * 2 - 1) q = Math.max(q, rand(), rand());   // 달이 없는 밤에는 귀신만큼 큰 놈도 자주 온다
+    if (f.id === tide) q = Math.max(q, rand(), rand());   // 오늘 밤 물때
     heft(b, f, (day === 0 && M.n < 2 ? q * 0.4 : q) ** (f.few || 1), f.tire ?? between(F.tire));
     if (kind === 'guest') b.tells = M.n < 3 && day === 0 ? ['same', 'clock'] : [tellOf()];
     return b;
@@ -259,7 +262,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
       M.msg = M.hasty > 2 ? '손을 떼고 찌만 보자. 쑥 들어가면 그때 한 번!' : '아직이다. 찌가 쑥 들어갈 때!'; io.sfx('miss'); io.fx('nib'); return; }
     if (M.t > 0) return;
     if (M.nib > 0) { M.nib--; M.t = between(F.nibbleGap) * (M.slow || 1); io.sfx('nibble'); io.feel('nibble'); io.fx('nib'); return; }
-    M.sub = 'bite'; M.t = F.window; M.msg = '지금! 챔질!';
+    io.unsay?.(); M.sub = 'bite'; M.t = F.window; M.msg = '지금! 챔질!';
     io.sfx('bite'); io.feel('bite'); io.fx('bite');
   }
   function fight(dt, inp, free) {

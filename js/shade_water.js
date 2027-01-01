@@ -2,7 +2,7 @@
 import { build, quality } from './shade.js';
 
 const FRAG = `
-uniform sampler2D sky; uniform vec2 res; uniform float time, k, flow, wave, shade, warm, dawn; uniform vec3 top, low, rim, lampc;
+uniform sampler2D sky; uniform vec2 res; uniform float mass, time, k, flow, wave, shade, warm, dawn; uniform vec3 top, low, rim, lampc;
 uniform vec2 moon, lamp; uniform vec4 rip[6]; uniform vec3 tug; uniform float body; uniform vec2 snap; uniform vec4 dock[2];
 float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -42,6 +42,7 @@ void main() {
   float lw = (20. + 66. * d) * k, lm = exp(-pow((p.x - lamp.x + n.x * 9. * k) / lw, 2.)) * lamp.y * (1. - smoothstep(.5, 1.05, d));
   float lg = smoothstep(.66 - .24 * lm, .71 - .24 * lm, 1. - chip + .12) * lm; col += (lg * .8 + lm * .2) * lampc;
   float pool = body * exp(-length((p - tug.xy) * vec2(1., 2.2)) / (k * 120.)); col += lampc * pool * (.42 + .8 * smoothstep(.45, .7, chip));   // 등불이 물에 고인다
+  dark *= mass; edge *= mass;
   col = mix(col, vec3(.004, .01, .02), dark) + edge * .42 * (rim + .2) + dark * crest * .1 * (rim + .3);
   col += vec3(.5, .3, .22) * dawn * (1. - d) * .4;
   col = mix(rim * .62 + mir * .3, col, smoothstep(0., .07, d) * .75 + .25); col *= shade;
@@ -73,8 +74,20 @@ export function water(g, w, h, wy, k, time, o) {
   G.size(Math.round(W * fine), Math.round(H * fine)); G.picture('sky', mirror);
   G.set({ res: [W, H], time: time % 1000, k, flow: o.flow || 0, wave: o.wave || 0, shade: o.shade ?? 1, dawn: o.dawn || 0, top: tone(o.top), low: tone(o.low),
     rim: tone(o.rim), lampc: tone(o.lampc || '255,170,80'), moon: [o.moon[0] + 20, o.moon[1]], lamp: [o.lamp[0] + 20, o.lamp[1]], snap: [W, tall],
-    body: body, tug: [tugs[0] + 20, tugs[1] - wy, tugs[2]] });
+    body: body, mass: o.rough ? 0 : 1, tug: [tugs[0] + 20, tugs[1] - wy, tugs[2]] });
   G.list('rip', Array.from({ length: 6 }, (_, i) => { const r = wakes[i]; return r ? [r.x + 20, r.y - wy, time - r.at, r.power] : [0, 0, 0, 0]; }).flat(), 4);
   G.list('dock', [0, 1].flatMap((i) => (docks[i] ? [docks[i][0] + 20, docks[i][1] - wy, docks[i][2], docks[i][3]] : [0, 0, 1, 0])), 4); docks = [];
-  G.draw(); g.drawImage(G.canvas, -20, wy, W, H); tugs[2] *= 0.9; laid = { cv: G.canvas, x: -20, y: wy, w: W, h: H, moon: o.moon[0] }; return true;
+  G.draw(); g.drawImage(G.canvas, -20, wy, W, H); tugs[2] *= 0.9; laid = { cv: G.canvas, x: -20, y: wy, w: W, h: H, moon: o.moon[0], k, rim: tone(o.rim) };
+    return true;
+}
+// 물을 여러 겹으로 다시 쓰는 곳(베링해)에서는 올라오는 검은 것을 물 쉐이더에 넣지 않고, 파도를 다 그린 뒤 같은 모양으로 한 번만 얹는다
+export function hulk(g, time) {
+  if (!sheet() || body <= 0.02) return;
+  const { k, rim } = laid, r = 20 + 62 * body, [tx, ty, pull] = tugs, soft = 0.5 - 0.34 * body, out = (l) => { g.beginPath();
+    for (let i = 0; i <= 44; i++) { const a = i / 44 * Math.PI * 2, bx = Math.cos(a) * r * 1.55 * l, u = Math.min(1, Math.abs(bx) / r / 2.4),
+      by = Math.sin(a) * r * l * (0.62 - 0.2 * u * u * (3 - 2 * u)) - Math.sin(bx * 0.045 - time * (2 + pull * 3)) * (4 + 9 * body);
+      g.lineTo(tx + (bx + r * 0.9 * body) * k, ty + (by / 2.3 + 9) * k); } };
+  const a = 0.25 + 0.7 * body, n = 5; for (let i = 0; i < n; i++) { out(1.04 - soft * i / n); g.fillStyle = `rgba(1,3,6,${1 - (1 - a) ** (1 / n)})`;
+    g.fill(); }
+  out(1.06); g.lineWidth = 2.2 * k; g.strokeStyle = `rgba(${rim.map((v) => Math.round(Math.min(1, v + 0.2) * 255))},${0.34 * body})`; g.stroke();
 }

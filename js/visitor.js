@@ -20,6 +20,7 @@ export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tong
       // 처음은 사람, 다음은 귀신
     const word = forced; count++; forced = ''; W = ghostOf(day, place, nth, met[key] || 0, bag.back); if (ghost) { nth++; met[key] = (met[key] || 0) + 1;
       }   // 사람도 같은 차림으로 온다. 가르는 것은 발과 그림자뿐이다
+    if (M.sub === 'ready' || M.sub === 'after') M.msg = '';   // 앞줄의 결과 글을 지워, 볼 것은 발과 그림자만 남긴다
     M.visitor = { ghost, boto, look: 'vis_' + W.id, feet: !ghost || (!both && only), shadow: !ghost || (!both && !only),
       x: 0, mode: 'come', t: 0, step: 0, nth: count };
     if (word) { io.say(word); return; }

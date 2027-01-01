@@ -20,7 +20,7 @@ export function makeView() {
   const cv = document.getElementById('view'), g = cv.getContext('2d');
   const fx = makeFx();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let time = 0, meX = 0, near = 0, close = 1, eye = [0, 0, 1];
+  let time = 0, meX = 0, near = 0, gloom = 0, close = 1, eye = [0, 0, 1];
   // 첫 화면: 가로로 넓으면 글은 왼쪽, 주인공은 오른쪽에 크게. 세로로 길면 글 아래에 선다
   function title(w, h) {
     const tall = w < h * 1.1, wy = Math.round(h * (tall ? 0.8 : 0.74)), c = Math.max(1.5, Math.min(w / (tall ? 190 : 350), h / (tall ? 330 : 190))),
@@ -69,7 +69,9 @@ export function makeView() {
   function closeUp(S, dt) {
     const M = S.M, on = S.phase === 'play' && M?.kind === 'night' && M.hide === 0, goal = !on ? 0 : M.sub === 'fight' ? ease(1 - M.dist / 0.35)
       : M.sub === 'climb' || M.sub === 'stare' ? 0.7 : 0;
-    near = Math.max(0, near + Math.max(-dt * 4, Math.min(dt * 2.5, goal - near))); close = calm ? 0 : M?.n > 3 ? 0.5 : 1; loom(on ? near : 0);
+    const held = on && fx.fly && fx.fly.t < 0.75 ? near : goal;   // 낚아 올린 뒤에도 잠깐은 다가간 채로 물고기를 본다. 어둠만 먼저 걷힌다
+    near = Math.max(0, near + Math.max(-dt * 2.6, Math.min(dt * 2.5, held - near))); gloom = Math.max(goal ? 0 : gloom - dt * 7, Math.min(near, goal), 0);
+    close = calm ? 0 : M?.n > 3 ? 0.5 : 1; loom(on ? gloom : 0);
       if (window.__game) window.__near = near;
   }
   function light(S, w, h, dt) {
@@ -81,7 +83,7 @@ export function makeView() {
       under: V?.under && !painted() ? V.under * (1 - M.hide) : 0, surf: (fx.surf || 0) * eye[2] + eye[1],
       hole: V?.pit && fx.pit ? [fx.pit[0] * eye[2] + eye[0], fx.pit[1] * eye[2], 1] : null,
       fog: (V?.fog ?? 0.5) * (1 - M.hide), fogy: (fx.water || h * 0.5) * eye[2] + eye[1],
-      near, look: fx.look && [fx.look[0] * eye[2] + eye[0], fx.look[1] * eye[2] + eye[1]],
+      near: gloom, look: fx.look && [fx.look[0] * eye[2] + eye[0], fx.look[1] * eye[2] + eye[1]],
       split: Math.max(0, M.tension - 0.75) * 3 + (fx.scare > 0 ? 2 : 0) };
   }
   return { draw, meX: () => meX };

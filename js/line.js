@@ -7,7 +7,7 @@ import { circ, fish, glow, long, oval, put, slab, text } from './shapes.js';
 import { tug, wet } from './shade_water.js';
 
 const ease = (t) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); }, lim = (v, a, b) => Math.max(a, Math.min(b, v));
-const SEG = 26, ROD = 14;
+const SEG = 26, ROD = 14, still = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.5 : 1;
 // 줄의 상태: sag 늘어짐(1)~팽팽함(0), wob 떨림의 크기, side 물고기가 옆으로 끄는 자리, slide 몸이 끌려간 거리
 const fresh = (time) => ({ time, sag: 1, sagV: 0, wob: 0, phase: 0, side: 0, sideV: 0, slide: 0, lean: 0, loose: true, hang: 0, hangV: 0, whip: 9,
   wx: 0, wy: 0, bold: false });
@@ -27,6 +27,10 @@ export function strain(M, fx, time) {
   const back = on ? 0.1 + lim(M.tension, 0, 1) * (M.reeling ? 0.3 : 0.2) + (M.reeling ? Math.sin(time * 16) * 0.018 : 0) : 0;
   const lift = on ? M.lift || 0 : 0; R.lift = (R.lift || 0) + (lift - (R.lift || 0)) * Math.min(1, dt * 14);   // 왼쪽 스틱으로 세운 만큼
   R.lean += (back + lift * 0.16 - R.lean) * Math.min(1, dt * 9); R.whip += dt;
+  // 몸짓: 던질 때 뒤로 젖혔다 앞으로 쏠리고, 채고 낚아 올릴 때 뒤로 젖힌다
+  R.jolt = (R.jolt || 0) * Math.exp(-2.6 * dt); const s = fx.swing, to = (s < 0.5 ? (s < 0.18 ? 0.24 : -0.17 * Math.sin(Math.min(1,
+    (s - 0.18) / 0.32) * Math.PI)) : 0) + R.jolt;
+  R.sway = (R.sway || 0) + (to * still - (R.sway || 0)) * Math.min(1, dt * 20);
   R.hangV += (-R.hang * 30 - R.hangV * 1.6 + fx.bend * 30) * dt; R.hang = lim(R.hang + R.hangV * dt, -1, 1);
   return R;
 }
@@ -106,10 +110,10 @@ export function fist(g, x, y, k) { circ(g, x, y, 5.6 * k, '#0b0a0d'); circ(g, x,
 // P는 자리(stage.js). 줄 끝은 P.end, 찌와 물방울은 P.splash가 정한다. 얼음낚시처럼 곧게 내려가면 P.down
 export function drawLine(g, M, S, P, { me, hide, fx, R }) {
   const { w, c: k, tip, time, gy: wy, down } = P, away = hide > 0.05, load = M.sub === 'fight' ? M.tension : 0, hand = [17 * k, -19 * k],
-    c0 = Math.cos(-R.lean), s0 = Math.sin(-R.lean); R.bold = !!S.bag.rod.line;
+    c0 = Math.cos(-R.lean - R.sway), s0 = Math.sin(-R.lean - R.sway); R.bold = !!S.bag.rod.line;
   const bx = away ? tip - 18 * k : me + hand[0] * c0 - hand[1] * s0, by = away ? wy - 4 * k : wy + 4 * k + hand[0] * s0 + (hand[1] - 4 * k) * c0;
   const run = P.rod[0] - me - 17 * k, rise = P.rod[1] - wy + 19 * k, len = Math.hypot(run, rise) * (away ? 0.6 : 1.06),
-    a0 = (away ? -0.75 : Math.atan2(rise, run)) - R.lean * 0.9 - (R.lift || 0) * 0.42 + swing(fx.swing);
+    a0 = (away ? -0.75 : Math.atan2(rise, run)) - R.lean * 0.9 - R.sway * 0.5 - (R.lift || 0) * 0.42 + swing(fx.swing);
   const pts = rodPoints(bx, by, len, a0, lim(fx.bend, -0.6, 1.25) * (down ? 0.7 : 1), Math.sin(time * 41) * (M.sub === 'fight' ? M.pull : 0) * 0.07),
     end = rod(g, pts, k, S.bag.rod.tip, load);
   const rx = end[0], ry = end[1], d = Math.max(0, M.dist), [x, y] = P.end(d, R.side), [sx, sy] = P.splash(d, R.side), feed = P.end(FIGHT.startDist);
@@ -136,7 +140,7 @@ export function drawLine(g, M, S, P, { me, hide, fx, R }) {
   }
   if (fx.fly && !M.watching?.() && (M.sub === 'after' || M.sub === 'revive'))
     (M.sub === 'revive' || fx.fly.low || fx.fly.lay ? (down ? mouthUp : cradle) : catchOf)(g, fx.fly,
-     { rx, ry, wy, k, time, M, clear: P.cross, w, near: down ? [sx, sy] : P.near });
+     { rx, ry, wy, k, time, M, fx, lamp: P.lamp[3], clear: P.cross, w, near: down ? [sx, sy] : P.near });
 }
 // 얼음 밑으로 곧게 내려간 줄과 미끼
 function sinker(g, a, b, k, time) {
@@ -200,8 +204,9 @@ function whip(g, R, rx, ry, k) {   // 끊어진 줄이 말리며 돌아온다
   g.stroke();
 }
 // 놓아주는 큰 물고기: 발판 바로 옆 물에 반쯤 잠겨 눕고, 숨을 돌리는 만큼 몸이 바로 서고, 깊이 가라앉는다
-function cradle(g, f, { rx, ry, k, time, M, near, w }) {
+function cradle(g, f, { rx, ry, k, time, M, near, w, fx }) {
   f.low = true; if (M.sub !== 'revive' && (f.freed || f.was)) f.gone ??= time + (f.was ? 0 : 1.2); f.was = M.sub === 'revive' || f.was;
+  if (f.t < 0.75) fx.look = [f.x + (near[0] - f.x) * ease(f.t / 0.7), near[1] - 24 * k];
   const p = ease(f.t / 0.7), down = f.gone == null ? 0 : Math.max(0, time - f.gone),
     up = down || !f.was ? 1 : Math.min(1, M.ease / TRICK.revive), flat = f.id === 'neopchi';   // 넙치는 눈이 오른쪽이라 머리를 오른쪽에 둔다
   const L = Math.min(w * 0.86, Math.max(110, Math.min(330, 20 + 60 * Math.log2((f.cm || f.size * 5) / 10))) * k), r = L / long(f.id);
@@ -211,7 +216,7 @@ function cradle(g, f, { rx, ry, k, time, M, near, w }) {
   if (down > 1.6) return;
   const wl = near[1] + 9 * k, mid = flat ? x + r * 2.04 - L / 2 : x + L / 2 - r * 0.9, tilt = (1 - up) * 0.5 * p;   // 물 위는 또렷하게, 물 아래는 흐리게 두 번 그린다
   for (const wet of [1, 0]) { g.save(); g.beginPath(); g.rect(x - L * 1.5, wet ? wl : wl - L, L * 3, L); g.clip();
-    g.globalAlpha = Math.max(0, 1 - down * 0.65) * (wet ? 0.5 : 1); g.translate(x, y); g.rotate(tilt + (flat ? Math.PI : 0));
+    g.globalAlpha = Math.max(0, 1 - down * 0.65) * (wet ? 0.5 : 1) * Math.min(1, f.t * 6); g.translate(x, y); g.rotate(tilt + (flat ? Math.PI : 0));
     fish(g, f.id, flat ? -r * 1.14 : 0, 0, r, false, time * (1.5 + up * 5)); g.restore(); }
   if (!down && !flat) { const mx = x - Math.cos(tilt) * r * 0.5, my = y - Math.sin(tilt) * r * 0.5;   // 놓아줄 때까지 줄은 입에 걸려 있다
     g.lineWidth = 1.4 * k; g.strokeStyle = 'rgba(255,250,235,.9)'; g.beginPath(); g.moveTo(rx, ry); g.quadraticCurveTo((rx + mx) / 2, (ry + my) / 2 + 6 * k,
@@ -220,32 +225,63 @@ function cradle(g, f, { rx, ry, k, time, M, near, w }) {
   for (let i = 0; i < 2; i++) { const q = (time * 0.4 + i * 0.5) % 1; g.strokeStyle = `rgba(200,228,240,${0.35 * (1 - q)})`; g.lineWidth = 1.5 * k;
     g.beginPath(); g.ellipse(mid, wl + 2 * k, L * (0.46 + q * 0.14), L * (0.05 + q * 0.05), 0, 0.15, 3); g.stroke(); }
   g.restore();
+  if (f.t < 0.7) for (const q of [-0.3, 0.02, 0.32]) spout(g, mid + q * L, wl, k, f.t + Math.abs(q) * 0.2, 2);   // 솟는 물이 누운 몸을 따라 터진다
 }
 // 얼음 구멍이나 발밑 깊은 물의 큰 물고기: 매달지 않고 머리만 물 위로 세운다. 놓아주면 그대로 내려간다
-function mouthUp(g, f, { rx, ry, k, time, M, clear, near: [x, y] }) {
+function mouthUp(g, f, { rx, ry, k, time, M, clear, near: [x, y], fx }) {
   if (M.sub !== 'revive' && f.freed) f.gone ??= time + 1.2;
-  const p = ease(f.t / 0.6), down = f.gone == null ? 0 : Math.max(0, time - f.gone), r = Math.min(40, 9 + f.size * 0.95) * k,
-    top = y - r * 2.1 * p + Math.sin(time * 2.2) * 2 * k + down * down * 70 * k, a = Math.PI / 2 + Math.sin(time * 9) * 0.05 * Math.max(0.3, 1.6 - f.t);
+  const p = ease(f.t / 0.6), down = f.gone == null ? 0 : Math.max(0, time - f.gone), r = Math.max(Math.min(40,
+    9 + f.size * 0.95), f.cm >= 100 ? Math.min(330, 20 + 60 * Math.log2(f.cm / 10)) * 0.9 / long(f.id) : 0) * k,
+    top = y - Math.min(r * 2.1, Math.max(r * 0.7, y - ry - r * 0.7)) * p + Math.sin(time * 2.2) * 2 * k + down * down * 70 * k,
+      a = Math.PI / 2 + Math.sin(time * 9) * 0.05 * Math.max(0.3, 1.6 - f.t);
+  if (f.t < 0.75) fx.look = [x, y - 30 * k];
   if (top > y) return;
   if (!down) { g.lineWidth = 1.4 * k; g.strokeStyle = 'rgba(255,250,235,.9)'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(x, top); g.stroke(); }
   for (const wet of clear ? [1, 0] : [0]) {   // 물이 맑으면 물속의 몸도 비친다
     g.save(); g.beginPath(); g.rect(x - r * 4, wet ? y : y - r * 4, r * 8, wet ? r * 8 : r * 4); g.clip(); g.globalAlpha = wet ? 0.55 : 1;
     g.translate(x, top + r * 0.9); g.rotate(a); fish(g, f.id, 0, 0, r, false, time * 5); g.restore(); }
   ripple(g, x, y, (20 + Math.sin(time * 3) * 3) * k + r * 0.5, 0.6);
+  spout(g, x, y, k, f.t, f.big || 0);
 }
-function catchOf(g, f, { rx, ry, wy, k, time }) {   // 물에서 솟아 대 끝에 매달린다. 물고기는 머리를 위로
-  const live = f.id && !f.id.startsWith('odd_'), p = Math.min(1, f.t / 0.55),
+// 물고기가 솟는 물기둥. 물 밑의 검은 것이 물고기로 바뀌는 이음을 가린다
+function spout(g, x, y, k, t, big) {
+  const life = 0.5 + big * 0.08, p = t / life; if (p >= 1) return;
+  const tall = [50, 78, 104][big] * k * Math.sin(Math.PI * Math.min(1, 0.16 + p * 0.94)), wide = [8, 13, 24][big] * k * (1 + p * 0.7);
+  for (let i = 0; i < 14 + big * 5; i++) {   // 가는 물줄기 여럿이 모여 기둥이 된다. 가운데가 높고 밑동은 물에 녹는다
+    const u = Math.sin(i * 12.9 + 1) * 0.94, high = tall * (1 - u * u * 0.72) * (0.62 + 0.38 * Math.abs(Math.sin(i * 7.3 + t * 9))),
+      lean = u * wide * (1 + p * 1.4),
+      r = (1.3 + 2.1 * Math.abs(Math.sin(i * 5.7))) * k * (1 + big * 0.5) * (1 - p * 0.5), x0 = x + u * wide * 0.8, l = g.createLinearGradient(0,
+        y - high, 0, y + 2 * k);
+    l.addColorStop(0, 'rgba(240,248,255,0)'); l.addColorStop(0.3, `rgba(236,246,255,${0.62 * (1 - p)})`);
+      l.addColorStop(0.6, `rgba(196,220,238,${0.42 * (1 - p)})`);
+      l.addColorStop(1, 'rgba(150,186,214,0)');
+    g.fillStyle = l; g.beginPath(); g.moveTo(x0 - r * 1.5, y + 2 * k); g.quadraticCurveTo(x0 - r * 0.5 + lean * 0.3,
+      y - high * 0.6, x0 + lean * 0.7 - r * 0.4, y - high);
+    g.arc(x0 + lean * 0.7, y - high, r, Math.PI, 0); g.quadraticCurveTo(x0 + r * 0.9 + lean * 0.3, y - high * 0.55, x0 + r * 1.5, y + 2 * k); g.fill(); }
+}
+// 물기둥 속에서 머리부터 곧게 솟고, 꼭대기에서 잠깐 느려졌다가 대 끝에 매달린다
+function catchOf(g, f, { rx, ry, wy, k, time, fx, lamp }) {
+  const live = f.id && !f.id.startsWith('odd_'), R = [0.32, 0.5, 0.95], t = f.t,
     r = f.cm && live ? (12 + 30 * Math.log2(1 + f.cm / 3.2)) * k / long(f.id) : Math.min(40, 9 + f.size * 0.95) * k,
-    ex = live ? rx + 2 * k : rx + 20 * k, ey = live ? ry + 14 * k + r * 1.45 : wy - 34 * k, x = f.x + (ex - f.x) * p,
-    y = f.y + (ey - f.y) * p - Math.sin(Math.PI * p) * 120 * k;
-  const calm = Math.max(0.12, 1.6 - f.t), turn = (live ? Math.PI / 2 : 0) + (p < 1 ? (1 - p) * 5 : Math.sin(time * (live ? 13 : 26)) * 0.16 * calm);
-  g.lineWidth = 1.4 * k; g.strokeStyle = 'rgba(255,250,235,.9)'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(x - Math.cos(turn) * r * 1.4,
-    y - Math.sin(turn) * r * 1.4); g.stroke();
-  glow(g, x, y, r * 2.6, '255,226,150', 0.3 * Math.min(1, calm)); g.save(); g.translate(x, y); g.rotate(turn);
+    ex = live ? rx + 2 * k : rx + 20 * k, ey = live ? ry + 14 * k + r * 1.45 : wy - 34 * k,
+    rise = ease(Math.sqrt(Math.min(1, t / R[0]))), home = ease((t - R[1]) / (R[2] - R[1])), drift = lim((t - R[0]) / (R[1] - R[0]), 0, 1),
+    topX = f.x + (ex - f.x) * 0.34, topY = Math.min(ey, f.y - r * 2) - 10 * k, down = r * 2.6,
+    x = f.x + (topX - f.x) * rise + (ex - topX) * home,
+      y = (f.y + down) + (topY - f.y - down) * rise - 5 * k * Math.sin(drift * Math.PI) + (ey - topY) * home;
+  const calm = Math.max(0.12, 1.9 - t), turn = live ? Math.PI / 2 + lim(Math.atan2(y - ry,
+    x - rx) - Math.PI / 2, -0.5, 0.5) * (1 - home) + Math.sin(time * 13) * 0.14 * calm * home
+    : Math.sin(time * 26) * 0.16 * calm * home;
+  g.lineWidth = 1.4 * k; g.strokeStyle = 'rgba(255,250,235,.9)'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(x - (live ? Math.cos(turn) * r * 1.4 : 0),
+    t < 0.5 ? Math.min(f.y + 2 * k, y - (live ? Math.sin(turn) : 1) * r * 1.4) : y - (live ? Math.sin(turn) : 1) * r * 1.4); g.stroke();
+  const shine = Math.max(0, 1 - Math.abs(t - 0.42) / 0.2);   // 꼭대기에서 등불이 몸을 한 번 훑는다
+  glow(g, x, y, r * (2.6 + shine * 1.6), lamp || '255,226,150', 0.3 * Math.min(1, calm) + shine * 0.5);
+  g.save(); if (t < 0.5) { g.beginPath(); g.rect(x - r * 9, y - r * 30, r * 18, f.y + 2 * k - y + r * 30); g.clip(); } g.translate(x, y); g.rotate(turn);
+      // 물 밑의 몸은 아직 안 보인다
   if (f.id?.startsWith('odd_')) { if (f.id === 'odd_moon') glow(g, 0, 0, r * 6, '255,242,200', 0.6); thing(g, f.id.slice(4), 0, 0, r * 2.9); }
-  else if (f.id) fish(g, f.id, -r * 0.55, 0, r, false, time * 18 * Math.min(1, calm)); else put(g, 'spoon', 0, 0, 30 * k, { ay: 0.5 });
-  g.restore();
-  if (p >= 1 && f.t < 2.2 && Math.sin(time * 19) > 0.55) oval(g, x + Math.sin(time * 7) * 8 * k, y + (18 + (time * 60) % 20) * k, 1.6 * k, 2.6 * k,
+  else if (f.id) fish(g, f.id, -r * 0.55, 0, r, false, time * 20 * Math.min(1, calm)); else put(g, 'spoon', 0, 0, 30 * k, { ay: 0.5 });
+  g.restore(); spout(g, f.x, f.y, k, t, f.big || 0);
+  if (t < 0.75) fx.look = [x + (rx - x) * 0.2, Math.min(f.y, y + 20 * k)];   // 눈이 물고기를 따라 올라간다
+  if (t > 0.2 && t < 2.4 && Math.sin(time * 19) > 0.4) oval(g, x + Math.sin(time * 7) * 8 * k, y + r * 1.6 + ((time * 60) % 26) * k, 1.4 * k, 2.8 * k,
     'rgba(200,228,255,.8)');
 }
 function events(S, fx, { x, y, k, rx, ry, wy, R, w, h, at }) {
@@ -257,14 +293,17 @@ function events(S, fx, { x, y, k, rx, ry, wy, R, w, h, at }) {
       } else if (e.name === 'plop') { wet(9, 170, 60); fx.ring(x, y, 40); }
     else if (e.name === 'nib') { fx.dip = 1; wet(3, 80, 40, 2); fx.ring(x, y, 26); }
     else if (e.name === 'bite') { wet(12, 200, 70); fx.ring(x, y, 55); fx.kick(0.8); }
-    else if (e.name === 'strike') { wet(26, 330, 140, 3.6); fx.ring(x, y, 80); fx.kick(2.2); fx.punch = 0.9;
+    else if (e.name === 'strike') { R.jolt = 0.2; wet(26, 330, 140, 3.6); fx.ring(x, y, 80); fx.kick(2.2); fx.punch = 0.9;
       fx.word(rx + 20 * k, low(ry - 16 * k), '챔질!',
       '#ffe27a', 26); }
     else if (e.name === 'tug') { wet(Math.round(9 * e.amp), 220 * e.amp, 90); fx.ring(x, y, 60 * e.amp); fx.kick(0.9 * e.amp); }
     else if (e.name === 'land') {
-      wet(34, 420, 180, 4.2); fx.ring(x, y, 100); fx.kick(-1.6); fx.punch = 1; fx.fly = { t: 0, x, y, id: e.id, size: e.size,
+      const big = e.cm >= 100 ? 2 : e.cm >= 30 || !e.cm ? 1 : 0; R.jolt = [0.14, 0.24, 0.34][big];   // 크기에 따라 물기둥과 젖힘이 다르다
+      fx.burst(x, y, [16, 30, 46][big], { up: [330, 480, 560][big] * k, wide: [46, 70, 130][big] * k, r: [3.4, 4.6, 5.6][big] * k, life: 0.95 });
+      wet([8, 14, 24][big], 190, [120, 190, 300][big], 3.4); fx.ring(x, y, [70, 110, 160][big]); fx.kick(-0.5); fx.punch = 1;
+        fx.fly = { t: 0, x, y, big, id: e.id, size: e.size,
         cm: e.cm || 0, lay: e.lay, freed: e.freed };
-      if (e.kg) fx.word(Math.min(rx + 84 * k, w - 52), Math.max(wy - 60 * k, h > w ? 290 : h > 480 ? 214 : h * 0.43), `+${e.kg}칸`, '#ffe27a', 28);
+      if (e.kg) fx.word(Math.min(rx + 84 * k, w - 52), Math.max(wy - 60 * k, h > w ? 290 : h > 480 ? 214 : h * 0.43), `+${e.kg}칸`, '#ffe27a', 22, 0.8);
     } else if (e.name === 'rise') { fx.burst(x, y, 30, { c: '#5b7ba3', up: 260 * k, wide: 120 * k, r: 4 * k }); fx.ring(x, y, 120); fx.kick(-1);
       fx.punch = 0.8; }
     else if (e.name === 'cut' || e.name === 'snap') {
