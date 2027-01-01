@@ -41,6 +41,15 @@ function mood() {
   if (!M || M.kind === 'day') return M?.dusk() ? 0.2 : 0;
   return Math.min(1, 0.25 + sat(M) * 0.2 + (M.visitor ? 0.25 : 0) + (M.sub === 'fight' && M.dist < 0.35 ? 0.3 : 0));
 }
+// 배경음악 [곡, 크기, 틀어짐]: 겁나는 것이 다가오면 줄고 틀어진다. 줄에서 무엇이 오는지 들어야 할 때는 물러선다
+function tune() {
+  const M = S.M; if (!M) return ['title', 0.9, 0];
+  if (M.kind === 'day') return ['day', M.talk || M.shop ? 0.5 : 0.8, 0];
+  if (M.kind === 'trip') return [M.sub === 'arrive' ? M.to.id : 'map', 0.7, 0];
+  if (M.kind !== 'night' || M.over?.[0] === 'over') return ['', 0, 0];
+  const away = 1 - Math.min(1, hush() * 1.25), busy = { wait: 0.5, bite: 0.3, fight: 0.32, climb: 0, stare: 0 }[M.sub] ?? 0.8;
+  return [M.calm ? 'last' : M.place?.id || 'night', busy * away, Math.min(1, sat(M) * 0.3 + (M.visitor ? 0.15 : 0))];
+}
 function frame(t) {
   const dt = Math.min(0.05, last ? (t - last) / 1000 : 0);
   last = t;
@@ -50,6 +59,8 @@ function frame(t) {
   panels.show(S);
   if (S.phase === 'play' && S.M.hum) hum(S.M.hum());
   sound.mood(mood(), hush());
+  const M = S.M, where = S.phase !== 'play' ? '' : M.kind === 'night' ? M.place?.id || 'night' : M.kind === 'day' ? 'day' : M.sub === 'arrive' ? M.to.id : '';
+  sound.score(...tune()); sound.wild(where || (M ? '' : 'night'), hush(), !!(M?.kind === 'night' && M.rain?.()));
   sound.strain(S.phase === 'play' && S.M.kind === 'night' && S.M.sub === 'fight' && S.M.hide === 0 ? S.M.tension : 0);
   requestAnimationFrame(frame);
 }

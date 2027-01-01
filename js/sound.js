@@ -1,4 +1,9 @@
 // 소리: 첫 손짓에서 켜고, 만든 소리 파일과 짧은 합성음을 섞어 낸다
+import * as music from './music.js';
+import * as nature from './nature.js';
+
+export { score } from './music.js';
+export { wild } from './nature.js';
 const NAME = 'night-fishing-sound';
 let on = true, gate = null, ctx = null, out = null, heavy = null, lake = null, quiet = 0;
 const buf = {}, FILES = { lake: 'assets/lake.mp3', steps: 'assets/wet_steps.mp3', step: 'assets/step.wav', splash: 'assets/splash.mp3',
@@ -29,7 +34,7 @@ export function setup(muted) {
       try { loud(); } catch { /* 못 알려도 소리는 낸다 */ }
       ctx = new (window.AudioContext || window.webkitAudioContext)(); wire = heavy = lake = null; quiet = 0;
       gate = ctx.createGain(); gate.gain.value = on ? 1 : 0; gate.connect(ctx.destination);
-      out = ctx.createDynamicsCompressor(); out.connect(gate);
+      out = ctx.createDynamicsCompressor(); out.connect(gate); music.start(ctx, gate); nature.start(ctx, out);
       for (const [k, f] of Object.entries(FILES)) {
         fetch(f).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).then((b) => { buf[k] = b; if (k === 'lake') bed(); });
       }
