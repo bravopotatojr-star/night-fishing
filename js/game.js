@@ -93,7 +93,8 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   function travel() {
     saved.world ||= { done: {} }; if (saved.world.lord === undefined) saved.world.lord = bag.story.lord || null; place = null; baits = null;
     Object.assign(bag, { set: null, follow: false, cake: 0, suit: false }); S.day = DAYS.length - 1; S.at = STARTS.at(-1).id;
-    S.fx.length = 0; S.M = makeTrip({ io, world: saved.world, first: !saved.world.vowed, wet: bag.story.lord === 'took' });
+    S.fx.length = 0; S.M = makeTrip({ io, world: saved.world, first: !saved.world.vowed, wet: bag.story.lord === 'took',
+      seen: (id) => !!bag.fish[id] });
     S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear();
   }
   function stamp(line) {

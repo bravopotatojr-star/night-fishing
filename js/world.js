@@ -1,6 +1,7 @@
 // 강태공의 세계 여행: 호수 셋, 강 다섯, 바다 셋과 그곳의 물고기, 글. 괴담은 네 곳에만 있다. 나머지 일곱 곳에서는 줄 끝의 이상한 것이 그곳 짐승(beast)이다. ghosts 귀신이 찾아온다, nessie 네시가 산다, scene 밤마다 한 번 나오는 장면
-export const TRIP = { baits: [7, 5, 4, 3], mix: [false, false, true, false, true], lumps: 2, open: 3, big: 0.5, likes: 0.4, show: 6, soon: 2.2, beast: 1.6 };
-  // open 처음부터 갈 수 있는 곳 수, beast 괴담이 없는 곳에서는 짐승이 그만큼 더 자주 문다
+export const TRIP = { baits: [7, 5, 4, 3], mix: [false, false, true, false, true], lumps: 2, open: 3, big: 0.5, likes: 0.4, show: 6, soon: 2.2, beast: 1.6,
+  stab: [0.17, 1] };
+  // stab 지도에 핀이 꽂히는 초와 떠나는 초, open 처음부터 갈 수 있는 곳 수, beast 괴담이 없는 곳에서는 짐승이 그만큼 더 자주 문다
 const ME = '나', DAD = '아버지', KEEPER = '상점 아저씨';
 export const VOW = [
   [ME, '횟집으로 돌아왔다. 도마 앞에 섰다. 물고기를 본다. 물고기도 나를 본다.'],

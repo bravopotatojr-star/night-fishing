@@ -16,6 +16,7 @@ import { put as paint } from './shapes.js';
 import { VILLAGE } from './story.js';
 import { NESSIE, PLACES, WILD } from './world.js';
 import { MARK } from './draw_world.js';
+import { layout } from './draw_map.js';
 
 const tr = t, $ = (id) => document.getElementById(id), put = (id, s0) => { const e = $(id), s = t(s0); if (e.textContent !== s) e.textContent = s; };
 const see = (id, on, how = 'block') => { const v = on ? how : 'none', e = $(id); if (e.style.display !== v) e.style.display = v; };
@@ -101,9 +102,24 @@ export function makePanels() {
     g.imageSmoothingQuality = 'high'; g.clearRect(0, 0, 176, 176); if (own) { paint(g, n, 88, 4, 262, { ay: 0 }); return;
       } const h = Math.min(168, 168 / wide(n)); paint(g, n, 88, 88, h, { ay: 0.5 });
   }
+  // 세계 지도: 단추는 지도 위의 핀 자리에 보이지 않게 놓이고, 고른 곳은 아래 쪽지에 적힌다
+  let charted = false;
+  function pins(W) {
+    const list = W.items(), n = list.length - 1, L = layout(innerWidth, innerHeight, W.sel, n > PLACES.length);
+    put('shopName', W.name); put('purse', W.purse()); put('shopLine', W.line);
+    for (let i = 0; i < 13; i++) { see('buy' + i, i <= n, ''); if (i > n) continue;
+      const e = $('buy' + i), o = list[i], out = i === n, q = L.spots[i], s = o.name + (o.state || '') + lang();
+      if (e.dataset.s !== s) { e.dataset.s = s; e.replaceChildren(out ? t(o.name) : ''); e.setAttribute('aria-label', `${t(o.name)} ${t(o.state || '')}`);
+        e.className = out ? 'exit' : 'spot'; }
+      if (!out) { const x = `${Math.round(q.x)}px`, y = `${Math.round(q.y)}px`; if (e.style.left !== x) e.style.left = x;
+        if (e.style.top !== y) e.style.top = y; }
+      else if (e.style.left) e.style.left = e.style.top = ''; }
+  }
   function shop(M, bag) {
-    const far = M.sub === 'map'; $('shop').classList.toggle('chart', far);   // 세계 지도: 위에는 지도, 아래에 갈 곳
-    M.shop.cols = far && innerWidth > 780 ? 6 : innerHeight <= 480 ? 5 : innerWidth > 780 ? 4 : 3;
+    const far = M.sub === 'map'; if ($('shop').classList.toggle('chart', far) !== charted) { charted = far; for (let i = 0; i < 13; i++) {
+      const e = $('buy' + i); e.dataset.s = e.style.left = e.style.top = ''; e.className = ''; e.removeAttribute('aria-label'); } }
+    if (far) { pins(M.shop); return; }
+    M.shop.cols = innerHeight <= 480 ? 5 : innerWidth > 780 ? 4 : 3;
     const list = M.shop.items(); put('shopName', M.shop.name); for (let i = 0; i < 13; i++) see('buy' + i, i < list.length, '');
     put('purse', M.shop.purse ? M.shop.purse() : `${bag.money}냥`); put('shopLine', M.shop.line);
     list.forEach((o, i) => {
@@ -146,10 +162,13 @@ export function makePanels() {
         put('said', own ? l[2] : two ? l[1] : l); see('local', far && !own); if (far && !own) { put('local', l[2]); $('local').lang = l[3]; }
         speak(two ? l[0] : M.talk.who, M.to); utter(far, M.to?.id); } else utter('');
       see('shop', store, 'flex'); if (store) shop(M, S.bag);
-      see('a', play && !still && !store && M.sub !== 'part' && M.sub !== 'pass' && !M.still && (!deep || M.talk));
+      const chart = store && trip && !M.stab && !M.shop.items()[M.shop.sel].off;
+      see('a', chart || (play && !still && !store && M.sub !== 'part' && M.sub !== 'pass' && !M.still && (!deep || M.talk)));
       const NOW = { revive: '붙잡기', bite: '챔질!', hooked: M?.hung === 'lure' ? '먹기' : '당기기' };
       const nightly = () => (M.over ? '계속' : night && M.watching() ? '…' : idle ? '던지기' : fight ? '감기' : (night && NOW[M.sub]) || '…');
-      if (play) put('a', talk ? '다음' : dive ? '떠오르기' : !day ? nightly() : M.dough ? KNEAD[M.dough.phase] : M.dig ? '찌르기' : M.near ? USE[M.near.type] : '…');
+      const where = () => (M.shop.items()[M.shop.sel].kind === 'home' ? '가기' : '핀 꽂기'),
+        work = () => (M.dough ? KNEAD[M.dough.phase] : M.dig ? '찌르기' : M.near ? USE[M.near.type] : '…');
+      if (play) put('a', chart ? where() : talk ? '다음' : dive ? '떠오르기' : !day ? nightly() : work());
       $('a').dataset.pad = fight || M?.sub === 'revive' ? '오른쪽 스틱' : 'A'; $('a').classList.toggle('now', night && M.sub === 'bite');
       const rope = day && !talk && !store && M.near?.type === 'trap' && M.ready();
       see('b', rope || M?.sub === 'part' || (fight && M.cutOpen() && M.hide === 0)); $('b').classList.toggle('mid', !!rope);

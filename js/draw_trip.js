@@ -1,17 +1,15 @@
-// 횟집에서의 선언, 세계 지도, 도착한 첫 순간 그리기
+// 횟집에서의 선언과 도착한 첫 순간 그리기. 세계 지도는 draw_map.js
 import { cover, has, loaded, put, shown, strip, swim, wide } from './art.js';
 import { doll } from './doll.js';
-import { MARK } from './draw_world.js';
 import { LOCAL, wear } from './stage.js';
 import { fist, rod } from './line.js';
-import { LAND } from './land.js';
+import { drawMap } from './draw_map.js';
 import { box, circ, fade, fish, glow, oval, seedy, text } from './shapes.js';
 import { mist, vignette } from './scene.js';
-import { PLACES, TRIP } from './world.js';
 
 export function drawTrip(g, S, w, h, time) {
   const M = S.M, k = Math.max(0.8, Math.min(1.4, Math.min(w * 1.2, h) / 560));
-  if (M.sub === 'vow') shop(g, M, w, h, time, k); else if (M.sub === 'map' || M.sub === 'back') map(g, M, S.world(), w, h, time, k);
+  if (M.sub === 'vow') shop(g, M, w, h, time, k); else if (M.sub === 'map' || M.sub === 'back') drawMap(g, M, S.world(), w, h, time);
     else village(g, M, w, h, time, k, LOCAL(M.to));
   return w / 2;
 }
@@ -81,71 +79,4 @@ function tank(g, x, y, h, time, k) {   // 수족관. 유리 안은 그림에서 
   for (let j = 0; j < 8; j++) circ(g, gx + gw * (0.1 + seedy(j) * 0.1), y - h * 0.12 - ((time * 26 + j * 17) % (gh / k)) * k,
     (1.2 + seedy(j + 3) * 1.6) * k, 'rgba(236,252,255,.75)');
   fade(g, gx, gt, gw, gh, 'rgba(190,255,250,.1)', 'rgba(10,60,80,.34)'); g.restore();
-}
-let eye = null, sea = null, seaKey = '';   // eye: 지금 지도의 가운데에 둔 [경도, 위도]
-const near = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v))), TOP = 84, LOW = -66;   // 지도에 담은 위도
-// 땅 하나의 둘레: 꼭짓점 사이를 둥글게 잇는다
-function shore(q, p, X, Y, dy) {
-  q.beginPath();
-  for (let i = 0; i <= p.length; i++) {
-    const a = p[i % p.length], b = p[(i + 1) % p.length], x = (X(a[0]) + X(b[0])) / 2, y = (Y(a[1]) + Y(b[1])) / 2 + dy;
-    if (i) q.quadraticCurveTo(X(a[0]), Y(a[1]) + dy, x, y); else q.moveTo(x, y);
-  }
-  q.closePath();
-}
-function land(q, X, Y, s) {
-  for (const p of LAND) { shore(q, p, X, Y, 1.5 * s); q.fillStyle = 'rgba(24,16,12,.5)'; q.fill(); }   // 먹 그늘
-  for (const p of LAND) {
-    shore(q, p, X, Y, 0); q.fillStyle = '#8f8450'; q.fill(); q.lineJoin = 'round'; q.lineWidth = 6; q.strokeStyle = 'rgba(66,54,26,.5)'; q.stroke();
-    q.lineWidth = 2.6; q.strokeStyle = '#17100c'; q.stroke();
-  }
-  for (let i = 0; i < 260; i++) {   // 산과 숲을 적은 짧은 붓자국. 땅 위에만 남긴다
-    const x = X(-170 + seedy(i) * 340), y = Y(-48 + seedy(i + 200) * 120), r = (0.8 + seedy(i + 4)) * s;
-    if (q.getImageData(x, y, 1, 1).data[0] < q.getImageData(x, y, 1, 1).data[2] + 40) continue;
-    q.lineWidth = 1.4; q.strokeStyle = 'rgba(28,20,12,.5)'; q.beginPath(); q.moveTo(x - r, y); q.lineTo(x, y - r * 1.1); q.lineTo(x + r, y); q.stroke();
-  }
-}
-function chart(s) {   // 움직이지 않는 바탕은 한 번만 그려 둔다
-  const key = `${s}|${loaded()}`; if (key === seaKey) return sea;
-  const W = Math.ceil(360 * s), H = Math.ceil((TOP - LOW) * s); seaKey = key; sea ??= document.createElement('canvas'); sea.width = W; sea.height = H;
-  const q = sea.getContext('2d', { willReadFrequently: true }); cover(q, 'chart', 0, 0, W, H); q.fillStyle = 'rgba(44,104,116,.34)';
-    q.fillRect(0, 0, W, H);
-  land(q, (a) => (a + 180) * s, (b) => (TOP - b) * s, s);
-  q.globalCompositeOperation = 'multiply'; q.globalAlpha = 0.5; cover(q, 'chart', 0, 0, W, H, 0.2, 0.8, 1.6);
-    q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1;
-  put(q, 'compass', 40 * s, 128 * s, 30 * s, { a: 0.9 }); put(q, 'serpent', 133 * s, 126 * s, 16 * s, { a: 0.9 });
-  put(q, 'serpent', 262 * s, 118 * s, 14 * s, { a: 0.9, flip: true });
-  return sea;
-}
-const HOME = { at: [128, 36] };   // 처음 그 호수
-// 지도는 글자판 위쪽에 보인다. 고른 곳이 가운데에 오도록 천천히 밀려 간다
-function map(g, M, world, w, h, time, k) {
-  const room = Math.max(90, (document.getElementById('shopTop').offsetTop || h * 0.5) - 4), s = Math.max(w / 360, (room + 20) / 104), x0 = w / 2 / s,
-    y0 = room / 2 / s, sel = M.sub === 'back' ? HOME : PLACES[M.shop?.sel ?? 0], [a, b] = sel ? sel.at : [0, 20],
-    want = [near(a, x0 - 180, 180 - x0), near(b + 4, LOW + y0,
-      TOP - y0)];
-  eye = eye ? eye.map((v, i) => v + (want[i] - v) * 0.09) : want;
-  const X = (v) => w / 2 + (v - eye[0]) * s, Y = (v) => room / 2 - (v - eye[1]) * s;
-  box(g, -20, 0, w + 40, h + 20, '#17100c'); g.drawImage(chart(s), X(-180), Y(TOP));
-  const got = PLACES.filter((p) => world.done[p.id]), open = got.length + TRIP.open;
-  g.strokeStyle = '#8c2f1c'; g.lineWidth = 3 * k; g.setLineDash([8 * k, 8 * k]); g.lineDashOffset = -time * 14; g.beginPath();
-  got.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p.at[0]), Y(p.at[1]))); g.stroke(); g.setLineDash([]);
-  PLACES.forEach((p, i) => {
-    const x = X(p.at[0]), y = Y(p.at[1]), on = world.done[p.id], n = MARK[p.id], can = i < open, r = (p === sel ? 46 : 36) * k, z = Math.min(r,
-      r * 1.3 / wide(n));
-    glow(g, x, y - 8 * k, (p === sel ? 52 : 30) * k, '255,236,170', p === sel ? 0.85 + Math.sin(time * 4) * 0.1 : 0.4);
-    put(g, n, x, y + 6 * k, z, { tone: can ? null : '#3a3022', a: can ? 1 : 0.55 });
-    if (on) {   // 도장: 붉은 테 안에 그곳의 큰 물고기
-      g.save(); g.translate(x + 17 * k, y - 2 * k); g.rotate(-0.25); circ(g, 0, 0, 12 * k, 'rgba(240,226,184,.92)'); g.strokeStyle = '#a8281a';
-        g.lineWidth = 2.6 * k;
-      g.beginPath(); g.arc(0, 0, 12 * k, 0, 7); g.stroke(); swim(g, p.fish[2].id, 0, 0, 20 * k, 0, { tone: '#a8281a' }); g.restore();
-    }
-    if (p === sel) put(g, 'pin', x - 2 * k, y - z + 8 * k - Math.abs(Math.sin(time * 3)) * 6 * k, 28 * k);
-  });
-  if (got.length === PLACES.length) { const x = X(HOME.at[0]), y = Y(HOME.at[1]), q = (time * 0.7) % 1; glow(g, x, y, 26 * k, '90,160,240', 0.8);
-    circ(g, x, y, 5 * k, '#2f6fb4'); g.strokeStyle = `rgba(47,111,180,${1 - q})`; g.lineWidth = 2.4 * k; g.beginPath();
-      g.arc(x, y, (6 + q * 22) * k, 0, 7);
-    g.stroke(); }   // 찍은 적 없는 젖은 점
-  fade(g, -20, room - 34 * k, w + 40, 36 * k, 'rgba(14,10,9,0)', 'rgba(14,10,9,.96)'); box(g, -20, room + 1, w + 40, h, 'rgba(14,10,9,.96)');
-    vignette(g, w, h, 0.35);
 }

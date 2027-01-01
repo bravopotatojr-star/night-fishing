@@ -38,11 +38,17 @@ export function setup(muted) {
       gate = ctx.createGain(); gate.gain.value = on ? 1 : 0; gate.connect(ctx.destination);
       out = ctx.createDynamicsCompressor(); out.connect(gate); music.start(ctx, gate); nature.start(ctx, out);
       for (const [k, f] of Object.entries(FILES)) {
-        fetch(f).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).then((b) => { buf[k] = b; if (k === 'lake') bed(); });
+        fetch(f).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).then((b) => { buf[k] = b; if (k === 'lake') bed();
+          if (k === 'click') split(b); });
       }
       return ctx;
     },
   });
+}
+function split(b) {   // 딸깍 소리 파일의 뒤쪽에는 종이에 핀이 박히는 소리가 이어져 있다
+  const at = Math.round(0.0450 * b.sampleRate), part = (from, to) => { const q = ctx.createBuffer(1, to - from, b.sampleRate);
+    q.copyToChannel(b.getChannelData(0).subarray(from, to), 0); return q; };
+  buf.click = part(0, at); buf.pin = part(at, b.length);
 }
 function bed() {   // 바탕에 깔리는 호수 소리와 낮은 울림
   lake = file('lake', 0.4, 1, true);
@@ -112,6 +118,7 @@ const PLAY = {
   hum: () => { [392, 440, 392, 330, 392, 523].forEach((f, i) => tone(f, f * 0.99, 0.26, 0.06, 'triangle', i * 0.24)); },
   nibble: () => tone(330, 210, 0.07, 0.12),
   strike: () => { hiss(0.13, 0.7, 2800); tone(130, 48, 0.28, 0.5, 'triangle', 0.03); file('splash', 0.3, 1.4); },
+  pin: () => { file('pin', 0.9); tone(120, 62, 0.11, 0.4, 'triangle', 0.1); },
   drag: (v) => file('click', 0.14 + v * 0.12, 1.5 + v * 0.5),
   soft: () => file('step', 0.1, 1.5),
   pick: () => { tone(420, 760, 0.12, 0.09, 'triangle'); hiss(0.12, 0.12, 1800); },
