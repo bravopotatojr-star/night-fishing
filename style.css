@@ -15,12 +15,14 @@ p{margin:0}
 #msg,#cap{position:fixed;left:16px;right:16px;text-align:center;line-height:1.45;pointer-events:none;text-shadow:0 1px 3px #000,0 0 6px #000}
 #msg{top:58px;font-size:18px;font-weight:bold}
 #cap{top:138px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 60px);padding:7px 18px;
-  border-radius:10px;background:rgba(12,10,12,.78);box-shadow:inset 0 0 0 1px rgba(214,188,132,.35),0 2px 10px rgba(0,0,0,.5);font-size:17px;color:#ffe2a0}
+  border-radius:10px;background:rgba(12,10,12,.78);box-shadow:inset 0 0 0 1px rgba(214,188,132,.35),0 2px 10px rgba(0,0,0,.5);font-size:17px;
+  color:#ffe2a0}
 #cap:empty{display:none}
 button{font:bold 17px "Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#ffeec6;text-shadow:0 1px 2px #000,0 0 5px #000;background:#2a2624;
   border:2px solid #0d0b0d;border-radius:12px;box-shadow:inset 0 0 0 2px #5d5040,0 3px 8px rgba(0,0,0,.55);touch-action:none;cursor:pointer}
 button:active{filter:brightness(1.25)}
-.drawn button{border:0;border-radius:12px;box-shadow:none;background:var(--plank) center/100% 100% no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.drawn button{border:0;border-radius:12px;box-shadow:none;background:var(--plank) center/100% 100% no-repeat;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 .drawn button:active,.drawn button.on{filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)) brightness(1.35)}
 .round{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));width:100px;height:100px;border-radius:50%;font-size:19px;letter-spacing:-.03em;
   padding:0}
@@ -41,10 +43,13 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #bookBtn{z-index:1;position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;width:72px;height:46px}
 /* 왼손 조이스틱. 바탕의 왼쪽 반과 오른쪽 반이 저마다 단추이기도 하다 */
 #walk{position:fixed;left:20px;bottom:calc(22px + env(safe-area-inset-bottom));display:none;width:148px;height:148px;border-radius:50%;opacity:.72;
-  background:radial-gradient(circle,rgba(8,12,20,.2) 40%,rgba(8,12,20,.62) 100%);box-shadow:0 0 0 3px rgba(214,190,140,.4),inset 0 0 22px rgba(0,0,0,.5)}
+  background:radial-gradient(circle,rgba(8,12,20,.2) 40%,rgba(8,12,20,.62) 100%);
+  box-shadow:0 0 0 3px rgba(214,190,140,.4),inset 0 0 22px rgba(0,0,0,.5)}
 #walk.held{opacity:1;box-shadow:0 0 0 3px rgba(255,214,140,.75),inset 0 0 22px rgba(0,0,0,.5)}
-#walk button,.drawn #walk button{width:74px;height:148px;padding:0;border:0;background:none;box-shadow:none;filter:none;font-size:18px;color:#e9d9b0;opacity:.8}
-#left{text-align:left;text-indent:12px;border-radius:74px 0 0 74px}#right{text-align:right;border-radius:0 74px 74px 0}#walk #right{padding-right:12px}
+#walk button,.drawn #walk button{width:74px;height:148px;padding:0;border:0;background:none;box-shadow:none;filter:none;font-size:18px;color:#e9d9b0;
+  opacity:.8}
+#left{text-align:left;text-indent:12px;border-radius:74px 0 0 74px}#right{text-align:right;
+  border-radius:0 74px 74px 0}#walk #right{padding-right:12px}
 #knob{position:absolute;left:42px;top:42px;width:64px;height:64px;border-radius:50%;background:#5d5040;pointer-events:none}
 .drawn #knob{background:var(--disc) center/100% 100% no-repeat;filter:drop-shadow(0 4px 5px rgba(0,0,0,.6))}
 #walk.rod #right{color:transparent}#walk.rod #left{color:#ffd678;opacity:1}
@@ -72,7 +77,8 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   background:#e9dfc4;border:3px solid #2a2018;border-radius:10px;color:#2a1b12;font-size:18px;font-weight:bold;line-height:1.5;display:none;gap:14px;
   align-items:center;
   filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
-.drawn #talk,.drawn #shopLine,.drawn #sheet{background:none;border:26px solid transparent;border-image:var(--panel) 62 fill/26px/0 stretch;border-radius:0}
+.drawn #talk,.drawn #shopLine,.drawn #sheet{background:none;border:26px solid transparent;border-image:var(--panel) 62 fill/26px/0 stretch;
+  border-radius:0}
 .drawn #talk{padding:0 8px;min-height:120px}
 #face{position:static;flex:none;width:76px;height:76px}
 #who{color:#8c2f1c;font-size:16px}
@@ -86,11 +92,12 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #panel p{font-size:18px;line-height:1.6;max-width:520px;font-weight:bold}
 #panel button{min-width:220px;height:62px;font-size:21px}
 #panel #again{height:48px;min-width:170px;font-size:16px;color:#d5cdb9}
-#pair,#pair2{display:flex;gap:10px;justify-content:center}
-#panel #brush,#brush2,#panel #mute,#mute2{height:48px;min-width:118px;padding:0 14px;font-size:16px;color:#cfe3ea}
+#pair,#pair2{flex-wrap:wrap;display:flex;gap:10px;justify-content:center}
+#panel #brush,#brush2,#panel #mute,#mute2,#panel #tilt,#learn{height:48px;min-width:118px;padding:0 14px;font-size:16px;color:#cfe3ea}
 #panel #keys{font-size:15px;max-width:680px}
 #panel.title{background:none;align-items:flex-start;padding:20px 4vw}
-.title #sheet{width:min(37vw,560px);padding:0;border:0;border-image:none;background:none;color:#f0e6cf;text-shadow:0 1px 3px #000,0 0 8px #000;filter:none}
+.title #sheet{width:min(37vw,560px);padding:0;border:0;border-image:none;background:none;color:#f0e6cf;text-shadow:0 1px 3px #000,0 0 8px #000;
+  filter:none}
 #panel.title h1{font-size:60px;color:#ffe9b8}
 .named #panel.title h1{width:min(100%,540px);aspect-ratio:960/380;color:transparent;text-shadow:none;overflow:hidden;
   background:var(--logo) center/contain no-repeat;filter:brightness(1.5) saturate(1.1) drop-shadow(0 0 16px rgba(255,186,96,.5))}
@@ -104,18 +111,21 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   background:rgba(8,7,10,.74)}
 #shopTop{display:flex;justify-content:space-between;width:min(760px,100%);font-size:19px;color:#ffe9b8;text-shadow:0 1px 3px #000}
 #purse{color:#ffd678}
-#shopLine{width:min(760px,100%);box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#e9dfc4;color:#2a1b12;font-size:16px;font-weight:bold;
+#shopLine{width:min(760px,100%);box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#e9dfc4;color:#2a1b12;font-size:16px;
+  font-weight:bold;
   line-height:1.4;min-height:64px}
 .drawn #shopLine{border-width:18px;border-image-width:18px;padding:5px 20px;min-height:76px;display:flex;align-items:center}
 #goods{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(760px,100%)}
-#goods button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:122px;padding:6px 10px 10px;line-height:1.25}
+#goods button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:122px;padding:6px 10px 10px;
+  line-height:1.25}
 #goods canvas{position:static;width:46px;height:46px;background:radial-gradient(closest-side,rgba(255,236,190,.75),rgba(255,226,170,.28) 62%,transparent)}
 #goods b{font-size:16px}#goods i{font-style:normal;color:#ffd678;font-size:15px}#goods span{font-size:14px;font-weight:normal;color:#e6dcc8}
 #goods button.pick{box-shadow:0 0 0 3px #ffcf66,0 0 16px rgba(255,190,80,.55)}
 #goods button.in{box-shadow:0 0 0 3px #9fd87a,0 0 14px rgba(150,230,110,.5)}#goods button.in i{color:#b6ee7e}
 #goods button.in.pick{box-shadow:0 0 0 3px #ffcf66,0 0 0 6px #9fd87a}
 #goods button.dim canvas{opacity:.6}#goods button.dim b,#goods button.dim i{color:#bdb19c}
-#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;width:min(900px,100%);overflow:hidden auto;flex:1;align-content:start;
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;width:min(900px,100%);overflow:hidden auto;flex:1;
+  align-content:start;
   touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#6b5a42 transparent;padding:3px;box-sizing:border-box}
 .card{border:2px solid #17110d;border-radius:8px;padding:8px;font-size:14px;line-height:1.45;color:#46362a;
   box-shadow:inset 0 0 22px rgba(96,58,22,.55),0 3px 8px #000;
@@ -125,8 +135,29 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 .card.none{background:#8d8269;color:#2c241b}
 .card.none b{color:#2c241b}
 #shut{width:180px;min-height:52px}
+/* 처음 배우기: 물 위 오른쪽 하늘에 뜨는 쪽지 */
+#coach{display:none;position:fixed;z-index:6;top:calc(64px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));
+  width:min(340px,calc(100% - 24px));
+  box-sizing:border-box;align-items:center;gap:10px;padding:9px 12px;border:2px solid #c79a5c;border-radius:12px;
+  background:rgba(18,12,9,.9);
+  color:#fff1d2;font-size:16px;line-height:1.4;box-shadow:0 6px 16px rgba(0,0,0,.55);pointer-events:none}
+#coachKey{flex:none;padding:3px 10px;border-radius:7px;background:#f2dcae;color:#3a2412;box-shadow:0 3px 0 #9a7340;font-size:15px}
+#coachWord{flex:1;min-width:0}
+#coachOff{pointer-events:auto;flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;padding:0;border:0;background:none;box-shadow:none;color:#d8bf93;
+  font-size:16px}
+.quietly #msg{visibility:hidden}
+.lit{animation:lit 1s ease-in-out infinite alternate}
+@keyframes lit{to{box-shadow:0 0 0 6px rgba(255,206,110,.85),0 0 26px 8px rgba(255,190,80,.65)}}
+#turn{display:none;position:fixed;inset:0;z-index:40;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  background:rgba(6,10,20,.94);text-align:center;
+  font-size:20px;line-height:1.5}
+#turn i{width:64px;height:112px;border:5px solid #f0dcb0;border-radius:14px;animation:turn 2.4s ease-in-out infinite}
+@keyframes turn{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#turn button{min-width:200px;height:54px}
+@media (max-width:480px){#coach{top:96px;left:12px;right:12px;width:auto}.learning #msg{top:184px}.learning #cap{top:200px}}
 @media (min-height:481px){body:has(#talk[style*=flex]) #cap{top:auto;bottom:136px}}   /* 대화창과 겹치지 않게 아래로 */
-@media (max-width:480px){#baits{width:160px}#baitLine{white-space:nowrap}#baits button{margin-bottom:5px}.drawn #baits button{height:72px;padding-top:28px}
+@media (max-width:480px){#baits{width:160px}#baitLine{white-space:nowrap}#baits button{margin-bottom:5px}.drawn #baits button{height:72px;
+  padding-top:28px}
   #b.feed{left:174px;bottom:calc(97px + env(safe-area-inset-bottom));height:72px}.drawn #b.feed{padding-top:32px}
   #goods button{min-height:108px}#goods canvas{width:38px;height:38px}
   #msg{top:112px}#cap{top:190px}#goods b{font-size:15px}#goods button{padding:7px 4px}}
@@ -140,17 +171,20 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   #goods canvas{width:28px;height:28px}.drawn #shopLine{min-height:60px;border-width:13px;border-image-width:13px}
 }
 @media (max-width:480px) and (min-height:481px) and (max-height:800px){   /* 그림과 값을 한 줄에 */
-  #goods button{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;align-content:center;gap:0 6px;min-height:74px}
+  #goods button{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;align-content:center;gap:0 6px;
+  min-height:74px}
   #goods i{order:2}#goods b,#goods span{order:3;grid-column:1/3}#goods canvas{width:24px;height:24px}
 }
 @media (max-height:480px){
   #goods{grid-template-columns:repeat(5,1fr);width:min(830px,100%)}
   #shop{gap:5px;padding:6px 12px}#shopLine{min-height:0;padding:6px 12px}.drawn #shopLine{min-height:50px;border-width:11px;border-image-width:11px;
   padding:2px 16px}
-  #goods{gap:5px}#goods button{min-height:82px;padding:3px 6px;display:grid;grid-template-columns:auto 1fr;gap:0 7px;text-align:left;align-content:center}
+  #goods{gap:5px}#goods button{min-height:82px;padding:3px 6px;display:grid;grid-template-columns:auto 1fr;gap:0 7px;text-align:left;
+  align-content:center}
   #goods canvas{width:34px;height:34px;grid-row:1/3}#goods b{align-self:end}#goods span{grid-column:1/3;text-align:center}#goods i{align-self:start}
   #msg{top:44px;font-size:16px;left:90px;right:90px}#cap{top:8px;left:calc(50% + 78px);max-width:calc(100% - 374px);box-sizing:border-box;
-  padding:4px 14px;font-size:16px}#talk{top:auto;bottom:10px;left:12px;transform:none;width:min(700px,calc(100% - 136px));padding:10px 16px;font-size:16px}
+  padding:4px 14px;font-size:16px}#talk{top:auto;bottom:10px;left:12px;transform:none;width:min(700px,calc(100% - 136px));padding:10px 16px;
+  font-size:16px}
   .drawn #talk{border-width:20px;border-image-width:20px;min-height:96px}#face{width:64px;height:64px}
   .round{width:86px;height:86px;font-size:17px}#c{width:72px;height:72px;right:124px;bottom:calc(25px + env(safe-area-inset-bottom))}
   #b{right:25px;bottom:calc(126px + env(safe-area-inset-bottom))}
@@ -161,7 +195,8 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 /* 세계 지도: 위쪽은 지도가 보이게 비워 두고 갈 곳은 아래에 낮게 모은다 */
 #shop.chart{justify-content:flex-end;background:none;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 #shop.chart #shopTop,#shop.chart #shopLine,#shop.chart #goods{width:min(1080px,100%)}
-#shop.chart #goods button{min-height:84px;padding:5px 7px 7px;display:grid;grid-template-columns:auto 1fr;gap:0 7px;text-align:left;align-content:center}
+#shop.chart #goods button{min-height:84px;padding:5px 7px 7px;display:grid;grid-template-columns:auto 1fr;gap:0 7px;text-align:left;
+  align-content:center}
 #shop.chart #goods canvas{width:38px;height:38px;grid-row:1/3}#shop.chart #goods b{align-self:end;order:0;grid-column:2}
 #shop.chart #goods i{white-space:nowrap;align-self:start;order:0;grid-column:2}#shop.chart #goods span{grid-column:1/3;order:1;text-align:center}
 .drawn #shop.chart #shopLine{min-height:54px;border-width:12px;border-image-width:12px}

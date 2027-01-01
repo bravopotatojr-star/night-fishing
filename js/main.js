@@ -5,6 +5,8 @@ import { makePanels } from './panels.js';
 import { hook } from './hook.js';
 import { hum, listen, rumble } from './input.js';
 import * as sound from './sound.js';
+import { makeCoach } from './coach.js';
+import { makeTurn, tilt } from './phone.js';
 import { pinMoon, theMoon } from './moon.js';
 import { dressed, share } from './art.js';
 
@@ -18,10 +20,12 @@ const speed = test ? Math.max(1, Math.min(6, +q.get('speed') || 1)) : 1;   // �
 let isReady = false, last = 0;
 if (test) hook({ game, muted, isReady: () => isReady });
 const view = makeView(), panels = makePanels();
+const coach = makeCoach(), resting = makeTurn(test && q.get('turn') !== '1');
+document.getElementById('learn').addEventListener('click', () => { coach.again(); document.getElementById('learn').textContent = '첫날 밤에 다시 알려 준다'; });
 const poll = listen({
   paint: panels.turn, quiet: panels.hush,
   water: () => (S.phase === 'play' && S.M.kind === 'night' && !S.M.over ? S.M.sub : null),
-  press: game.press, letGo: game.letGo, crank: game.crank, menu: () => S.phase === 'book' || !!S.M?.shop,
+  press: game.press, letGo: game.letGo, crank: game.crank, tilt, menu: () => S.phase === 'book' || !!S.M?.shop,
   side: (x) => (S.phase === 'play' && S.M.kind !== 'night' && !S.M.talk ? (x < view.meX() ? 'left' : 'right') : 'a'),
 });
 const sat = (M) => (M.place?.beast || M.calm ? 0 : M.seats);   // 겁나는 손님만 센다
@@ -54,7 +58,7 @@ function frame(t) {
   const dt = Math.min(0.05, last ? (t - last) / 1000 : 0);
   last = t;
   poll();
-  for (let i = 0; i < speed; i++) game.tick(dt);
+  if (!resting()) { coach.step(S, dt); for (let i = 0; i < speed; i++) game.tick(dt); }
   view.draw(S, dt);
   panels.show(S);
   if (S.phase === 'play' && S.M.hum) hum(S.M.hum());

@@ -160,7 +160,8 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     if (S.phase !== 'play') return;
     if (S.freeze > 0) { S.freeze -= dt; return; }   // 맞는 순간 잠깐 멈춘다. 누른 것은 잊지 않는다
     if (S.cap) { S.cap.shown += dt; if (S.cap.shown > S.cap.left) hush('auto'); }
-    S.M.tick(dt, inp);
+    const M = S.M, t = M.t; M.tick(dt, inp);
+    if (S.hold && S.hold === M.kind + (M.sub || '')) M.t = t;   // 배우는 동안에는 해 볼 때까지 기다려 준다
     inp.aHit = inp.bHit = inp.cHit = false;
   }
   const i = STARTS.findIndex((s) => s.id === at);

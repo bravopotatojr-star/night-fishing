@@ -8,11 +8,13 @@
 <script src="lib/audio-unlock.js"></script>
 </head>
 <body>
+<div id="turn"><i></i><p>휴대폰을 가로로 돌리면<br>물가가 넓게 보인다.</p><button id="turnDo">가로로 돌리기</button><button id="turnNo">이대로 하기</button></div>
 <div id="load" role="status"><p id="loadWord">물가로 가는 중</p><div id="loadBar"><i></i></div><button id="reload">다시 불러오기</button></div>
 <canvas id="view"></canvas>
 <div id="top"><span id="hud"></span></div>
 <div id="msg"></div>
 <div id="cap"></div>
+<div id="coach" role="status"><b id="coachKey"></b><span id="coachWord"></span><button id="coachOff" aria-label="그만 배우기">✕</button></div>
 <div id="talk"><canvas id="face" width="176" height="176"></canvas><div><b id="who"></b><p id="local" dir="auto"></p><p id="said"></p></div></div>
 <div id="baits">
   <p id="baitLine"></p>
@@ -41,9 +43,10 @@
   <button id="buy12"></button>
 </div></div>
 <div id="panel"><div id="sheet"><h1 id="head"></h1><p id="line"></p><button id="ok">시작</button>
-<button id="again">처음부터</button><div id="pair"><button id="brush">화가 모드 켜기</button><button id="mute">소리 끄기</button></div>
+<button id="again">처음부터</button><div id="pair"><button id="brush">화가 모드 켜기</button><button id="mute">소리 끄기</button><button id="tilt">기울여 당기기 켜기</button></div>
 <p id="keys"></p></div></div>
-<div id="book"><h2 id="bookHead"></h2><div id="cards"></div><div id="pair2"><button id="brush2">화가 모드 켜기</button><button id="mute2">소리 끄기</button></div>
+<div id="book"><h2 id="bookHead"></h2><div id="cards"></div><div id="pair2"><button id="brush2">화가 모드 켜기</button><button id="mute2">소리 끄기</button>
+<button id="learn">처음 배우기 다시</button></div>
 <button id="shut">덮기</button></div>
 <script type="module" src="js/main.js"></script>
 </body>

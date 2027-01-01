@@ -1,7 +1,7 @@
 {
-  "game": "d71fcccc4044",
-  "files": 68,
-  "bytes": 4056768,
+  "game": "10149c49ad18",
+  "files": 70,
+  "bytes": 4069703,
   "list": [
     "assets/art.webp",
     "assets/breath.mp3",
@@ -16,6 +16,7 @@
     "index.html",
     "js/art.js",
     "js/atlas.js",
+    "js/coach.js",
     "js/day.js",
     "js/deep.js",
     "js/dive.js",
@@ -48,6 +49,7 @@
     "js/paint.js",
     "js/paintings.js",
     "js/panels.js",
+    "js/phone.js",
     "js/pull.js",
     "js/rng.js",
     "js/rules.js",

@@ -1,6 +1,7 @@
 // 글자와 단추: 상태를 읽어 화면의 글자판에 옮긴다. 물고기 사전도 여기서 만든다
 import { hourWord } from './sky.js';
 import { artist, flip, isOn } from './paint.js';
+import { canTilt, flipTilt, isTilt } from './phone.js';
 import * as sound from './sound.js';
 import { ASKS, BAITS, DAYS, FISH, SEATS_MAX, TIPS } from './rules.js';
 import { has, hear, shown, swim, wide } from './art.js';
@@ -32,6 +33,9 @@ export function makePanels() {
   for (const id of ['brush', 'brush2']) $(id).addEventListener('click', (e) => { if (e.detail) turn(); });
   const hush = () => { sound.flip(); label(); };
   for (const id of ['mute', 'mute2']) $(id).addEventListener('click', (e) => { if (e.detail) hush(); });
+  const lean = () => { $('tilt').textContent = isTilt() ? '기울여 당기기 끄기' : '기울여 당기기 켜기'; }; $('tilt').style.display = canTilt ? '' : 'none'; lean();
+  $('tilt').addEventListener('click', async () => { const was = isTilt(), now = await flipTilt(); lean();
+    if (!was && !now) $('tilt').textContent = '센서를 못 쓴다'; });
   function pic(draw) {
     const c = document.createElement('canvas'); c.width = 264; c.height = 140;
     const g = c.getContext('2d'); g.scale(2, 2); g.imageSmoothingQuality = 'high'; draw(g); return c;
