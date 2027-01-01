@@ -13,6 +13,7 @@ import { PLACES, TRIP } from './world.js';
 export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   const saved = store.get();
   const bag = { fish: saved.fish || {}, helped: {}, asked: {}, bell: false, money: SHOP.start, bottles: 0, rod: {}, haul: [], tips: saved.tips || [],
+    odd: saved.odd || {},
     trap: false, set: null, suit: false, follow: false, earned: 0, story: {} };
   const last = DAYS.length - 1, KEEP = ['helped', 'asked', 'bell', 'money', 'bottles', 'rod', 'haul', 'trap', 'set', 'suit', 'earned', 'story', 'cake'];
   const due = () => (saved.day > 0 && saved.day <= last ? saved.day : 0);   // 이어 할 날
@@ -23,7 +24,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   const note = (type, o) => { if (S.log.length < 5000) S.log.push({ type, t: Math.round(clock * 1000), ...o }); };
   const keep = (where) => {
     if (where != null) saved.day = where;
-    Object.assign(saved, { fish: bag.fish, stories: S.stories, tips: bag.tips });
+    Object.assign(saved, { fish: bag.fish, stories: S.stories, tips: bag.tips, odd: bag.odd });
     if (where != null) saved.bag = JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, bag[k]]))));
     store.set(saved);
   };
@@ -68,7 +69,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     if (place) bag.feed = { mix: [...TRIP.mix], n: TRIP.lumps };
     bag.bell = bell;   // 다시 할 때 쓴 방울도 돌려준다
     S.fx.length = 0;
-    S.M = makeNight({ rand: dice(), io, day: S.day, bag, baits, dark: dark(), place });
+    S.M = makeNight({ rand: dice(), io, day: S.day, bag, baits, dark: dark(), place, seen: !!(place && saved.world?.done[place.id]) });
     S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear();
   }
   function end(how, line) {

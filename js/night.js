@@ -7,9 +7,12 @@ import { makeWater } from './water.js';
 import { makeTrick, TRICK } from './trick.js';
 import { TONGUE } from './tongue.js';
 import { makePull, raise } from './pull.js';
+import { MOOD, WARM, moodOf } from './ghosts.js';
+import { HOOKED, makeHooked } from './hooked.js';
+import { feelOf, makeOdd } from './odd.js';
 import { NESSIE, TRIP, wild } from './world.js';
 
-export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null }) {   // place: 세계 여행에서 간 곳
+export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null, seen = false }) {   // place: 세계 여행에서 간 곳
   const R = place ? { ...place, first: ['fish'], both: false } : NIGHTS[day], between = ([a, b]) => a + (b - a) * rand();
   const M = {
     kind: 'night', day, place, sub: 'ready', t: 0, n: 0, kg: 0, need: R.need, baits: [...baits], pick: 0, seats: bag.follow ? 1 : 0, bite: null, dist: 0,
@@ -24,10 +27,12 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null 
     held = true, pending = '', heart = 0;
   const seatWord = () => (M.seats >= SEATS_MAX ? '' : ` (${M.seats}/${SEATS_MAX})`), beast = place?.beast;   // 괴담이 없는 곳에서는 손님 대신 그곳 짐승
   const is = (w) => w + ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '이' : '가');
-  const V = makeVisitors({ rand, io, M, sit: (why) => { M.msg = why + seat(); if (M.seats >= SEATS_MAX) end('over'); }, both: R.both,
-    dark: place?.quirk === 'boat' ? 1 : dark, ghosts: !place || !!place.ghosts, tongue: place && TONGUE[place.id], place });   // 유령 증기선에서는 거의 귀신만 내린다
-  const more = Math.max(0, dark * 2 - 1) * MOON.more, hook = MOON.hook[0] + (MOON.hook[1] - MOON.hook[0]) * dark;   // 달이 어두울수록 자주 온다
-  const sky = dark > MOON.none ? '달이 없는 밤이다. 귀신이 자주 온다.' : dark < MOON.full ? '보름달이 밝다. 귀신이 덜 온다.' : '';
+  const mood = MOOD[M.mood = moodOf({ day, place, rand, seen })], odd = makeOdd({ rand, bag, day, place, more: mood.odd }); let star = mood.warm ? 4 : -1;
+  const V = makeVisitors({ rand, io, M, day, mood, sit: (why) => { M.msg = why + seat(); if (M.seats >= SEATS_MAX) end('over'); }, both: R.both,
+    dark: place?.quirk === 'boat' ? 1 : dark, ghosts: mood.ghosts && (!place || !!place.ghosts), tongue: place && TONGUE[place.id], place });
+        // 유령 증기선에서는 거의 귀신만 내린다
+  const more = Math.max(0, dark * 2 - 1) * MOON.more, hook = (MOON.hook[0] + (MOON.hook[1] - MOON.hook[0]) * dark) * mood.hook;   // 달이 어두울수록 자주 온다
+  const sky = !mood.ghosts ? '' : dark > MOON.none ? '달이 없는 밤이다. 귀신이 자주 온다.' : dark < MOON.full ? '보름달이 밝다. 귀신이 덜 온다.' : '';
   if (sky && !bag.follow) M.msg = day ? sky : `${sky} ${M.msg}`;
   // 낚는 법과 힘겨루기의 말은 목소리를 덮지 않고, 그 물고기가 끝나면 지운다
   let word = ''; const soft = Object.create(io, { say: { value: (s) => { if (!M.hushed()) { word = s; io.say(s); } } } });
@@ -58,7 +63,9 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null 
     if (!bag3.length) bag3 = R.tells.map((n) => [rand(), n]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
     return bag3.pop();
   }
+  const up = makeHooked({ M, io, bag, done: (s) => { M.sub = 'after'; M.t = 0.8; M.msg = s; io.learned(); } });
   function makeBite() {
+    const o = odd.due(M.n); if (o) { run = 0; return odd.bite(o, M.pick); }
     let kind = R.first[M.n] || (run >= N.guestRun ? 'fish' : rand() < BAITS[M.pick].guest * hook * (feed.now()?.guest ?? 1) ? 'guest' : 'fish');
     if (water?.safe()) kind = 'fish';
     if (place?.nessie && M.n === nesAt) kind = 'nessie';
@@ -99,14 +106,21 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null 
     teach = place ? M.n === 0 && !bag.pulled : day === 0 && M.n === 0; water?.cast(M.n); trick.cast(); M.dist = F.startDist + (water?.far || 0);
       M.tension = M.pull = M.time = M.lift = 0; pull.cast(); low = 9;
     io.sfx('cast'); io.feel('cast'); io.fx('cast');
+    if (M.n === star) { star = -1; M.meteor = 0.01; io.say(WARM[place ? 'away' : 'home'][1]); io.sfx('glass', 2); return; }
     if (R.visits.includes(M.n) || (more && M.n > 3 && V.idle() && rand() < more)) V.call();
   }
   // 줄 끝의 일이 끝났다. how: land(끌어올림) cut(끊음) snap(터짐) gone(달아남)
   function finish(how) {
     const b = M.bite, f = b.fish, why = b.kind === 'guest' ? ' ' + (beast ? TELLS[b.tells[0]].replace(' 나를 따라 하고 있었다.', '') : TELLS[b.tells[0]]) : '';
     let s = '', next = 'after', t = 0.5; if (word) { io.unsay?.(word); word = ''; }
-    if (f.id === 'juin' && b.kind === 'fish' && (how === 'land' || how === 'cut')) { story.lord = how === 'cut' ? 'free' : 'took'; lordAt = 1e9; }
-    if (story.lord === 'free' && f.id === 'juin') {   // 신을 보내 주면 물고기를 몰아다 주고, 앉아 있던 손님도 데려간다
+    if (b.kind === 'odd') {
+      M.glow = 0;
+      if (how === 'land') {
+        const o = b.odd, old = bag.odd?.[o.id]; bag.odd ||= {}; bag.odd[o.id] = (old || 0) + 1; io.learned(); odd.done(); M.baits[b.bait]--; M.kg += o.kg;
+        s = `${o.got} +${o.kg}근`; t = 2.6; io.sfx('splash'); io.sfx('bell'); io.feel('land'); io.shake(); io.fx('land', { id: f.id, size: f.size, kg: o.kg });
+      } else { odd.lost(M.n); s = '물고기도 손님도 아니었다. 무엇이었을까. 또 물지도 모른다.'; }
+    } else if (f.id === 'juin' && b.kind === 'fish' && (how === 'land' || how === 'cut')) { story.lord = how === 'cut' ? 'free' : 'took'; lordAt = 1e9; }
+    if (b.kind === 'odd') { /* 위에서 다 했다 */ } else if (story.lord === 'free' && f.id === 'juin') {   // 신을 보내 주면 물고기를 몰아다 주고, 앉아 있던 손님도 데려간다
       M.kg += STORY.free; M.seats = 0; M.freed = 0.01; io.sfx('bell'); io.sfx('rise'); io.feel('land');
       s = `이 물의 주인을 보내 주었다. 손님들이 따라 떠나고, 물고기가 바구니로 뛰어든다. +${STORY.free}근`;
     } else if (b.kind === 'fish') {
@@ -202,8 +216,10 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null 
       W ? W.power : want, M.lift),
       rod1 = pull.haul(dt, inp, free, K.power), power = K.power * rod1.slow;   // 단추는 온 힘, 스틱은 돌리는 만큼
     M.time += dt; M.reeling = hold; M.angle = hold && !inp.a ? inp.turn : null;
-    M.pull = pull.pulling(dt, b, hold || rod1.up > 0);
-    const away = b.tells.includes('comes') ? -F.creep : pull.away(b) + (W?.loose || 0), mix = (tense, loose, p = power) => loose + (tense - loose) * p;
+    M.pull = b.odd ? feelOf(M, soft, b, dt, hold) : pull.pulling(dt, b, hold || rod1.up > 0);
+    if (b.odd && !b.said && M.time > 1.6) { b.said = true; io.say(b.odd.first); }
+    const away = b.tells.includes('comes') ? -F.creep : pull.away(b) * (b.odd ? 0.25 : 1) + (W?.loose || 0),
+      mix = (tense, loose, p = power) => loose + (tense - loose) * p;
     M.dist -= mix(F.reel * wind * (1 - 0.9 * Math.min(1, M.pull)), -away) * dt;
     if (hold) {
       click += dt * (1.2 - M.pull) * (0.3 + 0.7 * power);
@@ -228,7 +244,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null 
     if (inp.bHit && free && M.cutOpen()) finish('cut');
     else if (M.tension >= Math.min(water?.limit ?? 1, trick.limit)) finish('snap');
     else if (M.dist <= 0) finish('land');
-    else if (M.dist >= 1) finish('gone');
+    else if (M.dist >= 1) { if (b.odd) M.dist = 0.98; else finish('gone'); }   // 못 낚을 것은 달아나지 않는다
   }
   // 놓아주기 전에: 머리를 물살 쪽으로 붙잡아 숨을 돌리게 한다. 꾹 누르거나 릴을 쥐고 있으면 된다
   function revive(dt, inp, free) {
@@ -266,6 +282,8 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null 
   };
   M.tick = (dt, inp) => {
     M.bell = Math.max(0, M.bell - dt); if (M.freed) M.freed += dt; if (M.nes) M.nes += dt; if (M.scene) M.scene += dt; if (M.watcher) M.watcher += dt;
+      if (M.meteor) M.meteor += dt;
+    if (M.sub === 'hooked') { up.tick(dt, inp); return; }
     if (M.seats && !beast && !M.over && (gasp -= dt) <= 0) { gasp = 10 - M.seats * 2; io.sfx('behind', M.seats); }   // 뒤에 앉은 것의 숨
     if (M.sub === 'climb' || M.sub === 'stare') {
       M.t -= dt;
@@ -295,11 +313,13 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null 
     else if (inp.bHit && feed.open()) feed.toss();
     else {
       M.t -= dt; if (M.watching() && !place.hold && M.scene > 2.5 && inp.aHit) M.t = 0;   // 다 보았으면 눌러서 넘긴다
-      else if (inp.aHit && M.t <= 0 && free) cast();
+      else if (inp.aHit && M.t <= 0 && free) { if (!place && day === 1 && M.n >= HOOKED.at && !bag.odd?.me && !bag.odd?.hook && !M.visitor) up.start();
+        else cast(); }
     }
   };
   M.see = () => Math.min(N.see[M.seats], water?.see ?? 99); M.warn = () => trick.warn || water?.hush > 0;
-  M.gauge = () => (M.sub === 'revive' ? ['숨', Math.min(1, M.ease / TRICK.revive)] : (M.sub === 'fight' && (trick.gauge || water?.gauge)) || null);
+  M.gauge = () => (M.sub === 'hooked' ? up.gauge() : M.sub === 'revive' ? ['숨',
+    Math.min(1, M.ease / TRICK.revive)] : (M.sub === 'fight' && (trick.gauge || water?.gauge)) || null);
   M.bait = (i) => {
     if (!place) return BAITS[i];
     const likes = place.fish.filter((f) => f.bait === BAITS[i].id).map((f) => f.name).join(', '), b = BAITS[i];

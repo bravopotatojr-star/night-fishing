@@ -2,6 +2,7 @@
 import { FIGHT } from './rules.js';
 import { TRICK } from './trick.js';
 import { gathering } from './draw_dough.js';
+import { thing } from './draw_odd.js';
 import { circ, fish, glow, oval, put, slab, text } from './shapes.js';
 
 const ease = (t) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); }, lim = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -193,7 +194,8 @@ function whip(g, R, rx, ry, k) {   // 끊어진 줄이 말리며 돌아온다
 function cradle(g, f, { k, time, M, near }) {
   f.low = true; if (M.sub !== 'revive') f.gone ??= time;
   const p = ease(f.t / 0.7), down = f.gone == null ? 0 : time - f.gone, up = down ? 1 : Math.min(1, M.ease / TRICK.revive);
-  const ex = near[0] + (f.size * 1.1 - 18) * k, x = f.x + (ex - f.x) * p - down * 20 * k, y = near[1] + (8 + Math.sin(time * 1.7) * 1.5 + down * down * 46) * k;
+  const ex = near[0] + (f.size * 1.1 - 18) * k, x = f.x + (ex - f.x) * p - down * 20 * k,
+    y = near[1] + (8 + Math.sin(time * 1.7) * 1.5 + down * down * 46) * k;
   if (down > 1.6) return;
   const wl = near[1] + 9 * k, far = f.size * 4 * k;   // 물 위는 또렷하게, 물 아래는 흐리게 두 번 그린다
   for (const wet of [1, 0]) { g.save(); g.beginPath(); g.rect(x - far, wet ? wl : wl - far, far * 2, far); g.clip();
@@ -212,7 +214,8 @@ function catchOf(g, f, { rx, ry, wy, k, time }) {   // 물에서 솟아 손 앞�
   g.lineWidth = 1.4 * k; g.strokeStyle = 'rgba(255,250,235,.9)'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(x - Math.cos(turn) * r * 1.4,
     y - Math.sin(turn) * r * 1.4); g.stroke();
   glow(g, x, y, r * 2.6, '255,226,150', 0.3 * Math.min(1, calm)); g.save(); g.translate(x, y); g.rotate(turn);
-  if (f.id) fish(g, f.id, -r * 0.55, 0, r, false, time * 18 * Math.min(1, calm)); else put(g, 'spoon', 0, 0, 30 * k, { ay: 0.5 });
+  if (f.id?.startsWith('odd_')) { if (f.id === 'odd_moon') glow(g, 0, 0, r * 6, '255,242,200', 0.6); thing(g, f.id.slice(4), 0, 0, r * 2.9); }
+  else if (f.id) fish(g, f.id, -r * 0.55, 0, r, false, time * 18 * Math.min(1, calm)); else put(g, 'spoon', 0, 0, 30 * k, { ay: 0.5 });
   g.restore();
   if (p >= 1 && f.t < 2.2 && Math.sin(time * 19) > 0.55) oval(g, x + Math.sin(time * 7) * 8 * k, y + (18 + (time * 60) % 20) * k, 1.6 * k, 2.6 * k,
     'rgba(200,228,255,.8)');

@@ -1,6 +1,8 @@
 // 글자와 단추: 상태를 읽어 화면의 글자판에 옮긴다. 물고기 사전도 여기서 만든다
 import { hourWord } from './sky.js';
 import { artist, flip, isOn } from './paint.js';
+import { MINE, ODDS } from './odd.js';
+import { thing } from './draw_odd.js';
 import { canTilt, flipTilt, isTilt } from './phone.js';
 import * as sound from './sound.js';
 import { ASKS, BAITS, DAYS, FISH, SEATS_MAX, TIPS } from './rules.js';
@@ -49,7 +51,8 @@ export function makePanels() {
     const town = S.stories.village || 0, met = Object.keys(ASKS).filter((k) => S.stories[k] || S.bag.helped[k]);
     const all = [...FISH, ...WILD], n = all.filter((f) => S.bag.fish[f.id]).length, mark = Object.keys(S.world().done).length,
       tales = Object.keys(ASKS).length + 1;
-    put('bookHead', `물고기 사전 ${n}/${all.length} · 도장 ${mark}/${PLACES.length} · 사연 ${met.length + (town ? 1 : 0)}/${tales} · 팁 ${
+    put('bookHead', `물고기 사전 ${n}/${all.length} · 도장 ${mark}/${PLACES.length} · 별난 것 ${
+      [...ODDS, ...MINE].filter((o) => S.bag.odd[o.id]).length}/${ODDS.length + MINE.length} · 사연 ${met.length + (town ? 1 : 0)}/${tales} · 팁 ${
       S.bag.tips.length}/${TIPS.length}`);
     $('cards').replaceChildren(
       ...FISH.map((f) => {
@@ -67,6 +70,8 @@ export function makePanels() {
       }),
       card(!!S.bag.fish.nessie, NESSIE.name, S.bag.fish.nessie ? `네스호에 산다. ${S.bag.fish.nessie[0]}번 만났다. 길이는 재지 못했다.`
         : '네스호의 큰 그림자. 줄이 느리고 크게 당기면 버텨 보자.', (g) => paint(g, 'nes', 66, 69, 66, { tone: S.bag.fish.nessie ? null : DARK })),
+      ...[...ODDS, ...MINE].map((o) => { const on = !!S.bag.odd[o.id], at = PLACES.find((p) => p.id === o.at)?.name || (o.at >= 0 ? '첫 호수' : '어디선가');
+        return card(on, o.name, on ? o.book : `${at}. ${o.hint}`, (g) => thing(g, o.id, 66, 35, 60, { tone: on ? null : DARK })); }),
       ...Object.keys(ASKS).map((k) => card(met.includes(k), ASKS[k].name, met.includes(k) ? ASKS[k].book : '아직 사연을 모른다. 낮에 물가를 살펴보자.', (g) => paint(g,
         k === 'shoe' ? 'child' : 'grandpa', 66, 68, 64, { tone: met.includes(k) ? null : DARK }))),
       card(town > 0, VILLAGE.name, town > 1 ? VILLAGE.all : town ? VILLAGE.some : VILLAGE.none, (g) => house(g, town)),
@@ -134,7 +139,7 @@ export function makePanels() {
         speak($('who').textContent, M.to); }
       see('shop', store, 'flex'); if (store) shop(M, S.bag);
       see('a', play && !still && !store && M.sub !== 'part' && M.sub !== 'pass' && !M.still && (!deep || M.talk));
-      const NOW = { revive: '붙잡기', bite: '챔질!' };
+      const NOW = { revive: '붙잡기', bite: '챔질!', hooked: M?.hung === 'lure' ? '먹기' : '당기기' };
       const nightly = () => (M.over ? '계속' : night && M.watching() ? '…' : idle ? '던지기' : fight ? '감기' : (night && NOW[M.sub]) || '…');
       if (play) put('a', talk ? '다음' : dive ? '떠오르기' : !day ? nightly() : M.dough ? KNEAD[M.dough.phase] : M.dig ? '찌르기' : M.near ? USE[M.near.type] : '…');
       $('a').dataset.pad = fight || M?.sub === 'revive' ? '오른쪽 스틱' : 'A'; $('a').classList.toggle('now', night && M.sub === 'bite');

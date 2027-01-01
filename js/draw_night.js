@@ -4,6 +4,8 @@ import { doll } from './doll.js';
 import { drawLine, strain } from './line.js';
 import { climb, eyes, inside, lunge, stare } from './scare.js';
 import { beast, tangle } from './draw_beast.js';
+import { hooked, meteors, rising } from './draw_odd.js';
+import { has } from './art.js';
 import { box, buoy, circ, ease, fish, glow, guest, oval, put, slab, text } from './shapes.js';
 import { below, greet } from './draw_nessie.js';
 import { hands, mist, vignette } from './scene.js';
@@ -14,7 +16,7 @@ export function drawNight(g, S, w, h, time, fx) {
   const M = S.M, P = stageOf(M, w, h, time), { k, c, wy, gy, home, tip, tx, set } = P, hide = ease(M.hide), me = home + (tx - home) * hide;
   const out = P.out = S.phase === 'over' || (M.over && M.over[0] === 'over'), pet = M.place?.beast,
     sit = pet || M.calm ? 0 : M.seats; P.dim = out ? 0.25 : 1 - sit * 0.16;   // 마지막 밤과 괴담 없는 곳에서는 등불이 어두워지지 않는다
-  clock(M, time); set.back(g, P, M); hands(g, w, h, P.water, k, time, out && !pet ? 9 : sit * 2, P.down); set.trees?.(g, P, M);
+  clock(M, time); set.back(g, P, M); meteors(g, M.meteor, w, h); hands(g, w, h, P.water, k, time, out && !pet ? 9 : sit * 2, P.down); set.trees?.(g, P, M);
   if (sky.dawn > 0.01) { g.globalCompositeOperation = 'screen'; box(g, -20, 0, w + 40, h, `rgba(150,96,84,${sky.dawn * 0.34 * P.dim})`);
     g.globalCompositeOperation = 'source-over'; }   // 새벽빛이 산과 물에도 든다
   mist(g, w, wy, k, time, 0.1 + sit * 0.05);
@@ -43,11 +45,13 @@ export function drawNight(g, S, w, h, time, fx) {
   }
   visitor(g, M, gy + 3 * c, home, c, time);
   const R = strain(M, fx, time), at = me + R.slide * c;   // 줄에 맞서 뒤로 기대고, 세게 당기면 조금씩 끌려간다
-  if (hide < 0.97) doll(g, 'hero', at, gy + 3 * c, 62 * c, { dir: hide > 0 && M.inside ? -1 : 1, breathe: time, wear: wear(M.place, 'me'),
+  const hung = M.sub === 'hooked'; if (hung) hooked(g, M, { x: at, y: gy + 3 * c, c, w, h, time, wear: wear(M.place, 'me'), k });
+  rising(g, M, P.splash(Math.max(0, M.dist), R.side), k, time, fx);
+  if (hide < 0.97 && !hung) doll(g, 'hero', at, gy + 3 * c, 62 * c, { dir: hide > 0 && M.inside ? -1 : 1, breathe: time, wear: wear(M.place, 'me'),
     walk: hide > 0 ? { beat: 0.18, pace: (home - tx) / VISIT.hide, sum: time } : null,
     rot: -R.lean });
   if (M.nes) greet(g, M, P);
-  drawLine(g, M, S, P, { me: at, hide, fx, R });
+  if (!hung) drawLine(g, M, S, P, { me: at, hide, fx, R });
   if (pet && (M.sub === 'climb' || M.sub === 'stare')) beast(g, pet[0], ...(P.hole || [P.near[0] + 24 * c, P.near[1] + 12 * c]), c * 1.1, time);
   else if (M.sub === 'climb') climb(g, M, P);
   if (!pet && M.sub === 'stare') stare(g, M, P);
@@ -56,6 +60,8 @@ export function drawNight(g, S, w, h, time, fx) {
   fx.draw(g, undefined, undefined, k);
   if (out && !pet && M.seats >= 3) eyes(g, { w, h, wy: P.water, k, time, since: time - fx.outAt });
   if (hide > 0.3) inside(g, M, { w, h, k, time, a: Math.min(1, (hide - 0.3) * 1.6), fx });
+  if (M.visitor?.dark && hide > 0.3) { box(g, -20, 0, w + 40, h, `rgba(2,3,12,${0.78 * hide})`); glow(g, w * 0.5, h * 0.4, 70 * k, '90,150,255',
+    0.25 + 0.1 * Math.sin(time * 5)); }
   vignette(g, w, h, Math.min(1, 0.5 + sit * 0.12 + (M.sub === 'fight' ? Math.max(0, M.tension - 0.6) * 0.8 : 0)));
   if (!M.calm && (hide < 0.3 || M.sub === 'fight') && !P.show) trace(g, M, S, w, h, P.trace);
   lunge(g, fx, w, h); still();
@@ -71,7 +77,7 @@ function visitor(g, M, y, home, c, time) {
   oval(g, x + 6 * c, y + 3 * c, 46 * c, 7 * c, 'rgba(255,200,124,.42)');   // 초롱이 비춘 널빤지
   if (v.shadow) { oval(g, x - 4 * c, y + 3 * c, 32 * c, 6.5 * c, 'rgba(4,3,6,.6)'); oval(g, x - 4 * c, y + 3 * c, 26 * c, 5 * c, 'rgba(4,3,6,.75)'); }
     // 그림자가 없으면 발밑이 훤하다
-  doll(g, 'visitor', x, y, hgt, { feet: v.feet, shadow: false, dir, breathe: time, wear: wear(M.place, 'vis'),
+  doll(g, 'visitor', x, y, hgt, { feet: v.feet, shadow: false, dir, breathe: time, wear: has(v.look) ? v.look : wear(M.place, 'vis'),
     walk: moving && v.feet ? { beat: 0.55, pace: (home - 20 * c) / (v.mode === 'go' ? VISIT.back : VISIT.walk), at: v.step } : null });
   if (bad) for (const d of [0.02, 0.2]) { const ex = x + dir * d * hgt, ey = y - lift - hgt * 0.72; box(g, ex - 4 * c, ey, 8 * c, 8 * c, '#020206');
     box(g, ex - 2.5 * c, ey + 7 * c, 2 * c, (8 + Math.sin(time * 1.4 + d * 9) * 4) * c, '#020206'); }
@@ -92,7 +98,7 @@ function trace(g, M, S, w, h, at) {
     w - (fight ? 216 : 132));
   const sw = wide ? Math.max(110, Math.min(520, to0 - from0)) : w - 40, sx = wide ? Math.max(from0, Math.min(to0 - sw, (w - sw) / 2)) : 20,
     sh = Math.min(72, h * (wide ? 0.12 : 0.085)), sy = h - low - (wide ? 44 : 248);
-  const now = M.trace.at(-1)[0], live = M.sub === 'fight', see = M.see(), from = live ? Math.max(0, now - see) : 0,
+  const now = M.trace.at(-1)[0], live = M.sub === 'fight' || M.sub === 'hooked', see = M.see(), from = live ? Math.max(0, now - see) : 0,
     span = live ? see : Math.max(6, now);
   const bad = M.sub === 'after' && M.last?.kind === 'guest';
   slab(g, sx - 10, sy - sh * 1.12, sw + 20, sh * 1.12 + 26, 12, 'rgba(4,10,22,.5)'); box(g, sx, sy, sw, 2, '#3a4f75');

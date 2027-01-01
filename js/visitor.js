@@ -1,30 +1,40 @@
 // 밤에 다가오는 구경꾼: 사람이면 이야기를 나누고, 귀신이면 텐트에 숨어 지나가기를 기다린다
 import { BAITS, MOON, VISIT as V } from './rules.js';
+import { DOK, WARM, ghostOf } from './ghosts.js';
 
 const eul = (w) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '을' : '를');
-export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tongue = null, place = null }) {
+export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tongue = null, place = null, day = 0, mood = {} }) {
   const between = ([a, b]) => a + (b - a) * rand();
-  let wait = 0, count = 0, forced = '';
+  let wait = 0, count = 0, forced = '', kind = '', dok = !!mood.dok, warm = !!mood.warm;
+  const W = ghostOf(day, place);
   function come() {
+    if (kind || (!forced && count === 1 && (dok || warm))) {   // 우스운 밤의 도깨비, 편안한 밤의 따뜻한 손님
+      const sort = kind || (dok ? 'dok' : 'warm'); dok = warm = false; kind = ''; count++;
+      M.visitor = { ghost: false, [sort]: true, look: 'vis_' + sort, feet: true, shadow: sort !== 'dok', x: 0, mode: 'come', t: 0, step: 0 };
+      io.say(sort === 'dok' ? DOK.come : '누가 온다. 김이 나는 것을 들었다.'); if (sort === 'dok') io.sfx('hum'); return;
+    }
     const boto = !!place?.boto && count === 0, first = place && !boto ? 0 : 1;   // 괴담이 있는 여행지에서는 첫 손님부터 귀신이다. 아마존강만 흰옷 사내가 먼저 온다
     const sure = forced || (ghosts && !boto && count === first), luck = ghosts && !boto && count > first;
     const ghost = sure || (luck && rand() < MOON.ghost[0] + (MOON.ghost[1] - MOON.ghost[0]) * dark), only = rand() < 0.5;
       // 처음은 사람, 다음은 귀신
     const word = forced; count++; forced = '';
-    M.visitor = { ghost, boto, feet: !ghost || (!both && only), shadow: !ghost || (!both && !only), x: 0, mode: 'come', t: 0, step: 0 };
+    M.visitor = { ghost, boto, look: 'vis_' + W.id, feet: !ghost || (!both && only), shadow: !ghost || (!both && !only), x: 0, mode: 'come', t: 0, step: 0 };
     if (word) { io.say(word); return; }
-    if (count === 1) io.say(ghosts ? place?.coming || '누가 온다. 발과 그림자를 잘 보자.' : '누가 낚시 구경을 온다.');
+    if (count === 1) io.say(ghosts ? place?.coming || W.come || '누가 온다. 발과 그림자를 잘 보자.' : '누가 낚시 구경을 온다.');
     if (count === 2 && ghosts) io.say('또 누가 온다. 발이나 그림자가 없으면 텐트에 숨자.');
   }
   const leave = (v) => { v.mode = 'go'; };
   function arrive(v, hidden) {
     if (v.ghost && hidden) {
-      const knock = rand() < V.knock;
-      v.mode = 'peek'; v.t = V.peek + (knock ? V.knockMore : 0); v.knock = knock ? 3 : 0; v.next = v.t - V.knockAt; v.beat = 0; io.sfx('breath');
+      const knock = W.id !== 'well' || rand() < V.knock;   // 첫 밤의 손님만 그냥 지나가기도 한다
+      v.mode = 'peek'; v.dark = W.dark; v.t = V.peek + W.stay + (knock ? V.knockMore : 0); v.knock = knock ? W.knock[0] : 0; v.next = v.t - V.knockAt;
+        v.beat = 0;
+        io.sfx('breath');
         io.sfx('whisper', 0);
-      io.say((tongue?.home ? `"${tongue.home}" ` : '') + '"계세요?" 텐트 앞에 서 있다. 나가지 말자.');
+      io.say((tongue?.home ? `"${tongue.home}" ` : '') + W.peek);
     }
-    else if (v.ghost) { M.visitor = null; sit('구경 온 것은 사람이 아니었다. 그대로 뒤에 앉았다.'); }
+    else if (v.ghost) { M.visitor = null; sit(W.sat); }
+    else if (v.dok || v.warm) greet(v, hidden);
     else if (v.boto && hidden) {
       leave(v); io.sfx('knock'); io.feel('knock'); io.fx('knock'); io.say('똑, 똑, 똑. 사내가 돌아간다. 모자만 놓고 갔다. 안쪽이 젖어 있다.');
     } else if (v.boto) {   // 숨지 않고 맞이하면 물고기를 몰아 주고, 분홍 돌고래가 되어 떠난다
@@ -41,8 +51,17 @@ export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tong
       io.sfx('talk'); io.say(`${tongue ? `"${tongue.good}" ` : ''}"많이 잡으시오." 사람이었다. ${M.bait(i).name}${eul(M.bait(i).name)} 나눠 주었다.`);
     }
   }
+  const handful = () => { const i = Math.floor(rand() * 3); M.baits[i] += 2; };
+  function greet(v, hidden) {
+    v.mode = 'stay'; v.t = V.stay + 1.5;
+    if (v.warm) { handful(); io.sfx('talk'); io.feel('pick'); io.say(WARM[place ? 'away' : 'home'][0]); return; }
+    if (hidden) { leave(v); handful(); io.sfx('hum'); io.say(DOK.leave); return; }
+    const i = Math.floor(rand() * 3); io.sfx('hum'); io.sfx('splash'); io.feel('land'); io.say(DOK.play[i]);
+    if (i === 0) M.kg += DOK.kg; else if (i === 1) handful(); else M.baits.unshift(M.baits.splice(2, 1)[0]);
+  }
   return {
     // word가 있으면 반드시 귀신이고, 그 말을 하며 온다
+    show(sort, after = 1) { kind = sort; wait = after; },
     call(word = '', after = 1) { forced = word; wait = word ? after : between(V.delay); },
     near: () => !!M.visitor && M.visitor.mode !== 'go',   // 누가 다가오거나 곁에 있다
     idle: () => !M.visitor && wait <= 0,
@@ -58,12 +77,12 @@ export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tong
       else if (v.mode === 'stay') { if (v.t <= 0) leave(v); }
       else if (!hidden) { M.visitor = null; sit(v.fooled ? '두드린 것은 사람이 아니었다. 그것이 뒤에 앉았다.' : '너무 일찍 나왔다. 그것이 웃으며 뒤에 앉았다.'); }
       else if (v.knock && v.t <= v.next) {   // 똑, 똑, 똑
-        v.knock--; v.next = v.t - 0.42;
-        io.sfx('knock'); io.feel('knock'); io.fx('knock');
+        v.knock--; v.next = v.t - W.knock[1];
+        io.sfx(W.sfx, 1); io.feel('knock'); io.fx('knock');
         if (!v.knock) io.sfx('whisper', 1);
-        if (!v.fooled) { v.fooled = true; io.say('"똑똑. 갔어요. 이제 나와도 돼요."'); }
+        if (!v.fooled) { v.fooled = true; io.say(W.lure); }
       }
-      else if (v.t <= 0) { leave(v); io.say('돌아간다. 이제 나가도 된다.'); }
+      else if (v.t <= 0) { leave(v); io.say(W.gone); }
     },
   };
 }

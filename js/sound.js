@@ -98,6 +98,16 @@ const PLAY = {
   splash: () => file('splash', 0.6),
   // 밤의 손맛
   plop: () => { tone(420, 130, 0.13, 0.2); file('splash', 0.12, 1.8); },
+  // 못 낚을 것들의 소리
+  tock: (n) => { tone(n ? 980 : 1240, 700, 0.05, 0.16, 'square'); hiss(0.04, 0.25, 2600); },
+  glass: (n) => { const f = [1047, 1319, 1568, 2093][n % 4]; tone(f, f, 1.6, 0.07); tone(f * 2.76, f * 2.7, 0.7, 0.02); },
+  squish: () => { hiss(0.2, 0.4, 500); tone(120, 70, 0.2, 0.2, 'triangle'); },
+  pipes: () => { for (const [f, v] of [[116.5, 0.05], [233, 0.05], [466 * 1.122, 0.03]]) tone(f, f * 1.01, 1.5, v, 'sawtooth'); },
+  purr: () => { for (let i = 0; i < 12; i++) tone(74, 58, 0.05, 0.16, 'triangle', i * 0.055); },
+  clap: () => { tone(620, 180, 0.06, 0.2, 'square'); hiss(0.07, 0.5, 1700); },
+  ice: () => { file('click', 0.8, 0.5); hiss(0.3, 0.7, 3400); tone(1900, 260, 0.35, 0.1, 'triangle'); },
+  horn: (n) => { const f = [392, 440, 523, 587, 659, 587, 523][n]; tone(f, f * 1.01, 0.26, 0.07, 'sawtooth'); tone(f * 2, f * 2, 0.2, 0.025, 'square'); },
+  hum: () => { [392, 440, 392, 330, 392, 523].forEach((f, i) => tone(f, f * 0.99, 0.26, 0.06, 'triangle', i * 0.24)); },
   nibble: () => tone(330, 210, 0.07, 0.12),
   strike: () => { hiss(0.13, 0.7, 2800); tone(130, 48, 0.28, 0.5, 'triangle', 0.03); file('splash', 0.3, 1.4); },
   drag: (v) => file('click', 0.14 + v * 0.12, 1.5 + v * 0.5),
@@ -128,7 +138,8 @@ const PLAY = {
   breath: () => file('breath', 0.75, 0.86, false, 0.15),
   behind: (n) => file('breath', 0.14 + n * 0.06, 0.74, false, -0.75, 1.7, 1.6),
   whisper: (n) => (n ? file('whisper', 0.95, 0.94, false, 0.35, 1.2, 3.1) : later(700, () => file('whisper', 0.7, 0.94, false, 0.1, 0, 1.15))),
-  scare: () => { for (const [f, l] of [[311, 0], [329, 0.01], [466, 0.02], [494, 0.03]]) tone(f, f * 0.72, 0.9, 0.06, 'sawtooth', l); hiss(0.7, 0.45, 1800); },
+  scare: () => { for (const [f, l] of [[311, 0], [329, 0.01], [466, 0.02], [494, 0.03]]) tone(f, f * 0.72, 0.9, 0.06, 'sawtooth', l); hiss(0.7, 0.45, 1800);
+    },
   out: () => { hiss(0.5, 0.4, 1500); tone(82, 27, 2.6, 0.34, 'triangle', 0.15); later(1500, () => file('breath', 0.5, 0.7, false, -0.5)); },
 };
 // 팽팽한 줄이 우는 소리: 힘이 셀수록 높고 크게 이어진다

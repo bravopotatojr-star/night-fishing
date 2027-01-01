@@ -79,6 +79,7 @@ export function hook({ game, muted, isReady }) {
       const i = [3, 0, 2, 1].find((k) => M.baits[k] > 0);
       return i == null || i === M.pick || M.over ? tap('a') : tap('bait' + i);
     }
+    if (M.sub === 'hooked') return M.hung === 'rise' && M.bow < 0.02 ? tap('a') : null;
     if (M.sub === 'bite') return tap('a');
     if (M.sub === 'revive') return hold('a');
     if (M.sub !== 'fight' || (win && M.warn())) return null;
