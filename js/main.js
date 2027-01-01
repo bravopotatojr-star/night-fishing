@@ -9,6 +9,7 @@ import { wakeVoice } from './voice.js';
 import { firstLang, missing, setLang, t } from './lang.js';
 import { makeCoach } from './coach.js';
 import { makeTurn, tilt } from './phone.js';
+import { makeEase } from './ease.js';
 import { pinMoon, theMoon } from './moon.js';
 import { dressed, share } from './art.js';
 
@@ -24,10 +25,11 @@ if (test) hook({ game, muted, isReady: () => isReady });
 const view = makeView(), panels = makePanels();
 const coach = makeCoach(), resting = makeTurn(test && q.get('turn') !== '1');
 document.getElementById('learn').addEventListener('click', () => { coach.again(); document.getElementById('learn').textContent = t('첫날 밤에 다시 알려 준다'); });
+const water = () => (S.phase === 'play' && S.M.kind === 'night' && !S.M.over ? S.M.sub : null),
+  hand = makeEase({ press: game.press, sub: water, playing: () => S.phase === 'play', test: test && q.get('rest') !== '1' });
 const poll = listen({
   paint: panels.turn, quiet: panels.hush,
-  water: () => (S.phase === 'play' && S.M.kind === 'night' && !S.M.over ? S.M.sub : null),
-  press: game.press, letGo: game.letGo, crank: game.crank, tilt, menu: () => S.phase === 'book' || !!S.M?.shop,
+  water, press: hand.press, letGo: () => { hand.letGo(); game.letGo(); }, crank: game.crank, tilt, menu: () => S.phase === 'book' || !!S.M?.shop,
   side: (x) => (S.phase === 'play' && S.M.kind !== 'night' && !S.M.talk ? (x < view.meX() ? 'left' : 'right') : 'a'),
 });
 const sat = (M) => (M.place?.beast || M.calm ? 0 : M.seats);   // 겁나는 손님만 센다
@@ -60,7 +62,7 @@ function frame(t) {
   const dt = Math.min(0.05, last ? (t - last) / 1000 : 0);
   last = t;
   poll();
-  if (!resting()) { coach.step(S, dt); for (let i = 0; i < speed; i++) game.tick(dt); }
+  if (!hand.rests(dt) && !resting()) { coach.step(S, dt); for (let i = 0; i < speed; i++) game.tick(dt); }
   view.draw(S, dt);
   panels.show(S);
   if (S.phase === 'play' && S.M.hum) hum(S.M.hum());

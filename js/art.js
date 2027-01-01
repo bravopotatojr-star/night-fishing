@@ -14,17 +14,24 @@ async function unfold(n) {   // n번째 장을 푼다
     pages.get(v).close(); pages.delete(v); asked.delete(v); for (const t of tones.keys()) if (SPOTS[t.split('|')[0]][7] === v) tones.delete(t);
   }
 }
+// 첫 화면에 쓸 만큼만 먼저 받고, 나머지는 첫 화면이 뜬 뒤에 이어서 받는다. 나눠 줄 줄 모르는 서버면 한 번에 받는다
 export const ready = new Promise((done) => {
   (async () => {
-    const r = await fetch(FILE), all = Object.values(SHEETS).reduce((a, [f, l]) => Math.max(a, f + l), 0); if (!r.ok) throw new Error(FILE);
-    bytes = new Uint8Array(all); let first = null;
-    const more = (v) => { bytes.set(v.subarray(0, all - got), got); got += v.length;
-      if (!first && got >= SHEETS.far[0] + SHEETS.far[1]) { asked.add('far'); first = Promise.all([unfold(''),
-        unfold('far')]).then(() => done(true)); } };
-    if (r.body) for (const q = r.body.getReader(); ;) { const { done: end, value } = await q.read(); if (end) break; more(value);
-      if (got >= all) { q.cancel().catch(() => {}); break; } }   // 뒤에 이어진 화가 모드의 그림은 받지 않는다
-    else more(new Uint8Array(await r.arrayBuffer()));
-    await first;
+    const all = Object.values(SHEETS).reduce((a, [f, l]) => Math.max(a, f + l), 0), need = SHEETS.far[0] + SHEETS.far[1]; bytes = new Uint8Array(all);
+      let first = null;
+    const more = (v) => { const u = v.subarray(0, all - got); bytes.set(u, got); got += u.length;
+      if (!first && got >= need) { asked.add('far'); first = Promise.all([unfold(''), unfold('far')]).then(() => done(true)); } };
+    const take = async (to) => {   // got부터 to까지
+      const from = got, r = await fetch(FILE, { headers: { Range: `bytes=${from}-${to - 1}` } }); if (!r.ok) throw new Error(FILE);
+      const end = r.status === 206 ? to : all; let skip = r.status === 206 ? 0 : from;
+      const add = (v) => { const k = Math.min(skip, v.length); skip -= k; if (k < v.length) more(v.subarray(k)); };
+      if (!r.body) { add(new Uint8Array(await r.arrayBuffer())); return; }
+      for (const q = r.body.getReader(); ;) { const { done: over, value } = await q.read(); if (over) break; add(value);
+        if (got >= end) { q.cancel().catch(() => {}); break; } }   // 뒤에 이어진 화가 모드의 그림은 받지 않는다
+    };
+    await take(need); await first;
+    for (let i = 0; got < all && i < 30; i++) {   // 중간에 끊기면 받은 데서부터 다시
+      try { await take(all); } catch { /* 잠깐 뒤에 다시 */ } if (got < all) await new Promise((r) => setTimeout(r, 1000 + i * 500)); }
   })().catch(() => done(false));
 });
 export const loaded = () => pages.has('');

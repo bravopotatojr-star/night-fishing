@@ -1,7 +1,7 @@
 {
-  "game": "d37f28a9e6c9",
-  "files": 88,
-  "bytes": 4239192,
+  "game": "488cd3a1a42b",
+  "files": 89,
+  "bytes": 4247275,
   "list": [
     "assets/art.webp",
     "assets/breath.mp3",
@@ -33,6 +33,7 @@
     "js/draw_odd.js",
     "js/draw_trip.js",
     "js/draw_world.js",
+    "js/ease.js",
     "js/fx.js",
     "js/game.js",
     "js/garb.js",

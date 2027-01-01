@@ -1,4 +1,5 @@
 // 밤 그리기: 자리(stage.js) 위에 손님, 다가오는 구경꾼, 나와 줄을 놓는다
+import { ease as fit } from './ease.js';
 import { NIGHT as N, VISIT } from './rules.js';
 import { doll } from './doll.js';
 import { drawLine, strain } from './line.js';
@@ -99,8 +100,8 @@ function foot() {   // 화면 아래의 막대(홈 표시줄)가 차지하는 �
 function trace(g, M, S, w, h, at) {
   if (!M.trace.length) return;
   const wide = w > h && w > 560, fight = M.sub === 'fight', low = foot();   // 왼손 자리와 미끼 칸과 오른쪽 세 단추를 비켜 놓는다. 세로에서는 세 단추 위
-  const from0 = Math.max(at ? at[0] : 0, fight ? 184 : M.canFeed() ? 412 : 344), to0 = Math.min(at ? at[1] : w,
-    w - (fight ? 216 : 132));
+  const near = fight ? 184 : M.canFeed() ? 412 : 344, far = fight ? 216 : 132, [l, r] = fit.left ? [far, near] : [near, far],
+    from0 = Math.max(at ? at[0] : 0, l), to0 = Math.min(at ? at[1] : w, w - r);
   const sw = wide ? Math.max(110, Math.min(520, to0 - from0)) : w - 40, sx = wide ? Math.max(from0, Math.min(to0 - sw, (w - sw) / 2)) : 20,
     sh = Math.min(72, h * (wide ? 0.12 : 0.085)), sy = h - low - (wide ? 44 : 248);
   const now = M.trace.at(-1)[0], live = M.sub === 'fight' || M.sub === 'hooked', see = M.see(), from = live ? Math.max(0, now - see) : 0,

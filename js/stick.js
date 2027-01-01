@@ -20,7 +20,7 @@ export function makeStick(press, sub) {
   };
   const place = () => {   // 세로 화면의 밤에는 줄의 떨림을 가리지 않게 바탕을 아래에 둔다
     const r = pad.offsetWidth / 2, low = sub() && innerHeight > innerWidth ? Math.max(y, innerHeight - 96) : y;
-    Object.assign(pad.style, { left: Math.max(x, r - 20) - r + 'px', top: low - r + 'px', bottom: 'auto' });
+    Object.assign(pad.style, { left: Math.min(Math.max(x, r - 20), innerWidth - r + 20) - r + 'px', top: low - r + 'px', bottom: 'auto' });
   };
   return {
     lift: () => (sub() ? lift : 0),

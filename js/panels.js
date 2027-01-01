@@ -2,10 +2,10 @@
 import { hourWord } from './sky.js';
 import { artist, flip, isOn } from './paint.js';
 import { MINE, ODDS } from './odd.js';
+import { ease } from './ease.js';
 import { thing } from './draw_odd.js';
 import { lureOn } from './lures.js';
 import { LANGS, lang, onLang, setLang, sweep, t } from './lang.js';
-import { canTilt, flipTilt, isTilt } from './phone.js';
 import * as sound from './sound.js';
 import { utter } from './voice.js';
 import { ASKS, BAITS, DAYS, FISH, SEATS_MAX, TIPS } from './rules.js';
@@ -38,13 +38,10 @@ export function makePanels() {
   for (const id of ['brush', 'brush2']) $(id).addEventListener('click', (e) => { if (e.detail) turn(); });
   const hush = () => { sound.flip(); label(); };
   for (const id of ['mute', 'mute2']) $(id).addEventListener('click', (e) => { if (e.detail) hush(); });
-  const lean = () => { put('tilt', isTilt() ? '기울여 당기기 끄기' : '기울여 당기기 켜기'); }; $('tilt').style.display = canTilt ? '' : 'none'; lean();
-  $('tilt').addEventListener('click', async () => { const was = isTilt(), now = await flipTilt(); lean();
-    if (!was && !now) put('tilt', '센서를 못 쓴다'); });
   const speech = () => { for (const id of ['tongue', 'tongue2']) $(id).textContent = `Language: ${LANGS.find((q) => q[0] === lang())[1]}`; };
   for (const id of ['tongue', 'tongue2']) $(id).addEventListener('click', () => { const i = LANGS.findIndex((q) => q[0] === lang());
     setLang(LANGS[(i + 1) % LANGS.length][0]); });
-  onLang(() => { sweep(); label(); lean(); speech(); open = false; document.title = t('밤낚시'); }); speech();
+  onLang(() => { sweep(); label(); speech(); open = false; document.title = t('밤낚시'); }); speech();
   function pic(draw) {
     const c = document.createElement('canvas'); c.width = 264; c.height = 140;
     const g = c.getContext('2d'); g.scale(2, 2); g.imageSmoothingQuality = 'high'; draw(g); return c;
@@ -160,7 +157,8 @@ export function makePanels() {
         feed ? `떡밥 ${M.feed.n}` : '끊기');
       see('trap', night && M.canTrap());
       const by = document.body.dataset.by, pulls = fight && M.hide === 0 && (M.place || S.day > 0) && (S.bag.pulled || 0) < 6;   // 손에 익을 때까지만
-      see('pull', pulls); if (pulls) put('pull', by === 'pad' ? '왼쪽 스틱: 낚싯대 당기기' : by === 'touch' ? '◀ 이쪽으로 밀면 낚싯대 당기기' : '←: 낚싯대 당기기');
+      see('pull', pulls); if (pulls) put('pull', by === 'pad' ? '왼쪽 스틱: 낚싯대 당기기' : by === 'touch'
+        ? ease.left ? '◀로 밀면 낚싯대 당기기' : '◀ 이쪽으로 밀면 낚싯대 당기기' : '←: 낚싯대 당기기');
       $('pull').classList.toggle('on', night && M.lift > 0.5);
       see('c', night && !still && !M.over && (M.visitor || M.inside)); put('c', night && M.inside ? '나가기' : '텐트');
       const rod = night && by === 'touch' && M.hide === 0 && !M.over && ['wait', 'bite', 'fight'].includes(M.sub);   // 밤에는 같은 조이스틱이 낚싯대다
@@ -174,7 +172,7 @@ export function makePanels() {
       see('bookBtn', S.phase === 'title' || (day && !talk && !store && !M.dough) || (idle && !M.visitor && !M.watching() && !M.calm));
       const p = S.panel;
       see('panel', !!p || S.phase === 'title', 'flex'); $('panel').classList.toggle('title', !p);
-      if (p) { put('head', p.head); put('line', p.line); put('ok', p.ok); see('again', false); see('keys', false); see('pair', false);
+      if (p) { put('head', p.head); put('nick', ''); put('line', p.line); put('ok', p.ok); see('again', false); see('keys', false); see('pair', false);
         } else if (S.phase === 'title') title(S);
       const book = S.phase === 'book';
       see('book', book, 'flex');
