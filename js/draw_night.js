@@ -11,6 +11,7 @@ import { box, buoy, circ, crowd, ease, fish, glow, guest, oval, put, slab, text 
 import { below, greet } from './draw_nessie.js';
 import { hands, mist, vignette } from './scene.js';
 import { stageOf, wear } from './stage.js';
+import { gaze } from './layers.js';
 import { clock, sky, still } from './sky.js';
 
 export function drawNight(g, S, w, h, time, fx) {
@@ -18,7 +19,8 @@ export function drawNight(g, S, w, h, time, fx) {
   const out = P.out = S.phase === 'over' || (M.over && M.over[0] === 'over'), pet = M.place?.beast,
     sit = pet || M.calm ? 0 : M.seats; P.dim = out ? 0.25 : 1 - sit * 0.16;   // 마지막 밤과 괴담 없는 곳에서는 등불이 어두워지지 않는다
   fx.water = P.water; fx.surf = P.water; fx.pit = P.hole && [P.hole[0], 30 * k]; fx.hud = null; fx.look ||= [P.near[0], P.near[1]];
-  clock(M, time); crowd(M); set.back(g, P, M); meteors(g, M.meteor, w, h); hands(g, w, h, P.water, k, time, out && !pet ? 9 : sit * 2, P.down);
+  clock(M, time); gaze(M, fx.side || 0, time); crowd(M); set.back(g, P, M); meteors(g, M.meteor, w, h);
+    hands(g, w, h, P.water, k, time, out && !pet ? 9 : sit * 2, P.down);
     set.trees?.(g, P, M);
   if (sky.dawn > 0.01) { g.globalCompositeOperation = 'screen'; box(g, -20, 0, w + 40, h, `rgba(150,96,84,${sky.dawn * 0.34 * P.dim})`);
     g.globalCompositeOperation = 'source-over'; }   // 새벽빛이 산과 물에도 든다
@@ -56,7 +58,7 @@ export function drawNight(g, S, w, h, time, fx) {
       Math.sin(time * 0.9 + i * 2) > 0.97 ? 0.1 : near ? 1.4 : 1, i ? -tight * 0.9 : 0);
   }
   visitor(g, M, gy + 3 * c, home, c, time);
-  const R = strain(M, fx, time), at = me + R.slide * c;   // 줄에 맞서 뒤로 기대고, 세게 당기면 조금씩 끌려간다
+  const R = strain(M, fx, time); fx.side = R.side; const at = me + R.slide * c;   // 줄에 맞서 뒤로 기대고, 세게 당기면 조금씩 끌려간다
   const hung = M.sub === 'hooked'; if (hung) fx.fly = null; if (hung) hooked(g, M, { x: at, y: gy + 3 * c, c, w, h, time, wear: wear(M.place, 'me'), k });
   rising(g, M, P.splash(Math.max(0, M.dist), R.side), k, time, fx);
   if (hide < 0.97 && !hung) doll(g, 'hero', at, gy + 3 * c, 62 * c, { dir: hide > 0 && M.inside ? -1 : 1, breathe: time, wear: wear(M.place, 'me'),

@@ -1,7 +1,7 @@
 {
-  "game": "755c597701dd",
-  "files": 95,
-  "bytes": 4357642,
+  "game": "5ab5298d09af",
+  "files": 96,
+  "bytes": 4469120,
   "list": [
     "assets/art.webp",
     "assets/breath.mp3",
@@ -52,6 +52,7 @@
     "js/lang_ko.js",
     "js/lang_zh.js",
     "js/last.js",
+    "js/layers.js",
     "js/line.js",
     "js/logo.js",
     "js/lures.js",

@@ -4,6 +4,7 @@ import { moonlight, moonShade, theMoon } from './moon.js';
 import { moonPath, sky } from './sky.js';
 import { painted, paintLake, paintMoon, paintSky } from './paint.js';
 import { water } from './shade_water.js';
+import { landOf, layered, skyOf } from './layers.js';
 import { box, circ, collar, fade, glow, mix, oval, put, rgb, seedy, slab } from './shapes.js';
 
 const SUN = [[255, 238, 176], [255, 128, 62]];
@@ -72,9 +73,9 @@ function moonAt(w, h, wy, k, view, high = 0) {
 export function nightSky(g, w, h, wy, k, time, dim, high = 0, home = true) {
   const art = painted(), r = moonSize(w, h, wy) * (art ? 0.72 : home.moon?.[2] ?? 1),
     { x: mx, y: my, up } = art && !high ? paintMoon(w, h, wy, r) : moonAt(w, h, wy, k, home, high),   // 세로 화면에서는 달을 글 아래에 둔다
-    ml = moonlight() * (0.35 + 0.65 * up), day = sky.dawn;
+    ml = moonlight() * (0.35 + 0.65 * up), day = sky.dawn, n = home.n || 'night', fx = home.fx ?? 0.5, deep = !art && layered(n);
   if (art) paintSky(g, w, h, wy); else if (home.n && !shown(home.n)) box(g, -20, 0, w + 40, wy + 3, '#0b121e');
-    else cover(g, home.n || 'night', -20, 0, w + 40, wy + 3, home.fx ?? 0.5, 1);
+    else if (deep) skyOf(g, n, -20, 0, w + 40, wy + 3, fx); else cover(g, n, -20, 0, w + 40, wy + 3, fx, 1);
   box(g, -20, 0, w + 40, wy + 3, `rgba(3,6,16,${(1 - ml) * (art ? 0.34 : 0.55)})`);   // 달이 없을수록 하늘이 어둡다
   for (let i = 0; i < (art ? 0 : 26); i++) { const big = seedy(i + 140) ** 3,
     blink = i % 5 ? 0.8 : 0.45 + 0.55 * Math.abs(Math.sin(time * (0.3 + seedy(i + 9)) + i));   // 몇 개만 깜박이고, 밤이 깊을수록 조금씩 옮겨 간다
@@ -87,6 +88,7 @@ export function nightSky(g, w, h, wy, k, time, dim, high = 0, home = true) {
     const x = ((i * w * 0.5 + time * (5 + i * 3)) % (w * 1.5)) - w * 0.25; g.save(); g.translate(x, my + (i - 1) * r * 0.34); g.scale(1, 0.12);
     glow(g, 0, 0, w * 0.2, '26,38,60', 0.85); g.restore();
   }
+  if (deep) landOf(g, n, -20, 0, w + 40, wy + 3, fx, (1 - ml) * 0.55);   // 산과 나무는 달 앞에 선다
   warm(g, w, 0, wy + 3, dim, false);
   if (dim < 1) box(g, -20, 0, w + 40, wy + 3, `rgba(2,4,12,${(1 - dim) * 0.6})`);
 }
