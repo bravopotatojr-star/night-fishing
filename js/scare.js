@@ -3,7 +3,7 @@ import { NIGHT as N, VISIT } from './rules.js';
 import { doll } from './doll.js';
 import { cover, has } from './art.js';
 import { wear } from './stage.js';
-import { box, circ, ease, glow, guest, oval, put, seedy } from './shapes.js';
+import { box, circ, ease, glow, guest, haunt, oval, put, seedy } from './shapes.js';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const INK = '#030406', EYE = '#eef6ff';
@@ -108,7 +108,7 @@ export function eyes(g, { w, h, wy, k, time, since }) {
   for (let i = 0; i < n; i++) {
     const x = w * (0.04 + 0.92 * seedy(i + 3)), y = wy + (h - wy) * (0.06 + 0.6 * seedy(i + 31) ** 1.5), s = (3 + (y - wy) / h * 15) * k;
     const o = Math.sin(time * 0.9 + i * 2.3) > 0.95 ? 0.1 : Math.min(1, (since - 0.7 - i * 0.2) * 4);
-    g.save(); g.beginPath(); g.rect(x - s * 9, 0, s * 18, y + s * 1.6); g.clip(); put(g, 'guest', x, y + s * 4.4, s * 8.2, { a: 0.9 * Math.min(1,
+    g.save(); g.beginPath(); g.rect(x - s * 9, 0, s * 18, y + s * 1.6); g.clip(); haunt(g, x, y + s * 4.4, s * 8.2, { a: 0.9 * Math.min(1,
       o + 0.5) }); g.restore();
     for (const d of [-1.3, 0.5]) { glow(g, x + d * s + s * 0.4, y, s * 1.6, '205,228,255', 0.3 * o); box(g, x + d * s, y - s * o / 2, s * 0.85,
       s * 0.85 * o, EYE); }

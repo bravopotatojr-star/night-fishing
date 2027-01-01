@@ -1,12 +1,12 @@
 // 밤 그리기: 자리(stage.js) 위에 손님, 다가오는 구경꾼, 나와 줄을 놓는다
-import { VISIT } from './rules.js';
+import { NIGHT as N, VISIT } from './rules.js';
 import { doll } from './doll.js';
 import { drawLine, strain } from './line.js';
 import { climb, eyes, inside, lunge, stare } from './scare.js';
 import { beast, tangle } from './draw_beast.js';
 import { hooked, meteors, rising } from './draw_odd.js';
 import { has } from './art.js';
-import { box, buoy, circ, ease, fish, glow, guest, oval, put, slab, text } from './shapes.js';
+import { box, buoy, circ, crowd, ease, fish, glow, guest, oval, put, slab, text } from './shapes.js';
 import { below, greet } from './draw_nessie.js';
 import { hands, mist, vignette } from './scene.js';
 import { stageOf, wear } from './stage.js';
@@ -16,7 +16,8 @@ export function drawNight(g, S, w, h, time, fx) {
   const M = S.M, P = stageOf(M, w, h, time), { k, c, wy, gy, home, tip, tx, set } = P, hide = ease(M.hide), me = home + (tx - home) * hide;
   const out = P.out = S.phase === 'over' || (M.over && M.over[0] === 'over'), pet = M.place?.beast,
     sit = pet || M.calm ? 0 : M.seats; P.dim = out ? 0.25 : 1 - sit * 0.16;   // 마지막 밤과 괴담 없는 곳에서는 등불이 어두워지지 않는다
-  clock(M, time); set.back(g, P, M); meteors(g, M.meteor, w, h); hands(g, w, h, P.water, k, time, out && !pet ? 9 : sit * 2, P.down); set.trees?.(g, P, M);
+  clock(M, time); crowd(M); set.back(g, P, M); meteors(g, M.meteor, w, h); hands(g, w, h, P.water, k, time, out && !pet ? 9 : sit * 2, P.down);
+    set.trees?.(g, P, M);
   if (sky.dawn > 0.01) { g.globalCompositeOperation = 'screen'; box(g, -20, 0, w + 40, h, `rgba(150,96,84,${sky.dawn * 0.34 * P.dim})`);
     g.globalCompositeOperation = 'source-over'; }   // 새벽빛이 산과 물에도 든다
   mist(g, w, wy, k, time, 0.1 + sit * 0.05);
@@ -37,11 +38,11 @@ export function drawNight(g, S, w, h, time, fx) {
     0.7); circ(g, x, y, 2 * k, '#fff0c0'); }   // 물속 마을에 하나씩 켜지는 불
   set.light(g, P, M);
   if (pet) for (let i = 0; i < M.seats; i++) tangle(g, P.seat(i), gy, c);
-  else for (let i = M.seats - 1; i >= 0; i--) {
+  else for (let i = M.seats - 1, tight = Math.max(0, 1 - (P.seat(0) - P.seat(1)) / (30 * c)); i >= 0; i--) {   // 자리가 좁으면(tight) 뒤의 손님이 어깨너머로 눈을 내민다
     oval(g, P.seat(i), gy + 2 * c, 20 * c, 3.5 * c, 'rgba(0,0,0,.5)');
     const lean = near ? (0.35 - M.dist) * 26 * k * Math.abs(Math.sin(time * 2.6 + i)) : Math.sin(time * 0.35 + i) * 2 * k;   // 다 끌려오면 어깨너머로 내다본다
-    guest(g, P.seat(i) + lean, gy - (near ? 23 : 19) * c + Math.sin(time * 1.1 + i) * c, 20 * c,
-      Math.sin(time * 0.9 + i * 2) > 0.97 ? 0.1 : near ? 1.4 : 1);
+    guest(g, P.seat(i) + lean, gy - (near ? 23 : 19) * c + Math.sin(time * 1.1 + i) * c - i * tight * 24 * c, 20 * c,
+      Math.sin(time * 0.9 + i * 2) > 0.97 ? 0.1 : near ? 1.4 : 1, i ? -tight * 0.9 : 0);
   }
   visitor(g, M, gy + 3 * c, home, c, time);
   const R = strain(M, fx, time), at = me + R.slide * c;   // 줄에 맞서 뒤로 기대고, 세게 당기면 조금씩 끌려간다
@@ -52,7 +53,10 @@ export function drawNight(g, S, w, h, time, fx) {
     rot: -R.lean });
   if (M.nes) greet(g, M, P);
   if (!hung) drawLine(g, M, S, P, { me: at, hide, fx, R });
-  if (pet && (M.sub === 'climb' || M.sub === 'stare')) beast(g, pet[0], ...(P.hole || [P.near[0] + 24 * c, P.near[1] + 12 * c]), c * 1.1, time);
+  if (pet && (M.sub === 'climb' || M.sub === 'stare')) {
+    const p = M.sub === 'climb' ? 1 - M.t / N.climb : 1 - M.t / N.stare;
+    beast(g, pet[0], ...(P.hole || [P.near[0] + 24 * c, P.near[1] + 12 * c]), c * 1.1, time, ease(p / 0.16) * (1 - ease((p - 0.86) / 0.14)), !!P.hole);
+  }
   else if (M.sub === 'climb') climb(g, M, P);
   if (!pet && M.sub === 'stare') stare(g, M, P);
   if (out) box(g, -20, 0, w + 40, h, 'rgba(1,3,10,.42)');
@@ -64,7 +68,7 @@ export function drawNight(g, S, w, h, time, fx) {
     0.25 + 0.1 * Math.sin(time * 5)); }
   vignette(g, w, h, Math.min(1, 0.5 + sit * 0.12 + (M.sub === 'fight' ? Math.max(0, M.tension - 0.6) * 0.8 : 0)));
   if (!M.calm && (hide < 0.3 || M.sub === 'fight') && !P.show) trace(g, M, S, w, h, P.trace);
-  lunge(g, fx, w, h); still();
+  lunge(g, fx, w, h); still(); crowd(null);
   return me;
 }
 // 구경꾼은 사람이든 귀신이든 같은 얼굴이다. 발과 그림자만 다르다. 정체가 드러나면 눈이 비고 검게 흐른다

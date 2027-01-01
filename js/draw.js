@@ -21,10 +21,9 @@ export function makeView() {
     const tall = w < h * 1.1, wy = Math.round(h * (tall ? 0.8 : 0.74)), c = Math.max(1.5, Math.min(w / (tall ? 190 : 350), h / (tall ? 330 : 190))),
       x = w * (tall ? 0.5 : 0.71), k = Math.max(1, Math.min(1.6, h / 560)), tip = x + 58 * c;
     nightSky(g, w, h, wy, k, time, 1, tall ? h * 0.56 : 0); nightLake(g, w, h, wy, k, time, 1, tip); hands(g, w, h, wy, k * 1.2, time, 5);
-    if (!painted()) put(g, 'dead1', w * 0.01, wy + 16 * k, h * 0.62); if (!tall && !painted()) put(g, 'dead1', w * 0.99, wy + 16 * k, h * 0.56, { flip: true });
     mist(g, w, wy, k, time, 0.13);
     glow(g, tip, wy - 20 * c, Math.min(w, h) * 0.62 * (1 + Math.sin(time * 7) * 0.015), '255,170,80', 0.5);
-    pier(g, w, h, wy, c, tip); lantern(g, tip, wy, c, false, time);
+    pier(g, w, h, wy, c, tip, -20, time); lantern(g, tip, wy, c, false, time);
     tent(g, x - 84 * c, wy + 2 * c, 84 * c, 0.2);
     const see = ease(Math.sin(time * 0.5) * 2.4);   // 뒤의 것은 가끔 눈을 감고 어둠에 묻힌다
     guest(g, x - 42 * c, wy - 20 * c + Math.sin(time * 1.1) * c, 21 * c, see);

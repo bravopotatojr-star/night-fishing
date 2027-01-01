@@ -1,9 +1,10 @@
 // 물속 그리기: 어둠 속의 등불, 물에 잠긴 마을, 물고기와 손님의 그림자
 import { DIVE as V } from './rules.js';
-import { cover, strip } from './art.js';
+import { cover } from './art.js';
 import { box, circ, fade, fish, glow, guest, oval, put, seedy, slab, text } from './shapes.js';
 import { pier } from './stage.js';
 import { hand, limb } from './scare.js';
+import { earth } from './scene.js';
 
 let dark = null;
 const SIZE = 1.3;   // 물고기 그림의 크기
@@ -72,11 +73,14 @@ function diver(g, M, x, y, k, time) {
   put(g, 'lantern', x + d * 33 * k, y + 2 * k, 27 * k, { ay: 0, rot: Math.sin(time * 3) * 0.1 }); glow(g, x + d * 33 * k, y + 18 * k, 30 * k,
     '255,214,130', 0.7);
 }
+// 잠긴 마을의 집: [차례, 그림, 자리, 높이, 뒤집기]. 큰 집 둘레에 작은 집이 모이고 사이가 비어 있다
+const HOMES = [[0, 'house2', 60, 104, false], [1, 'house1', 262, 196, false], [2, 'house3', 430, 118, true], [3, 'house2', 800, 138, true],
+  [4, 'house3', 1085, 168, false], [5, 'house1', 1290, 126, true], [6, 'house2', 1440, 92, false]];
 // 물에 잠긴 집 한 채. y는 바닥, lit이면 창 너머에 불이 켜져 있다
-export function house(g, n, x, y, h, time, lit, who = false, a = 1) {
-  put(g, n, x, y, h, { a });
+export function house(g, n, x, y, h, time, lit, who = false, a = 1, flip = false) {
+  put(g, n, x, y, h, { a, flip });
   if (!lit) return;
-  const [wx, wy, s] = n === 'house1' ? [0, 0.35, 0.19] : n === 'house2' ? [0, 0.34, 0.25] : [0, 0.4, 0.2];
+  const [wx, wy, s] = n === 'house1' ? [0, 0.35, 0.19] : n === 'house2' ? [0, 0.34, 0.25] : n === 'house3' ? [flip ? 0.03 : -0.03, 0.27, 0.24] : [0, 0.4, 0.2];
   if (n !== 'spring') { box(g, x + wx * h - s * h * 0.6, y - wy * h - s * h * 0.42, s * h * 1.2, s * h * 0.84, `rgba(232,176,86,${0.85 * lit})`);
     box(g, x + wx * h - 1.5, y - wy * h - s * h * 0.42, 3, s * h * 0.84, '#1a1410'); }
   glow(g, x + wx * h, y - wy * h, h * 0.5, '255,180,90', 0.4 * lit);
@@ -85,18 +89,19 @@ export function house(g, n, x, y, h, time, lit, who = false, a = 1) {
     box(g, q + h * 0.01, y - (wy - 0.01) * h, h * 0.016, h * 0.016, '#eef6ff'); }
 }
 export function village(g, X, Y, k, time) {   // 바닥: 물에 잠긴 마을
-  const f = V.depth, tile = 900 * k;
-  for (let i = 0; i < 7; i++) {
-    const x = 90 + i * 215, s = 120 + seedy(i) * 54, lit = Math.sin(time * 0.5 + i * 2.2) > 0.1;
-    house(g, i % 3 === 2 ? 'house2' : 'house1', X(x), Y(f + 6), s * k, time, lit ? 1 : 0, i % 3 === 1);
+  const f = V.depth;
+  for (const [i, n, x, s, flip] of HOMES) {
+    const lit = Math.sin(time * 0.5 + i * 2.2) > 0.1; house(g, n, X(x), Y(f + 8), s * k, time, lit ? 1 : 0, i % 3 === 1, 1, flip);
   }
-  strip(g, 'ground', X(-80), Y(f - 16), tile, tile * 0.4118, X(-80), X(V.width + 80));
+  earth(g, X(-80), X(V.width + 80), Y(f + 14), Y(f) + 420 * k, X(-240), 0.94 * k);
   fade(g, X(-80), Y(f - 10), (V.width + 160) * k, 420 * k, 'rgba(5,26,36,.5)', 'rgba(2,8,16,.95)');
 }
 export function weeds(g, X, Y, k, time) {
-  for (let i = 0; i < 22; i++) {
-    const x = seedy(i + 9) * V.width, s = 80 + seedy(i) * 190;
-    put(g, 'weed', X(x), Y(V.depth + 10), s * k, { rot: Math.sin(time * 0.8 + i) * 0.08, flip: i % 2 > 0, sx: 0.8 + seedy(i + 30) * 0.5 });
+  for (let i = 0; i < 17; i++) {   // 몇 포기씩 모여 난다
+    const at = i / 4 | 0, x = (0.1 + at * 0.235 + (seedy(at + 9) - 0.5) * 0.14) * V.width + (seedy(i + 9) - 0.5) * 170,
+      n = ['weed', 'weed3', 'weed', 'weed2'][(i + at) % 4], tall = n === 'weed';
+    put(g, n, X(x), Y(V.depth + 12), (tall ? 90 + seedy(i) ** 2 * 220 : n === 'weed2' ? 60 + seedy(i) * 50 : 22 + seedy(i) * 26) * k,
+      { rot: n === 'weed3' ? 0 : Math.sin(time * 0.8 + i) * 0.08, flip: seedy(i + 50) > 0.5, sx: tall ? 0.8 + seedy(i + 30) * 0.5 : 1 });
   }
 }
 // 등불 둘레만 보이는 어둠. 따로 그린 판에 구멍을 내어 덮는다

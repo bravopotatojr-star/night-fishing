@@ -46,9 +46,10 @@ export function drawDay(g, S, w, h, time, fx) {
   doll(g, 'hero', X(M.x), foot + 3 * k, tall, { walk: M.moving ? { beat: 0.36, pace: DAY.speed * k, sum: M.walk } : null, dir: M.dir, breathe: time });
   if (M.drops.length) put(g, 'basket', X(M.x), Y(4), 34 * k);
   if (M.swing > 0) net(g, X(M.x) + M.dir * 12 * k, Y(-16), k, M.swing / 0.25, M.dir);
-  for (let i = 0; i < 26; i++) {   // 발 앞의 풀
-    const x = X(i * 92 + seedy(i) * 60), s = (17 + seedy(i + 40) * 15) * k;
-    if (seen(x)) put(g, 'grass', x, gy + (30 + seedy(i + 9) * 8) * k, s, { flip: i % 2 > 0, rot: Math.sin(time * 1.1 + i) * 0.05 });
+  for (let i = 0; i < 17; i++) {   // 발 앞의 풀: 몇 포기씩 모이고, 사이는 비어 있다
+    const big = i % 3 === 1 && i % 2, n = big ? 'grass2' : 'grass', s = (15 + seedy(i + 40) ** 2 * 26) * (big ? 1.5 : 1) * k,
+      x = X(60 + (i / 3 | 0) * 405 + seedy((i / 3 | 0) + 70) * 190 + (i % 3) * (20 + seedy(i) * 34));
+    if (seen(x)) put(g, n, x, gy + (30 + seedy(i + 9) * 10) * k, s, { flip: seedy(i + 20) > 0.5, rot: Math.sin(time * 1.1 + i) * 0.05 });
   }
   dusk(g, w, h, t);
   for (const o of M.things) if (o.type === 'fly' && o.left && M.dusk() && seen(X(o.x))) firefly(g, X(o.x), Y(-52 - Math.sin(o.wave * 2) * 10), k,

@@ -1,18 +1,18 @@
 // 횟집에서의 선언, 세계 지도, 도착한 첫 순간 그리기
 import { cover, has, loaded, put, shown, strip, swim, wide } from './art.js';
 import { doll } from './doll.js';
-import { backdrop, MARK } from './draw_world.js';
-import { lantern, LOCAL, pier, wear } from './stage.js';
+import { MARK } from './draw_world.js';
+import { LOCAL, wear } from './stage.js';
 import { fist, rod } from './line.js';
 import { LAND } from './land.js';
 import { box, circ, fade, fish, glow, oval, seedy, text } from './shapes.js';
-import { mist, nightLake, nightSky, reeds, vignette } from './scene.js';
+import { mist, vignette } from './scene.js';
 import { PLACES, TRIP } from './world.js';
 
 export function drawTrip(g, S, w, h, time) {
   const M = S.M, k = Math.max(0.8, Math.min(1.4, Math.min(w * 1.2, h) / 560));
   if (M.sub === 'vow') shop(g, M, w, h, time, k); else if (M.sub === 'map' || M.sub === 'back') map(g, M, S.world(), w, h, time, k);
-  else arrive(g, M, w, h, time, k);
+    else village(g, M, w, h, time, k, LOCAL(M.to));
   return w / 2;
 }
 // 도착한 곳의 마을: 그곳의 집과 말해 주는 사람, 그곳 차림을 한 나
@@ -34,19 +34,6 @@ function village(g, M, w, h, time, k, p) {
   const a = Math.min(1, M.talk?.i ? 1 : t * 2), y = h > 480 ? 46 : h * 0.24; g.globalAlpha = a;
   text(g, M.to.name, w / 2, y, Math.min(h > 480 ? 38 : 46, w * 0.1), '#ffe6b0'); text(g, `${M.to.land}의 ${M.to.type}`, w / 2, y + 26, 16, '#dbe6f4');
     g.globalAlpha = 1;
-  vignette(g, w, h, 0.45);
-}
-function arrive(g, M, w, h, time, k) {
-  const p = LOCAL(M.to); if (p && has(`${p}_town`)) { village(g, M, w, h, time, k, p); return; }
-  const wy = Math.round(h * 0.5), c = k * 1.5, tip = w * 0.42, x = w * 0.24;
-  nightSky(g, w, h, wy, k, time, 1, 0, false); nightLake(g, w, h, wy, k, time, 1, tip, false);
-    backdrop(g, { place: M.to, rain: () => 0 }, { w, h, wy, k, time, dim: 1 });
-  mist(g, w, wy, k, time, 0.1); glow(g, tip, wy - 20 * c, 150 * c, '255,170,80', 0.42); pier(g, w, h, wy, c, tip); lantern(g, tip, wy, c, false, time);
-  oval(g, x - 48 * c, wy + 3 * c, 17 * c, 3 * c, 'rgba(0,0,0,.45)'); put(g, 'bag', x - 48 * c, wy + 4 * c, 34 * c);   // 여행 가방
-  doll(g, 'hero', x, wy + 3 * c, 62 * c, { breathe: time }); reeds(g, w, h, k, time, M.to);
-  const a = Math.min(1, M.talk?.i ? 1 : M.t * 2), low = h < 481, big = Math.min(50, w * 0.115),
-    y = low ? h * 0.2 : wy + Math.max(62 * c, (h - wy) * 0.24), at = low ? w * 0.44 : w > h ? w * 0.62 : w * 0.5;   // 글상자가 아래에 오는 낮은 화면에서는 위에 적는다
-  g.globalAlpha = a; text(g, M.to.name, at, y, big, '#ffe6b0'); text(g, `${M.to.land}의 ${M.to.type}`, at, y + 28, 17, '#dbe6f4'); g.globalAlpha = 1;
   vignette(g, w, h, 0.45);
 }
 function shop(g, M, w, h, time, k) {   // 횟집: 수족관과 도마, 아버지
@@ -156,7 +143,8 @@ function map(g, M, world, w, h, time, k) {
     if (p === sel) put(g, 'pin', x - 2 * k, y - z + 8 * k - Math.abs(Math.sin(time * 3)) * 6 * k, 28 * k);
   });
   if (got.length === PLACES.length) { const x = X(HOME.at[0]), y = Y(HOME.at[1]), q = (time * 0.7) % 1; glow(g, x, y, 26 * k, '90,160,240', 0.8);
-    circ(g, x, y, 5 * k, '#2f6fb4'); g.strokeStyle = `rgba(47,111,180,${1 - q})`; g.lineWidth = 2.4 * k; g.beginPath(); g.arc(x, y, (6 + q * 22) * k, 0, 7);
+    circ(g, x, y, 5 * k, '#2f6fb4'); g.strokeStyle = `rgba(47,111,180,${1 - q})`; g.lineWidth = 2.4 * k; g.beginPath();
+      g.arc(x, y, (6 + q * 22) * k, 0, 7);
     g.stroke(); }   // 찍은 적 없는 젖은 점
   fade(g, -20, room - 34 * k, w + 40, 36 * k, 'rgba(14,10,9,0)', 'rgba(14,10,9,.96)'); box(g, -20, room + 1, w + 40, h, 'rgba(14,10,9,.96)');
     vignette(g, w, h, 0.35);

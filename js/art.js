@@ -1,7 +1,6 @@
 // 묶음 그림(assets/art.webp)에서 조각을 꺼내 그린다. 파일 하나에 여러 장이 이어져 있다: 첫 장은 늘 쓰는 것, 뒤는 세계의 물고기와 곳마다의 장
 // 첫 장과 물고기 장이 오면 시작하고(그때까지는 #load가 덮는다), 뒤의 장은 처음 그리려 할 때 푼다. 아직 없는 조각은 그리지 않는다
 import { SHEETS, SPOTS } from './atlas.js';
-SPOTS.chamegi ??= SPOTS.jugeok;   // 채널메기 그림이 들어올 때까지 같은 강의 물고기로 보인다
 
 const pages = new Map(), used = new Map(), asked = new Set(), tones = new Map(), FILE = 'assets/art.webp', KEEP = 4;
 const ears = []; let bytes = null, got = 0;
@@ -20,7 +19,8 @@ export const ready = new Promise((done) => {
     const r = await fetch(FILE), all = Object.values(SHEETS).reduce((a, [f, l]) => Math.max(a, f + l), 0); if (!r.ok) throw new Error(FILE);
     bytes = new Uint8Array(all); let first = null;
     const more = (v) => { bytes.set(v.subarray(0, all - got), got); got += v.length;
-      if (!first && got >= SHEETS.far[0] + SHEETS.far[1]) { asked.add('far'); first = Promise.all([unfold(''), unfold('far')]).then(() => done(true)); } };
+      if (!first && got >= SHEETS.far[0] + SHEETS.far[1]) { asked.add('far'); first = Promise.all([unfold(''),
+        unfold('far')]).then(() => done(true)); } };
     if (r.body) for (const q = r.body.getReader(); ;) { const { done: end, value } = await q.read(); if (end) break; more(value);
       if (got >= all) { q.cancel().catch(() => {}); break; } }   // 뒤에 이어진 화가 모드의 그림은 받지 않는다
     else more(new Uint8Array(await r.arrayBuffer()));
@@ -61,7 +61,15 @@ function shadowOf(n, tone) {
   return tones.get(key);
 }
 // 헤엄: 머리(왼쪽)는 가만히, 꼬리로 갈수록 크게 물결친다. x, y는 몸의 가운데
-export function swim(g, n, x, y, w, wag, { tone = null, amp = 0.05, cuts = 9 } = {}) {
+let pool = null;
+export function swim(g, n, x, y, w, wag, o = {}) {
+  const s = SPOTS[n]; if (g.globalAlpha > 0.99 || !page(s[7])) { slices(g, n, x, y, w, wag, o); return; }
+  // 비치는 몸은 따로 그려 한 번에 얹는다. 조각이 겹친 줄이 보이지 않는다
+  const W = Math.min(900, Math.ceil(w)), H = Math.ceil(W * s[3] / s[2] * 1.5); pool ??= document.createElement('canvas');
+  pool.width = W; pool.height = H; slices(pool.getContext('2d'), n, W / 2, H / 2, W, wag, o);
+    g.drawImage(pool, x - w / 2, y - H * w / W / 2, w, H * w / W);
+}
+function slices(g, n, x, y, w, wag, { tone = null, amp = 0.05, cuts = 9 }) {
   const s = SPOTS[n], h = w * s[3] / s[2], sheet = page(s[7]);
   if (!sheet) return;
   const [im, ox, oy] = tone ? [shadowOf(n, tone), 0, 0] : [sheet, s[0], s[1]];

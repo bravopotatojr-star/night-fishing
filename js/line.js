@@ -144,9 +144,13 @@ function sinker(g, a, b, k, time) {
 function deepOne(g, M, R, { x, y, rx, ry, sx, sy, k, time, fx, o }) {
   const run = lim(R.sideV, -2, 2), big = (1 + 0.5 * (1 - lim(M.dist, 0, 1))) * k;
   glow(g, x, y + 10 * k, 84 * big, '130,226,232', 0.34);   // 등불이 얼음 구멍으로 비쳐 든 빛
-  g.save(); g.translate(x + run * 5 * k, y + 18 * big); g.rotate(run * 0.12); g.scale(1, 0.62 + 0.06 * Math.sin(time * 5));
-    glow(g, 0, 0, 42 * big, '0,3,8', 1);
-  glow(g, 0, 0, 32 * big, '0,3,8', 1); g.restore();
+  glow(g, x + run * 5 * k, y + 20 * big, 46 * big, '0,8,16', 0.6);
+  const way = run < 0 ? 1 : -1, beat = time * (3 + M.pull * 9);   // 꿈틀거리는 몸. 머리는 줄 끝에, 꼬리는 흐려진다. 물고기든 손님이든 같은 모양이다
+  for (const [grow, dark] of [[1.3, 0.34], [1, 0.62]]) {   // 한 덩이로 칠해 겹친 자국이 없다
+    g.fillStyle = `rgba(1,6,14,${dark})`; g.beginPath();
+    for (let i = 0; i < 24; i++) { const q = i / 23, r = (13 * Math.sin(0.5 + q * 2.35) + 1.5) * big * grow, ex = x + way * (q * 66 - 6) * big,
+      ey = y + (12 + q * 12 + Math.sin(beat - q * 5) * (2 + q * 9)) * big; g.moveTo(ex + r, ey); g.ellipse(ex, ey, r, r * 0.72, 0, 0, 7); }
+    g.fill(); }
   for (let i = 0; i < 6; i++) { const q = (time * 0.5 + i / 6) % 1; g.lineWidth = k; g.strokeStyle = `rgba(214,246,252,${0.55 * (1 - q)})`;
     g.beginPath();
     g.arc(x + Math.sin(i * 4 + time * 2) * 12 * k, y + (y - sy > 30 * k ? -q * Math.min(70 * k, y - sy) : 0), (1.4 + (i % 3)) * k, 0, 7); g.stroke(); }
@@ -229,7 +233,8 @@ function events(S, fx, { x, y, k, rx, ry, wy, R, w, h, at }) {
       } else if (e.name === 'plop') { wet(9, 170, 60); fx.ring(x, y, 40); }
     else if (e.name === 'nib') { fx.dip = 1; wet(3, 80, 40, 2); fx.ring(x, y, 26); }
     else if (e.name === 'bite') { wet(12, 200, 70); fx.ring(x, y, 55); fx.kick(0.8); }
-    else if (e.name === 'strike') { wet(26, 330, 140, 3.6); fx.ring(x, y, 80); fx.kick(2.2); fx.punch = 0.9; fx.word(rx + 20 * k, low(ry - 16 * k), '챔질!',
+    else if (e.name === 'strike') { wet(26, 330, 140, 3.6); fx.ring(x, y, 80); fx.kick(2.2); fx.punch = 0.9;
+      fx.word(rx + 20 * k, low(ry - 16 * k), '챔질!',
       '#ffe27a', 26); }
     else if (e.name === 'tug') { wet(Math.round(9 * e.amp), 220 * e.amp, 90); fx.ring(x, y, 60 * e.amp); fx.kick(0.9 * e.amp); }
     else if (e.name === 'land') {

@@ -1,5 +1,6 @@
 // 그리기의 작은 도구: 색과 빛, 그리고 그림 조각으로 만든 물고기, 사람, 손님, 천막, 찌
 import { t, lang } from './lang.js';
+import { PARTS } from './atlas.js';
 import { loaded, put, swim, wide } from './art.js';
 
 const FONTS = { ja: '"Yu Gothic UI","Hiragino Sans","Noto Sans JP",', zh: '"Microsoft YaHei UI","PingFang SC","Noto Sans SC",' };
@@ -13,11 +14,26 @@ export const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const ease = (t) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
 // 물에 비친 어두운 그림자: 끝이 물결에 일렁이고 아래로 갈수록 옅어진다
 export function mirror(g, x1, y, tall, time, k, rgb = '5,9,15') {
-  const n = 22, s = tall / n; for (let i = 0; i < n; i++) { const p = i / n,
-    o = (Math.sin(time * 1.4 + i * 1.1) + Math.sin(i * 2.7 - time * 0.9)) * (2 + p * 9) * k;
-    g.fillStyle = `rgba(${rgb},${0.82 * (1 - p) ** 1.3})`; g.fillRect(-20, y + i * s, x1 + 20 - p * 26 * k + o, s + 0.6); }
+  const l = g.createLinearGradient(0, y, 0, y + tall); [0.62, 0.34, 0.13, 0].forEach((a, i) => l.addColorStop(i / 3, `rgba(${rgb},${a})`));
+  g.fillStyle = l; g.beginPath(); g.moveTo(-20, y);
+  for (let q = 0; q <= tall; q += 3 * k) { const p = q / tall, d = q / k;   // 물결에 접히는 가장자리. 아래로 갈수록 크게 흔들린다
+    g.lineTo(x1 - p * 30 * k
+      + (Math.sin(d / 5.3 - time * 1.6) * 0.7 + Math.sin(d / 2.1 + time) * 0.3 + Math.sin(d / 13 - time * 0.7)) * (2 + p * 12) * k, y + q); }
+  g.lineTo(-20, y + tall); g.fill();
 }
 export const seedy = (i) => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };   // 늘 같은 자리에 흩뿌린다
+// 양 끝이 뾰족하고 가운데가 처진 잔물결 하나
+export function curl(g, x, y, l, t, color) {
+  g.fillStyle = color; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l * 0.45, y + t * 2.6, x + l, y - t * 0.3);
+  g.quadraticCurveTo(x + l * 0.5, y + t * 0.9, x, y); g.fill();
+}
+// 물에 박히거나 떠 있는 것의 밑동을 도는 물결. x는 가운데, l은 반너비
+export function collar(g, x, y, l, c, time, rgb = '176,202,222', a = 0.42) {
+  const s = Math.round(x / c / 7), sway = Math.sin(time * 1.2 + s) * 1.6 * c;
+  curl(g, x - l * 1.05 + sway * 0.4, y - 1.4 * c, l * 2.1, 1.7 * c, `rgba(${rgb},${a})`);
+  curl(g, x - l * (0.5 + seedy(s) * 0.9) + sway, y + 4.4 * c, l * (0.9 + seedy(s + 1) * 0.6), 1.1 * c, `rgba(${rgb},${a * 0.6})`);
+  curl(g, x - l * (1.1 - seedy(s + 2) * 1.2) - sway, y + 9 * c, l * (0.6 + seedy(s + 3) * 0.5), 1.2 * c, `rgba(${rgb},${a * 0.38})`);
+}
 export const glow = (g, x, y, r, c, a) => {
   const l = g.createRadialGradient(x, y, 0, x, y, r);
   l.addColorStop(0, `rgba(${c},${a})`); l.addColorStop(0.45, `rgba(${c},${a * 0.36})`); l.addColorStop(1, `rgba(${c},0)`);
@@ -41,19 +57,24 @@ export function stroke(g, pts, wideness, c, edge = '#0b0a0d') {
   g.lineCap = 'round'; if (edge) { g.lineWidth = wideness + 3; g.strokeStyle = edge; path(); } g.lineWidth = wideness; g.strokeStyle = c; path();
 }
 const INK = '#0d1626';
-const LONG = { jangeo: 4.9, mikku: 2.9, cheolgap: 3.8, cheongsae: 4.6, sangeo: 4.3, gorae: 4.2, juin: 5.2, dalbit: 3.1, agwi: 2.9,
-  yeoneo: 3.3, dumanyeol: 3.5, pike: 3.9, mahwang: 4.6, chamchi: 4, nileperch: 3.3, pirarucu: 4.8, gamulchi: 3.9, siamingeo: 3.1, mekongmegi: 3.8,
-  heuksae: 4.6, bluecat: 3.3, jugeok: 4.2, gar: 4.6, baikalcheol: 4, neopchi: 3.2 };   // 머리 크기에 견준 몸길이
+const LONG = { juin: 5.2, dalbit: 3.1 };
+// 머리 크기에 견준 몸길이: 그림의 실제 비율에서 얻는다. 가늘고 긴 물고기일수록 길게 그려 몸집이 비슷해 보인다
+const long = (id) => LONG[id] || Math.max(2.5, Math.min(6.2, Math.sqrt(wide(id) * 5.2)));
 // 왼쪽을 본다. r은 머리 크기, x는 머리 가운데쯤, dark면 그림자만
 export function fish(g, id, x, y, r, dark, wag = 0) {
-  const w = r * (LONG[id] || 2.9);
+  const w = r * long(id);
   if (id === 'dalbit' && !dark) glow(g, x + r * 0.4, y, r * 3, '220,232,255', 0.4);
   if (id === 'juin' && !dark) glow(g, x + r * 1.2, y, r * 3.4, '255,200,96', 0.26);
   swim(g, id, x + w * 0.5 - r * 0.9, y, w, wag, { tone: dark ? INK : null, amp: id === 'jangeo' ? 0.07 : id === 'mikku' ? 0.1 : 0.05 });
 }
+// 손님의 차림: 우리 마을은 밤마다, 괴담이 있는 곳은 그곳마다 다르다. 네모난 흰 눈은 모두 같다
+const NIGHTS = ['guest', 'gs_reed', 'gs_net', 'gs_cloth'], LANDS = { ness: 'gs_horse', nile: 'gs_lotus', amazon: 'gs_hat', missi: 'gs_bowler' };
+let host = 'guest';
+export const crowd = (M) => { host = !M ? 'guest' : M.place ? LANDS[M.place.id] || 'guest' : NIGHTS[M.day] || 'guest'; };
+export function haunt(g, x, y, h, o) { const q = PARTS[host] || [0, 0, 1]; put(g, host, x + q[0] * h, y + q[1] * h, q[2] * h, o); }
 // 검은 몸에 하얀 네모 눈. x, y는 몸의 가운데, r은 반지름, open은 눈을 뜬 정도
 export function guest(g, x, y, r, open = 1, look = 0) {
-  glow(g, x, y, r * 1.7, '120,160,200', 0.16); put(g, 'guest', x, y + r * 1.42, r * 2.72);
+  glow(g, x, y, r * 1.7, '120,160,200', 0.16); haunt(g, x, y + r * 1.42, r * 2.72);
   if (open <= 0.05) return;
   const s = r * 0.3;
   for (const d of [0.02, 0.52]) {

@@ -1,10 +1,10 @@
 // 이야기 장면 그리기: 끌려 내려가는 물속, 물가의 뱃사공, 호수에 비치는 옛일
 import { DIVE as V } from './rules.js';
-import { cover, strip } from './art.js';
+import { cover } from './art.js';
 import { box, circ, ease, fade, fish, glow, oval, put, seedy, slab } from './shapes.js';
 import { house, village, weeds } from './draw_dive.js';
 import { hand, limb } from './scare.js';
-import { hands, mist, nightLake, nightSky, reeds, vignette } from './scene.js';
+import { earth, hands, mist, nightLake, nightSky, reeds, vignette } from './scene.js';
 
 export function drawDeep(g, S, w, h, time, fx) {
   const k = Math.max(0.8, Math.min(1.35, Math.min(w, h * 1.2) / 560));
@@ -46,8 +46,8 @@ function shore(g, M, w, h, time, k) {
   if (M.pic) { g.save(); g.beginPath(); g.rect(-20, wy, w + 40, gy - wy + 8 * k); g.clip(); g.globalAlpha = on; vision(g, M, w, wy, gy, k, time); g.restore();
     fade(g, -20, wy - 40 * k, w + 40, 80 * k, 'rgba(46,64,82,0)', `rgba(46,64,82,${on * 0.55})`, `rgba(46,64,82,${on})`,
       `rgba(46,64,82,${on * 0.55})`, 'rgba(46,64,82,0)'); mist(g, w, wy + 8 * k, k, time, 0.3 * on); }
-  const tile = 820 * k; strip(g, 'ground', -60 * k, gy - 12 * k, tile, tile * 0.4118, -20, w + 20);
-  box(g, -20, gy + tile * 0.38, w + 40, h, '#120e0d'); g.globalCompositeOperation = 'multiply'; fade(g, -20, gy - 14 * k, w + 40, 40 * k, '#ffffff',
+  earth(g, -20, w + 20, gy + 20 * k, h + 20, -130 * k, 0.9 * k);
+  g.globalCompositeOperation = 'multiply'; fade(g, -20, gy - 14 * k, w + 40, 40 * k, '#ffffff',
     '#5d6a8c'); box(g, -20, gy + 26 * k, w + 40, h, '#5d6a8c'); g.globalCompositeOperation = 'source-over';
   fade(g, -20, gy + 30 * k, w + 40, h - gy, 'rgba(4,6,12,0)', 'rgba(4,6,12,.9)');
   const bx = w * 0.33, by = gy + 8 * k + Math.sin(time * 1.3) * 5 * k, me = w * 0.67;
@@ -65,14 +65,16 @@ function vision(g, M, w, wy, gy, k, time) {   // 물에 비친 옛일
       wy + deep * (0.15 + 0.75 * seedy(i + 20)), 10 * k, false, time * 8 + i);
     fish(g, 'juin', c - span * 0.02, mid + wave(1) - 6 * k, Math.min(span * 0.1, deep * 0.3), false, time * 3); return;
   }
-  const red = M.pic === 'feast', flood = M.pic === 'flood', n = w < 600 ? 3 : 5;
+  const red = M.pic === 'feast', flood = M.pic === 'flood', 
+    // 마을: [자리, 크기, 물에 잠긴 집, 뒤집기]. 큰 집 하나에 작은 집이 둘, 사이가 비어 있다
+    homes = [[0.17, 1, 'house1', false], [0.87, 0.74, 'house3', true], [w < 600 ? 0.6 : 0.66, 0.44, 'house2', false]];
   const tint = flood ? '6,22,40' : red ? '60,4,6' : '40,24,8'; fade(g, -20, wy, w + 40, deep + 20, `rgba(${tint},0)`, `rgba(${tint},.5)`,
     `rgba(${tint},.55)`);
   glow(g, c, gy, span * 0.6, red ? '255,60,40' : flood ? '60,130,170' : '255,190,96', red ? 0.55 : 0.45);
-  for (let i = 0; i < n; i++) {
-    const x = x0 + span * (i + 0.5) / n + wave(i), s = Math.min(deep * 0.82, (118 + seedy(i) * 30) * k), lit = flood ? (M.t - 1.4) * 1.5 < i : true;
+  for (let i = homes.length - 1; i >= 0; i--) {
+    const [at, z, old, flip] = homes[i], x = x0 + span * at + wave(i), s = Math.min(deep * 0.86, 150 * k) * z, lit = flood ? (M.t - 1.4) * 1.5 < i : true;
     if (red && Math.abs(x - c) < span * 0.12) continue;
-    if (flood) house(g, i % 2 ? 'house2' : 'house1', x, gy + 4 * k, s, time, lit ? 1 : 0); else house(g, 'spring', x, gy + 4 * k, s, time, 1);
+    if (flood) house(g, old, x, gy + 4 * k, s, time, lit ? 1 : 0, false, 1, flip); else house(g, 'spring', x, gy + 4 * k, s, time, 1, false, 1, flip);
   }
   if (red) {   // 잔칫상: 붉은 천으로 덮여 무엇인지 보이지 않는다
     g.globalCompositeOperation = 'multiply'; fade(g, -20, wy, w + 40, deep + 20, '#ffffff', '#d0605a', '#c04a42', '#b8443c');
@@ -85,7 +87,7 @@ function vision(g, M, w, wy, gy, k, time) {   // 물에 비친 옛일
   else {   // 물이 집을 덮으며 차오른다
     const y = gy - deep * 0.8 * ease((M.t - 1) * 0.3); fade(g, -20, y, w + 40, gy - y + 20, 'rgba(70,140,170,.5)', 'rgba(10,40,66,.55)');
     for (let i = 0; i < 34; i++) { const l = (16 + seedy(i + 5) * 46) * k, x = ((seedy(i) * (w + 80) + time * (8 + i % 5 * 4)) % (w + 80)) - 40,
-      d = i < 18 ? 0 : seedy(i + 40) * (gy - y) * 0.7;
-      slab(g, x, y + d + Math.sin(time * 1.6 + x * 0.02) * 2.4 * k, l, (i < 18 ? 3.4 : 2) * k, 2, `rgba(190,232,245,${i < 18 ? 0.5 : 0.2})`); }
+      d = seedy(i + 40) ** 2 * (gy - y) * 0.7;
+      slab(g, x, y + d + Math.sin(time * 1.6 + x * 0.02) * 2.4 * k, l, (1 + seedy(i + 20) * 1.8) * k, 2, `rgba(190,232,245,${0.12 + seedy(i + 60) * 0.34})`); }
   }
 }

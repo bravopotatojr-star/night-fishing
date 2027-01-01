@@ -1,8 +1,8 @@
 // 미시시피강: 낡은 집배의 현관. 지붕과 기둥이 틀이 되고, 안개 속으로 증기선의 창이 지나간다. 걸어오는 이의 발과 그림자가 보이게 마루를 밝게 둔다
 import { painted } from './paint.js';
 import { put, strip, wide } from './art.js';
-import { backdrop } from './draw_world.js';
-import { mist, nightLake, nightSky } from './scene.js';
+import { afar, bank, lapping, waters } from './draw_world.js';
+import { mist } from './scene.js';
 import { box, ease, fade, glow, mirror, oval, seedy, slab } from './shapes.js';
 
 const ROOF = 132, DOOR = 0.24;   // 처마의 높이(사람 배율), 집 그림에서 문이 있는 자리
@@ -14,10 +14,9 @@ export const BOAT = {
       P.roof = P.gy - ROOF * c;
     P.bob = Math.sin(P.time * 0.9) * 1.6 * c;   // 물에 뜬 집이 조금씩 흔들린다
   },
-  back(g, P, M) {
-    const { w, h, k, c, time, dim, wy, lamp } = P;
-    nightSky(g, w, h, wy, k, time, dim, 0, false); nightLake(g, w, h, wy, k, time, dim, lamp[0], false);
-    backdrop(g, M, { w, h, wy, k, time, dim: 1, bare: true });
+  back(g, P) {
+    const { w, h, k, c, time, dim, wy } = P;
+    afar(g, P); waters(g, P);
     if (P.show) arrival(g, P); else passing(g, P);
     const hgt = Math.min(wy * 0.94, 330 * k); if (!P.show && !painted()) put(g, 'cypress', w * 0.97, wy + 30 * k, hgt, { flip: true,
       rot: Math.sin(time * 0.4) * 0.005 });
@@ -31,9 +30,12 @@ export const BOAT = {
     g.save(); g.beginPath(); g.rect(-30, roof - 10 * c, to + 30, wall + 20 * c); g.clip();
       strip(g, 'ms_house', from, roof + bob, l, wall + 2 * c, -30, to); g.restore();
     fade(g, -30, roof + bob, to + 30, wall * 0.5, 'rgba(4,5,8,.72)', 'rgba(4,5,8,0)'); box(g, to - 2 * c, roof + bob, 4 * c, wall, '#0d0c0e');
-    const t = 62 * c, tile = t * wide('ms_deck'); strip(g, 'ms_deck', end - tile, gy - 4 * c + bob, tile, t, -30, end);
-    for (let i = 0; i < 5; i++) slab(g, -20, gy + (40 + i * 7) * c, end + (4 - i * 6 + Math.sin(time * 1.4 + i * 2) * 5) * c, 2 * c, 1,
-      `rgba(190,204,196,${0.3 - i * 0.05})`);
+    put(g, 'ms_log', end - 50 * c, gy + 41 * c + bob, 24 * c); put(g, 'ms_keg', Math.max(tx - 20 * c, end - 196 * c), gy + 44 * c + bob, 30 * c,
+      { rot: 0.07 });
+    put(g, 'ms_keg', end - 158 * c, gy + 39 * c + bob, 22 * c, { rot: -1.5, ay: 0.7 });   // 마루를 띄우는 통과 통나무. 사이는 비어 있다
+    const tall = 62 * c, l2 = tall * wide('ms_deck'), z = Math.max(1, (end + 34) / l2);
+      put(g, 'ms_deck', end - l2 * z / 2, gy - 4 * c + bob, tall, { ay: 0, sx: z, part: [0, 0, 1, 0.38] });
+    lapping(g, -20, end + 12 * c, gy + 40 * c, c, time, '190,204,196', 11);
     if (!out) { const f = 1 + Math.sin(time * 9) * 0.03; g.save(); g.beginPath(); g.rect(-20, gy - 6 * c, end + 20, 18 * c); g.clip();   // 등이 비춘 마루
       oval(g, lamp[0] - 30 * c, gy + 3 * c, 190 * c * f, 9 * c, 'rgba(255,206,130,.3)');
         oval(g, lamp[0], gy + 3 * c, 90 * c * f, 7 * c, 'rgba(255,214,150,.3)'); g.restore(); }
@@ -48,11 +50,10 @@ export const BOAT = {
       glow(g, 0, 34 * c, 13 * c * f, '255,246,214', 0.75); } g.restore();
   },
   front(g, P) {   // 기둥과 처마, 늘어진 이끼
-    const { w, gy, c, tip, roof, bob, time } = P, end = tip + 34 * c, tall = ROOF * c + 8 * c;
+    const { gy, c, tip, roof, bob, time } = P, end = tip + 34 * c, tall = ROOF * c + 8 * c;
     put(g, 'ms_post', tip + 14 * c, gy + 6 * c + bob, tall); put(g, 'ms_post', Math.min(-4 * c, P.tx - 74 * c), gy + 6 * c + bob, tall);
-    const t = 66 * c, tile = t * wide('ms_roof'); strip(g, 'ms_roof', end - tile, roof - 30 * c + bob, tile, t, -30, end);
+    const t = 78 * c, y = roof - 30 * c + bob; bank(g, 'ms_roof', end, y, t);
     for (let i = 0; i < 3; i++) glow(g, seedy(i + 5) * end, roof + 30 * c, 4 * c, '255,236,190', 0.3 + 0.3 * Math.sin(time * 3 + i * 2));
-      if (w > 1e5) return;
   },
 };
 // 먼 안개 속을 지나가는 증기선

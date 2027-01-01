@@ -1,32 +1,23 @@
-// 괴담이 없는 곳에서 줄에 걸린 짐승의 얼굴과, 엉킨 줄 그리기
-import { circ, glow, oval } from './shapes.js';
+// 괴담이 없는 곳에서 줄에 걸린 짐승이 머리를 내밀고 나를 보는 모습과, 풀어 주느라 엉킨 줄
+import { put, wide } from './art.js';
+import { glow } from './shapes.js';
 
-// [몸 색, 배 색, 귀, 수염, 부리, 등딱지]
-const LOOK = {
-  otter: ['#7a5a40', '#d9c3a0', 1, 1], turtle: ['#7f8f5a', '#d8cf98', 0, 0, 1, '#8a5f3a'], softshell: ['#6f7a58', '#cfc79a', 0, 0, 1, '#58603f'],
-  grebe: ['#5a4038', '#f2ead8', 0, 0, 2], dugong: ['#8f9aa0', '#c9d0d0', 0, 1], nerpa: ['#8c98a4', '#dfe4e6', 0, 1], furseal: ['#5f4a3e', '#b79a7c', 1, 1],
-};
-export function beast(g, id, x, y, k, time, up = 1) {
-  const [c, belly, ears, hair, beak, shell] = LOOK[id] || LOOK.nerpa, b = Math.sin(time * 2) * 2 * k, top = y - 20 * k * up + b;
-  glow(g, x, y - 16 * k, 70 * k, '200,230,235', 0.18 * up);
-  g.save(); g.beginPath(); g.rect(x - 90 * k, y - 120 * k, 180 * k, 122 * k); g.clip();
-  if (shell) oval(g, x + 34 * k, y + b * 0.5, 34 * k, 17 * k * up, shell); else oval(g, x + 26 * k, y + 3 * k, 30 * k, 11 * k * up, c);
-  oval(g, x, top + 12 * k, 14 * k, 24 * k, c); oval(g, x - 2 * k, top, 18 * k, 15 * k, c); oval(g, x - 4 * k, top + 9 * k, 11 * k, 8 * k, belly);
-  if (ears) for (const d of [-13, 11]) circ(g, x + d * k, top - 10 * k, 4 * k, c);
-  for (const d of [-9, 5]) { circ(g, x + d * k, top - 2 * k, 4 * k, '#10161c'); circ(g, x + (d - 1) * k, top - 3.4 * k, 1.3 * k, '#fff'); }
-  if (beak) { g.fillStyle = beak === 2 ? '#d9a84a' : belly; g.beginPath(); g.moveTo(x - 8 * k, top + 3 * k); g.lineTo(x - (beak === 2 ? 26 : 17) * k,
-    top + 7 * k);
-    g.lineTo(x - 6 * k, top + 10 * k); g.fill(); } else oval(g, x - 3 * k, top + 4 * k, 3.4 * k, 2.4 * k, '#20262c');
-  if (hair) { g.strokeStyle = 'rgba(240,240,230,.7)'; g.lineWidth = k; for (const s of [-1, 1]) for (const q of [0, 4]) { g.beginPath();
-    g.moveTo(x - 3 * k + s * 6 * k, top + (6 + q * 0.5) * k); g.lineTo(x - 3 * k + s * 19 * k, top + (4 + q * 1.6) * k); g.stroke(); } }
-  g.restore(); g.strokeStyle = 'rgba(210,232,240,.5)'; g.lineWidth = 2 * k;
-  for (let i = 0; i < 2; i++) { const q = (time * 0.6 + i / 2) % 1; g.globalAlpha = 1 - q; g.beginPath(); g.ellipse(x + 8 * k, y + k,
-    (30 + q * 50) * k, (5 + q * 7) * k, 0, 0, 7); g.stroke(); }
-  g.globalAlpha = 1;
+// [그림, 높이, 물 위로 나온 몫, 오른쪽으로 비키는 몫]
+const LOOK = { otter: ['otter', 96, 0.56, 0.1], turtle: ['turtle', 84, 0.74, 0.1], softshell: ['softshell', 78, 0.72, 0.16],
+  grebe: ['grebe', 74, 0.84, 0.06], nerpa: ['bk_head', 50, 0.86, 0], furseal: ['furseal', 96, 0.94, 0] };
+// up은 떠오른 정도(0이면 물속), ice면 얼음 구멍이라 물결이 좁다
+export function beast(g, id, x, y, k, time, up = 1, ice = false) {
+  const [n, h, out, side] = LOOK[id] || LOOK.nerpa, H = h * k, l = H * wide(n), bob = Math.sin(time * 1.7) * 2 * k, low = (1 - up) * H * out + bob,
+    X = x + l * side, wave = (v) => y + Math.sin(v / 9 / k + time * 2) * 1.6 * k, lean = Math.sin(time * 1.1) * 0.03;
+  glow(g, x, y - H * 0.3, H * 1.1, '200,230,235', 0.2 * up);
+  g.save(); g.beginPath(); g.moveTo(X - l, y - H * 2); g.lineTo(X + l, y - H * 2);   // 물 위
+  for (let v = X + l; v > X - l; v -= 6 * k) g.lineTo(v, wave(v)); g.closePath(); g.clip();
+  put(g, n, X, y + H * (1 - out) + low, H, { rot: lean }); g.restore();
+  g.save(); g.beginPath(); g.rect(X - l, y, l * 2, H); g.clip();   // 물속에 잠긴 몸과 비친 모습
+  put(g, n, X, y + H * (1 - out) + low, H, { rot: lean, a: 0.22 * up }); put(g, n, X, y, H * 0.5, { ay: out, sy: -1, a: 0.14 * up }); g.restore();
+  g.lineWidth = 1.8 * k;
+  for (let i = 0; i < 3; i++) { const q = (time * 0.5 + i / 3) % 1; g.strokeStyle = `rgba(214,234,242,${0.5 * (1 - q) * up})`; g.beginPath();
+    g.ellipse(x + l * side * 0.6, y + k, (ice ? 0.3 + q * 0.2 : 0.42 + q * 0.5) * l, (ice ? 3 + q * 3 : 5 + q * 9) * k, 0, 0, 7); g.stroke(); }
 }
 // 풀어 주느라 엉킨 줄 뭉치
-export function tangle(g, x, y, k) {
-  g.strokeStyle = '#d8cfb4'; g.lineWidth = 1.6 * k;
-  for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(x + Math.sin(i * 2.4) * 3 * k, y - (5 + (i % 3) * 2) * k, (9 - i * 0.6) * k,
-    (4 + (i % 2) * 3) * k, i * 0.9, 0, 7); g.stroke(); }
-}
+export const tangle = (g, x, y, k) => put(g, 'tangle', x, y + 3 * k, 25 * k);
