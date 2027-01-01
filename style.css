@@ -1,5 +1,5 @@
 /* 글자와 단추의 겉모습. 종이, 널빤지, 쇠테 그림은 art.js가 --panel, --plank, --disc로 넘겨준다. 그림이 없으면 아래의 민무늬 색이 그대로 보인다 */
-html,body{margin:0;height:100%;background:#07090e;overflow:hidden;color:#ece4d2;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+html,body{margin:0;height:100%;background:#07090e;overflow:hidden;color:#ece4d2;font-family:"Malgun Gothic","Apple SD Gothic Neo","Yu Gothic UI","Hiragino Sans","Microsoft YaHei UI","PingFang SC",sans-serif;
   touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;word-break:keep-all}
 canvas{position:fixed;inset:0}
 #load{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#050a14;
@@ -91,9 +91,10 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #panel h1{margin:0;font-size:34px;color:#8c2f1c;letter-spacing:-.02em}
 #panel p{font-size:18px;line-height:1.6;max-width:520px;font-weight:bold}
 #panel button{min-width:220px;height:62px;font-size:21px}
+#sheet button{flex:none}
 #panel #again{height:48px;min-width:170px;font-size:16px;color:#d5cdb9}
 #pair,#pair2{flex-wrap:wrap;display:flex;gap:10px;justify-content:center}
-#panel #brush,#brush2,#panel #mute,#mute2,#panel #tilt,#learn{height:48px;min-width:118px;padding:0 14px;font-size:16px;color:#cfe3ea}
+#panel #brush,#brush2,#panel #mute,#mute2,#panel #tilt,#learn,#panel #tongue,#tongue2{height:48px;min-width:118px;padding:0 14px;font-size:16px;color:#cfe3ea}
 #panel #keys{font-size:15px;max-width:680px}
 #panel.title{background:none;align-items:flex-start;padding:20px 4vw}
 .title #sheet{width:min(37vw,560px);padding:0;border:0;border-image:none;background:none;color:#f0e6cf;text-shadow:0 1px 3px #000,0 0 8px #000;
@@ -188,6 +189,8 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   .drawn #talk{border-width:20px;border-image-width:20px;min-height:96px}#face{width:64px;height:64px}
   .round{width:86px;height:86px;font-size:17px}#c{width:72px;height:72px;right:124px;bottom:calc(25px + env(safe-area-inset-bottom))}
   #b{right:25px;bottom:calc(126px + env(safe-area-inset-bottom))}
+  #sheet button{flex:none}#panel.title #pair{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));flex-wrap:nowrap;gap:8px}
+  #panel.title #pair button{height:44px;min-width:0;padding:0 12px;font-size:15px;white-space:nowrap}#panel.title{padding-top:8px}
   #sheet{gap:9px}.drawn #sheet{border-width:30px;border-image-width:30px;padding:0 8px}
   #panel h1{font-size:26px}#panel p{font-size:16px}#panel button{height:48px}#panel #again{height:44px}
   .named #panel.title h1{width:min(100%,300px)}
@@ -206,3 +209,5 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   #shop.chart #shopTop{font-size:16px}.drawn #shop.chart #shopLine{min-height:40px;border-width:8px;border-image-width:8px;font-size:15px}}
 @media (max-width:480px){#shop.chart #goods canvas{width:26px;height:26px}#shop.chart #goods i{font-size:14px}
   #shop.chart #goods button{min-height:82px;padding:4px 3px;gap:0 4px}#shop.chart{gap:6px}}
+#nick{margin:0;font-size:22px;letter-spacing:.06em;color:#f3dfb0;text-shadow:0 2px 6px #000}
+#nick:empty{display:none}
