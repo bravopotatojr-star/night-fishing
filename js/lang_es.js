@@ -1,161 +1,161 @@
 // 스페인어 (sim/lang.mjs가 만든다. 손으로 고치지 않는다)
 export default `
-El iPhone no puede vibrar desde la web.|Este navegador no puede vibrar. Prueba a abrirlo en Chrome.|¿No vibra? Quita el modo silencio y No molestar
-, y activa la vibración en los ajustes del teléfono.|Stick izquierdo|Joystick izquierdo|Espacio|Botón grande|Mantén Espacio|Gira el stick derecho|Mant
-én Recoger|Stick izquierdo ←|Joystick ←|Cortar|Refugio|Libro|Vamos a andar un poco.|Ponte junto a un montón de tierra o un arbusto y reúne cebo.|A l
-a lombriz, pínchala en el centro. Las frambuesas, atrápalas al caer. Al anochecer salen las luciérnagas.|Con cebo suficiente, ya puedes empezar la pes
-ca nocturna desde el muelle.|Elige el cebo abajo y lanza al agua.|Suelta y mira solo la boya. Cuando se hunda, ¡pulsa una vez!|Mira la boya. Si solo l
-a tocan, aguanta. Espera a que se hunda.|La boya se hundió. ¡Clava ya!|Recoge cuando el pez descanse. Si tira fuerte, suelta.|Si tira fuerte, levant
-a la caña y aguanta.|Con un solo pulgar: mantén Recoger y desliza hacia arriba para alzar la caña. Al volver, recoges.|Qué raro. Suelto y se acerca po
-r su cuenta. Si no parece un pez, corta el sedal.|Qué raro. Descansa puntual como un reloj. Si no parece un pez, corta el sedal.|Qué raro. Tira siempr
-e igual y no se cansa. Si no parece un pez, corta el sedal.|Viene alguien. Mírale los pies y la sombra bajo el farol. Si no tiene, métete en el refugi
-o.|Sal cuando la sombra se haga pequeña.|Lo que pescas queda en el libro. De día puedes abrirlo cuando quieras.|Elige una casilla para comprar. Cada d
-ía, un consejo de pesca va gratis.|Mezcla hasta cinco ingredientes y amasa. Los peces grandes y los raros solo acuden al engodo.|Sube antes de quedart
-e sin aire. Si se acerca algo blanco, apártate bien.|Lecciones apagadas. Puedes volver a activarlas en el libro.|¡Bien!|Me dio una campanilla de cobre
-.|Recibí {0} luciérnagas. Esta noche vendrá el Señor de estas aguas.|Nasa al agua. Mañana, de día, la saco.|Sigue vacía. Hay que dejarla una noche.|¡H
-abía un huésped acurrucado en la nasa! Ni un pez. Y eso me va a seguir hasta la noche.|¡Peces en la nasa: {0}! {1}. A venderlos a la tienda.|Corté e
-l sedal. La nasa se fue al fondo.|Solo queda cebo para {0}. Hacen falta seis para llegar al amanecer. Pulsa otra vez para ir igual.|Encontré un zapati
-to de goma. Hay que devolvérselo al niño.|En la mesa de amasar, junto a la tienda, se hace engodo. Los peces grandes y los raros solo acuden a él.|Ha
-y que preguntarle al tendero por lo de anoche.|A venderle al tendero lo que pesqué anoche.|A reunir cebo antes de que se ponga el sol. En la tienda co
-mpran botellas vacías.|Cae el sol. Ya salen las luciérnagas. Atrápalas cuando brillen.|Pronto será de noche.|Se puso el sol. Volví al muelle.|¡Una man
-o salió del agua y me agarró el tobillo!|Bajo el agua… hay un pueblo.|De vuelta arriba. ¡Capturas: {0}! A venderlas a la tienda.|Volví con las manos v
-acías.|Me quedé sin aire. Desperté en el muelle, sin nada de lo que había atrapado.|Una mano fría me lanzó fuera del agua. No traigo nada.|¡No era u
-n pez! Del susto se me escapó una captura.|¡No era un pez! Perdí mucho aire.|Pulsa para subir, suelta para bajar. Si huye, es un pez. Si se acerca, u
-n huésped.|Queda poco aire. ¡Arriba!|Mesa de amasar|Elige los ingredientes. Puedes mezclar hasta cinco.|Puesto|×{0}|Amasar|Ingredientes: {0}|Primero
-, los ingredientes|Salir|Otro día será|La torta de sésamo se vende en la tienda desde el Día 2.|{0}: se vende en la tienda.|Hace falta al menos un ing
-rediente.|{0}: no queda. A buscar por la orilla.|Este engodo promete: {0}.|¡El agua justa!|Pasable|Muy seco|Muy aguado|Quedó bien firme.|Quedó pasable
-.|Se desmigó un poco.|¡Bolas de engodo: {0}! {1} A lanzarlas esta noche.|peces grandes y raros|peces grandes|peces raros|peces|¡Engodo al agua! Acude
-n {0}. Solo dura dos lances.|Cavar|Sacudir|Luciérnaga|Zapato|Tienda|Bucear|¡A pescar de noche!|Examinar|Hacer engodo|Echar la nasa|Sacar la nasa|Aún e
-s pronto|¡Ahora!|Espera a que brille…|¡Justo! +2|Fallo|¡Todas! +2|Botella vacía|Pesca nocturna|Aire|¡Suelta ya!|¡Demasiada!|Mantén pulsado para echa
-r agua|Suelta en el verde|Pulsa cuando coincidan los aros|¡Plaf!|Temblor del sedal|{1} · {0}|Modo zurdo: sí|Modo zurdo: no|Botones grandes: sí|Botone
-s grandes: no|Vibración: sí|Vibración: no|Recoger con un toque: sí|Recoger con un toque: no|Inclinar para tirar: sí|Inclinar para tirar: no|Sensor n
-o disponible|Volver a la orilla|Desperté en la orilla. La cesta sigue como estaba.|No superé la noche|Me llevé unas lombrices más.|Repetir la noche|Ll
-egó la mañana|Al {0}|{0} (Monedas ganadas en total: {1})|Y sin embargo…|Sello conseguido: {0}|Al mapa del mundo|Continuar ({0})|Viaje de pesca|Empezar
-|"¿Hay alguien?" Está delante del refugio.|"Toc, toc. Ya se fue. Ya puedes salir."|La sombra se va haciendo pequeña.|Quien llamaba no era una persona
-. Se sentó detrás.|Quien vino a mirar no era una persona. Se sentó detrás, como si nada.|Viene alguien. Fíjate bien en los pies y la sombra.|Algo se d
-esliza hacia el agua. Ya puedes salir.|Viene alguien. Dice que vuelve de un banquete.|"¿No habrás visto mi otro zapato?" Tantea el suelo delante del r
-efugio.|"Ah, aquí está." Silencio. …Aún se oye respirar.|El tarareo se aleja.|Quien buscaba el zapato se sentó detrás. Nunca hubo zapato.|Viene un rec
-adero con un farol.|"¿Me das fuego?" El farol se apagó. Fuera está todo negro.|"Ya hay luz. Sal a ver." Fuera sigue todo negro.|Se enciende una llam
-a azul y se va andando sobre el agua.|Se apagó el farol. Detrás, alguien pide fuego.|Un señor con sombrero de crin se acerca despacio.|"Ejem. ¿Cuánta
-s almas hay ahí dentro?" Carraspea.|"Una, dos, tres… cuatro." En el refugio solo estoy yo.|Hace una reverencia y se va.|"Con permiso." El señor se sen
-tó detrás. Bajo el sombrero no hay nada.|Alguien de pelo muy largo se paró delante del refugio. No llama.|Es la voz de papá: "Hijo, soy yo. Sal un mom
-ento".|El roce de una melena arrastrándose se va hacia el río.|No era papá quien llamaba. Aquello se sentó detrás de mí.|Un sombrero mojado se paró de
-lante del refugio. Gotea.|"¿Y si bailas una antes de irte?" Se oye un pie llevando el compás.|"Su pasaje, por favor." Delante del refugio suenan una
-s tijeras.|"Queda un sitio libre. Puede subir ahora."|«Le guardamos sitio en el próximo barco.» Los pasos se alejan sobre el agua.|El revisor se sent
-ó detrás. Lleva en la mano un pasaje con mi nombre.|Vuelve el anciano del sombrero de crin.|«Ejem. Ahora sois más que antes.» Cuenta con los dedos ant
-e la tienda.|«Uno, dos, tres, cuatro… cinco.» El último suena justo detrás de mí.|Viene el anciano del sombrero de crin. Esta vez ni carraspea.|Se que
-da ahí de pie, sin decir nada.|Se queda un buen rato y luego se va, sin más.|Alguien viene tarareando. No tiene sombra, pero huele a gelatina de alfor
-fón.|"Vaya, ¿se durmió?" Un duende me dejó un puñado de cebo junto a la cabeza.|¡Un duende! Toca el agua con su garrote y un pez salta a la cesta. +3|
-¡Un duende! "¡Un combate de lucha!" Gané yo. Me dejó un puñado de cebo.|¡Un duende! Me revolvió la caja del cebo y se muere de risa.|El tendero traj
-o caldo de pescado bien caliente. Los dos miramos la boya sin hablar. Me dejó un puñado de cebo.|Caen estrellas fugaces. Una, dos… Dejé de contar.|Alg
-uien que pasaba me sirvió té caliente. No nos entendemos, pero está rico. También me dio un puñado de cebo.|Caen estrellas fugaces. El cielo es el mis
-mo en todas partes.|Del cielo baja un sedal. En el anzuelo, un bocado de pescado crudo cortado por papá.|Ñam. …¡Me pescaron! Arriba, alguien recoge.|N
-o piqué, ¡pero el anzuelo me enganchó la camisa! Arriba, alguien recoge.|Un pez se cansa. Un huésped tira siempre igual. ¿Lo sabrá también quien est
-á arriba?|"…Es un huésped." Arriba, alguien cortó el sedal.|La mano de arriba duda. Sigue así, siempre igual.|Sobre las nubes está sentado un yo enorm
-e con sombrero de paja. Me mide con una regla: "41 cm. Pequeño". Y me suelta.|Chof. De vuelta en el muelle. Llevo en la camisa un anzuelo caído del ci
-elo. Anotado en el libro.|Chof. De vuelta en el muelle. Hoy el pescado fui yo. Anotado en el libro.|Hacer de huésped|Yo|Enderecé el anzuelo. Hoy no ve
-ngo a pescar nada.|El tendero|Te guardé el sitio. …Y los de atrás también.|Se sentó un huésped. Respira tranquilo.|Se sentó otro. Nadie mira el sedal.
-|Ya son tres huéspedes. Nadie me mira. Todos miran el agua.|Algo pesado espera junto al anzuelo. Ahora puedo cortar y dejarlo ir.|Emergió el Señor d
-e estas aguas. Algo pequeño lo sigue a su lado.|Emerge algo enorme e inclina la cabeza antes que yo.|Pescador de leyenda|Corté el sedal. Por primera v
-ez, la mochila está seca. Colgué la caña en la pared del restaurante. El anzuelo, bien recto.|Devolví la escama al agua. Ya tenía dos líneas. Colgué e
-l anzuelo recto en la pared del restaurante. Papá pregunta: "¿Y qué pescaste?" "…Paciencia."|No pesqué nada. Pero el sitio de atrás está tibio. Ahor
-a sé esperar.|Lanza y espera.|El sedal se aligeró.|El anzuelo está recto. No se engancha nada. Toca esperar.|Dejé la caña sobre las rodillas. Ahora so
-lo miro el agua.|La boya se hundió.|¡Clava!|+{0}|¡Crac!|La primera noche te lo vuelvo a explicar|No se cargaron las imágenes. Revisa la conexión.|Elig
-e un cebo y lanza.|El huésped de la nasa ya está sentado detrás.|||Noche sin luna. Los fantasmas vienen a menudo.|Brilla la luna llena. Vienen menos f
-antasmas.|Alguien viene andando hacia donde respondí.|Sonó la campanilla y el sedal se desenredó solo.|Entonces sonó la campanilla, y aquello retroced
-ió.|Enredos: {0}.|Huéspedes detrás: {0}.|Cesta llena hasta {0}. {1}|El sedal es puro nudo. Lo que tire raro, mejor cortarlo.|Con tres huéspedes sentad
-os, se apagó el farol. Corta lo que tire raro. Y si llega alguien sin pies o sin sombra, al refugio.|Se acabó el cebo y la cesta solo llegó a {0}.|E
-l agua se quedó quieta. Es el Señor de estas aguas. ¿Lo saco o corto y lo dejo ir?|El agua se quedó quieta. Sube algo enorme.|Pulsa cuando la boya s
-e hunda.|Me estaba imitando.|{0} +{1}|Ni pez ni huésped. ¿Qué sería? Quizá vuelva a picar.|Dejé ir al Señor de estas aguas. Los huéspedes se fueron tr
-as él y los peces saltan a la cesta. +{0}|Especie protegida: medida y devuelta.|¡Mi mejor marca!|Nuevo en el libro.|En la boca aún lleva esto: {0}.|¡{
-0}, {1} cm! Cesta +{2}.{3}{4}{5}|¡{0}, {1} cm! Cesta +{2}. Viene sin fuerzas. Sujétalo de cara a la corriente.|{0}: ¡otro más! +{1}.|Dejé ir a la madr
-e: {0}, {1} cm. El capitán se quita el gorro y me da de su bacalao. +{2}|¡Chof! Una cola se escapa. Era un pez.|¡Era {0}{1}!|No era un pez. {0} Al sol
-tar al animal se me enredó el sedal.{1}|No era un pez.{0}|Bien cortado: {0} mira atrás una vez y se va.{1}|Bien cortado. Nessie se hunde en silencio.{
-0}|Bien cortado. El cebo subió intacto.{0}|Un lomo enorme se dio la vuelta despacio. ¿Sería Nessie? El cebo sigue intacto.|Se lleva a un huésped.|¡E
-s la cuchara de latón! {0} saluda con la cabeza sobre el agua y se va.{1}|Algo pesado se fue al fondo. Quizá vuelva a picar.|¡Se rompió el sedal! {0}|
-¡Se rompió el sedal! Cuando tire fuerte, suelta. {0}|Se fue lejos. {0}|Se escapó lejos. Recoge más cuando el pez descanse. {0}|Un pez se cansa y desca
-nsa a destiempo. Si no, corta.|¡Otra vez Nessie!|¡Es Nessie!|Un cuello largo se alza del agua. {0} Me mira a los ojos un buen rato, deja caer a mis pi
-es su presa ({1}) y se hunde sin un ruido.|{0}: medida y devuelta al agua.|Un huésped huyó del susto.|+{0}{1}|La cesta está llena, pero aún no puedo i
-rme. El Señor de estas Aguas me espera.|Tarde. Ya se lo lleva lejos.|Demasiado pronto. El anzuelo viene vacío. Espera a que pique otra vez.|Todavía no
-. ¡Cuando la boya se hunda!|¡Ahora! ¡Clava!|Nessie está allá, mirando mi sedal desde lejos. Entonces, ¿qué hay en la punta?|Se me duermen los brazos
-. Este sedal no se cansa nunca.|¡Salta! Baja la caña.|¡Tira! Deja de recoger, levanta la caña y aguanta.|¡Tira! Suelta el carrete.|Descansa. Suelta e
-l stick izquierdo mientras giras el derecho, y vuelve a tirar.|Descansa. Recoge parejo, sin parar.|Descansa. Baja la caña mientras recoges y vuelv
-e a levantarla.|Descansa. Mantén pulsado y recoge.|Movió la cola despacio y volvió a lo hondo.|¡De la nasa salió una mano blanca! Se sentó detrás.|Est
-á vacía. Había que esperar a la mañana.|Se sentó detrás.|Cruzamos la mirada. Una ventana quedó vacía.|El huésped de la ventana vacía viene andando hac
-ia aquí.|«Antes cruzamos la mirada, ¿verdad?» Está de pie ante la tienda.|Las ventanas se apagan una a una. Queda un sitio libre. En él cuelga mi somb
-rero de paja.|{0}: molesta menos|A los huéspedes no les gusta|Cebo de la zona. {0}|Les gusta a: {0}|De todo un poco, a veces|Atrae peces pequeños. L
-o raro no lo toca|Reloj de péndulo|El tiempo corre bajo el agua.|Tic, tac. El sedal cuenta los segundos.|¡Un reloj de péndulo! Aún anda. Ni bajo el ag
-ua se paró una sola vez.|Salió del pueblo hundido. Siempre marca las nueve y cuarto de la noche.|Tinaja de doenjang|Cuanto más sube, menos pesa.|Glup
-. Cuanto más sube, menos pesa.|¡Una tinaja de doenjang, pasta de soja! Abrí la tapa. …Aún está rica. Los peces acuden al olor.|Nadie sabe cuántos año
-s tiene esa pasta. El tendero la probó con el dedo y cerró los ojos.|La luna|No pesa.|No pesa nada. Pero la punta del sedal brilla.|Saqué la luna. N
-o su reflejo: la luna de verdad. La abracé un buen rato y la lancé al cielo.|Al abrazarla, está tibia. De noche hay que devolverla.|Portón|Se abre y s
-e cierra.|Ñiiic. En la punta del sedal se abre y se cierra una puerta.|Subió una hoja entera de portón. Por dentro tiene marcas de golpes.|El portón d
-el pueblo hundido. Si lo dejas de pie, cada noche amanece un poco abierto.|Balsa|Rueda como un tronco.|Rueda. Es algo muy largo y redondo.|¡Subió un
-a balsa entera! El brasero sigue encendido. El balsero se ríe y me regala un salmón.|Balsa de troncos del monte Paektu, río abajo. En el brasero se as
-aban papas.|Pulpo en su vasija|Si tiro, se aferra. Si paro, suelta.|Cuanto más tiro, más se pega. Si paro un poco, afloja.|En la vasija antigua vive u
-n pulpo. Dice que la vasija no la da. A cambio, me pasa una dorada.|Vive en una casa de dos mil años. Si lo miras, cierra la tapa.|Gaita|Respira y lue
-go llora.|Buuu. El sedal respira.|¡Una gaita! Mientras escurre, toca sola una canción entera. Nessie escucha a lo lejos.|El farero dice que era de s
-u abuelo. Los días de lluvia llora sola.|Bola de fuego del naga|No se hunde. Sube.|El sedal viene al revés. Algo sube.|Una bola de fuego roja sale de
-l agua y sube al cielo sin ruido. Una, dos, tres. La señora junta las manos.|Dicen que salen del río la noche de luna llena en que acaban las lluvias
-. No queman.|Gato de piedra|Ronronea.|Rrrr. El sedal tiembla parejo. No da miedo.|Un gato tallado en piedra. Aún ronronea en mis manos. Irá a un museo
-.|Durmió unos tres mil años en el fondo del río. En el museo también cambia un poco de sitio cada noche.|Llama andina de oro|Pequeña, pero muy pesada.
-|Es pequeña. Pero no hay quien la mueva.|Una llama andina de oro, como un dedo de larga. Fue una ofrenda al lago. El niño y yo la devolvimos al agua.|
-Un regalo de los antiguos al lago. Solo guardé la foto.|Almeja gigante|Muerde cada vez que recojo.|Si recojo, muerde. Poco a poco, con paciencia.|¡Un
-a almeja del tamaño de una puerta! Por dentro brilla azul. Le hice cosquillas y escupió el anzuelo.|Tendrá unos cien años. No muerde a las personas
-. A los anzuelos, sí.|Muda de la gran serpiente|No se acaba nunca.|No pesa. Pero por más que recojo, sigue viniendo.|Es una muda de piel. Más larga qu
-e la barca. …¿Y la dueña dónde está?|Largo: cuatro barcas. Esa noche, el barquero no remó.|Colmillo de mamut|Está clavado en el hielo. Levanta la cañ
-a y rómpelo.|Está clavado. Levanta la caña y aguanta.|¡Un colmillo de mamut! Se atascó en el agujero del hielo. Lo sacamos entre el abuelo y yo.|De al
-guien que andaba por este hielo hace diez mil años. El abuelo lo quiere de perchero.|Cangrejo real|Pellizca de lado, de dos en dos.|Clac, clac. Va d
-e lado. Pellizca de dos en dos.|¡Un cangrejo que, estirado, es más grande que yo! El capitán sacó la olla. El cangrejo la pellizcó y huyó. Con la olla
-.|Aún lleva la olla colgada de la pinza izquierda.|Trompeta|Del sedal sale una melodía.|Es una melodía. Alguien toca en la punta del sedal.|¡Una tromp
-eta! El viejo músico le sacude el agua y toca una pieza. En la niebla, desde un barco, aplauden.|Lleva un nombre grabado por dentro. Es de la orquest
-a de aquel barco, de hace cien años.|Aún no me han pescado.|Dicen que me midieron y me soltaron. Quién me midió, no lo sé.|Anzuelo caído del cielo|Mir
-a arriba.|Me hice pasar por huésped y arriba cortaron el sedal. El cebo: un bocado cortado por papá.|Sigue viniendo.|Sigue. ¿Pero cuánto mide esto?|Cr
-ac. El hielo cedió un poco. Baja la caña y levántala otra vez.|¡Salió! Ahora, recoge.|Estilo Manet|Estilo Renoir|Estilo Monet|Estilo Van Gogh|Estilo S
-eurat|Estilo Rousseau|Estilo Friedrich|Estilo Turner|Cavar|Atrapar|Entrar|Nasa|Hablar|Agarrar|Pescar|Engodo|Echar agua|Pulsar|El barquero fantasma|Mod
-o pintor: apagar|Modo pintor: encender|Quitar sonido|Poner sonido|Libro de peces {0}/{1} · Sellos {2}/{3} · Rarezas {4}/{5} · Historias {6}/{7} · Cons
-ejos {8}/{9}|Solo acude al engodo con luciérnaga.|También vive en lo hondo.|Solo acude al engodo con torta de sésamo.{0}|{0} en adelante.|Cebo favorit
-o: {0}.{1}|Vive en lo hondo. Hace falta traje de buzo.|Capturas: {0} · Mayor: {1} cm · Cesta {2}|{0} · Capturas: {1} · Mayor: {2} cm|Solo acude al eng
-odo.|Vive aquí: {0}.{1}|Vive en el lago Ness. Encuentros: {0}. Nadie pudo medirla.|La gran sombra del lago Ness. Si el sedal tira lento y muy fuerte
-, aguanta.|El primer lago|En alguna parte|Aún no conozco esta historia. De día, mira por la orilla.|Te lo cuenta el tendero.|{0} mon.|Comprado|mon.|Gr
-atis|¿Es un pez lo que hay en la punta del sedal? Averígualo antes de sacarlo.|Desde el principio|Desde el principio (X)|Cruceta: andar y elegir · A
-: agarrar, lanzar, clavar · Stick izquierdo: tirar · Girar stick derecho: recoger · X: cortar · B: refugio · Y: libro · Botón Vista: modo pintor|← →
-: andar y elegir cebo · Espacio: agarrar, lanzar, recoger · En la lucha, ←: levantar la caña · X: cortar · C: refugio · B: libro · P: modo pintor · M
-: sonido|Capturas: {0} · Profundidad: {1} m|· Botellas {0}|· Azuki {0}|· Torta {0}|{0} · Monedas: {1}{2}{3}{4}⏎Lombriz {5} · Frambuesa {6} · Luciérnag
-a {7}|Captura|Cesta|Enredos|Huéspedes|· Campanilla|{0}{1}⏎{2} {3}/{4} · {5} {6}/{7}{8}|Sujetar|Comer|Tirar|Seguir|Lanzar|Recoger|Siguiente|Subir|Pinch
-ar|Stick derecho|Engodo {0}|Stick izquierdo: levantar la caña|Mueve a ◀ para tirar|◀ Desliza aquí: levantar la caña|←: levantar la caña|{0}⏎×{1}|¡Sac
-a sus últimas fuerzas a mis pies! Levanta la caña y aguanta.|¡Se lanza al fondo! Levanta la caña y aguanta.|¡Salta! Baja la caña.|Con la caña en alto
-, el anzuelo se aflojó. Cuando salte, bájala.|Día 1|Día 2|Día 3|Día 4|Viaje por el mundo|Lombriz|Le gusta a casi todo|Frambuesa|Peces pequeños. A lo
-s huéspedes no les gusta|Siluros y percas mandarín. A los huéspedes también les gusta|Azuki|Los huéspedes lo detestan. Pican peces pequeños|Cacho páli
-do|Bitterling|Medaka|Piscardo|Locha|Gobio|Eperlano|Bagre amarillo|Carpín|Carpa|Siluro|Perca mandarín|Anguila|Carpa lunar|Marlín rayado|Tiburón|Ballena
-|El Señor de estas aguas|Viene la cuarta noche, cuando la cesta pesa. Hay que hallar todas las pistas o lanzar engodo de luciérnaga.|Lenok|Perca manda
-rín dorada|Rape|Esturión|Tiró siempre con la misma fuerza. No se cansaba.|Tiró con el mismo ritmo, como un reloj.|Solté y se acercó por su cuenta.|Sol
-o tiraba cuando yo recogía. Me estaba imitando.|Un pez extra|Picada muy rápida|Peces grandes|Menos fantasmas|Sésamo|Peces raros|Puntera sensible|Marc
-a el primer tirón|Sedal resistente|Aguanta tirones|Carrete suave|Recoge más rápido|La fuerza que se agota|Un pez, cuanto más tira, más se cansa. Si e
-l temblor va bajando, es un pez.|Soltar un momento|Si dudas, suelta un momento. El pez huye. El huésped se acerca solo.|Ritmo de reloj|Si descansa pun
-tual como un reloj, corta. Lo vivo va a destiempo.|Pies y sombra|Si alguien llega de noche, no mires la cara, mira el suelo. Solo es persona si tien
-e pies y sombra.|El carácter del cebo|La frambuesa no les gusta a los huéspedes. La luciérnaga les gusta a los peces grandes, y a los huéspedes tambié
-n.|Los ingredientes del engodo|Con luciérnaga vienen los grandes; con torta de sésamo, los raros. Sin engodo, no pica ninguno.|Lo que imita|Hay uno qu
-e solo tira cuando tú recoges. Si sueltas, se calma. Ese, córtalo.|El niño del zapato|Le encontré su zapato de goma perdido.|Oye… ¿no viste mi zapat
-o de goma?|Lo perdí allá lejos, en la orilla. Estará a la derecha del todo.|Mi zapato debe de estar en la orilla, a la derecha del todo.|¡Lo encontras
-te! ¡Mi zapato!|Te cuento un secreto. Los peces se cansan. Nosotros no.|Toma esta campanilla. Cuando vaya a sentarse el tercer huésped, sonará.|El abu
-elo de la cuchara|Saqué su cuchara de latón del lago.|Muchacho, se me cayó al lago la cuchara de latón.|Si pica algo pesado que tira sin descanso, n
-o cortes. Recoge hasta el final, por favor.|Algo pesado, sin descanso. Esa es mi cuchara.|Pasa, pasa. Si me traes botellas vacías, te las compro.|Bote
-llas vacías: {0}. Te doy {1} monedas. ¿Qué necesitas?|¿Qué tal anoche? Los peces te los compro yo.|Vender peces|Peces: {0} · Monedas: {1}|No hay pece
-s que vender|Consejo de pesca|Volver a oírlos|Oídos: {0}/{1}|A la venta desde el {0}|Está en el agua|Llena al día siguiente|Traje de buzo|Peces caro
-s del fondo|Volver a la orilla|{0} ×{1}|Ahuyenta fantasmas. Tienes: {0}|Tienes: {0}|Para engodo. Tienes: {0}|Trae lo que pesques de noche y te lo pag
-o bien.|¡Ahí van tus monedas: {0}! Lo mejor: {1}, {2} cm.|Eso aún no llegó. Vuelve el {0}.|Eso ya te lo monté.|Con uno te basta.|Te faltan monedas: {0
-}. Busca más botellas vacías.|Échala junto al muelle y sácala mañana de día. Si la sacas de noche, estará vacía.|Entra por la punta del muelle. Si huy
-e, es un pez. Si se acerca… huye tú.|Ya te monté esto: {0}. Pruébalo esta noche.|Torta de sésamo. Mézclala en el engodo, en la mesa de al lado. Vendrá
-n los raros.|Aquí tienes: {0}.|Noche|Medianoche|Madrugada|{0} min|{0}, {1} h{2}|En casa tenemos un restaurante de pescado junto al mar. Me basta una e
-scama para saber qué pez es.|Dicen que en este lago vive un pez que nadie ha pescado. Cuatro días de pesca y a casa.|No fue un sueño. Tengo marcas d
-e dedos en el tobillo.|Iré a ver al tendero del que habló el barquero.|Perdona el susto. Si no lo hago así, nadie me escucha.|Lo que acabas de ver e
-s nuestro pueblo. En otros tiempos, ninguno era tan rico.|El Señor de estas aguas nos traía los peces. Para nosotros era un dios.|Pero un día de banqu
-ete pasó algo que nunca debió pasar.|El dios se enfureció y, en una sola noche, el agua cubrió el pueblo.|Yo estaba fuera, en la barca, y no vi lo qu
-e pasó. Por eso sigo sin poder irme.|Busca al tendero. Es descendiente mío. Averigua con él qué pasó aquel día.|¿El barquero fantasma? …Es un antepasa
-do mío. Dicen que fue el único que se salvó.|Quiere que averigüemos por qué se hundió el pueblo.|Llevo toda la vida preguntándomelo. Vamos. Bajó el ag
-ua y asoman tres cosas antiguas. Busca donde brille.|Estela rota|Es una estela. "Celebramos un gran banquete. Serviremos un pez raro como no hay otr
-o en el mundo."|¿Un pez como no hay otro? ¿Cuál sería?|Escama enorme|Una escama como la palma de mi mano. Pero solo tiene una línea.|Lo aprendí en e
+El iPhone no puede vibrar desde la web.|Este navegador no puede vibrar. Prueba a abrirlo en Chrome.|¿No vibra? Quita el silencio y el ahorro de baterí
+a, y sube Multimedia y Sistema en la intensidad de vibración del teléfono.|Stick izquierdo|Joystick izquierdo|Espacio|Botón grande|Mantén Espacio|Gir
+a el stick derecho|Mantén Recoger|Stick izquierdo ←|Joystick ←|Cortar|Refugio|Libro|Vamos a andar un poco.|Ponte junto a un montón de tierra o un arbu
+sto y reúne cebo.|A la lombriz, pínchala en el centro. Las frambuesas, atrápalas al caer. Al anochecer salen las luciérnagas.|Con cebo suficiente, y
+a puedes empezar la pesca nocturna desde el muelle.|Elige el cebo abajo y lanza al agua.|Suelta y mira solo la boya. Cuando se hunda, ¡pulsa una vez!|
+Mira la boya. Si solo la tocan, aguanta. Espera a que se hunda.|La boya se hundió. ¡Clava ya!|Recoge cuando el pez descanse. Si tira fuerte, suelta.|S
+i tira fuerte, levanta la caña y aguanta.|Con un solo pulgar: mantén Recoger y desliza hacia arriba para alzar la caña. Al volver, recoges.|Qué raro
+. Suelto y se acerca por su cuenta. Si no parece un pez, corta el sedal.|Qué raro. Descansa puntual como un reloj. Si no parece un pez, corta el sedal
+.|Qué raro. Tira siempre igual y no se cansa. Si no parece un pez, corta el sedal.|Viene alguien. Mírale los pies y la sombra bajo el farol. Si no tie
+ne, métete en el refugio.|Sal cuando la sombra se haga pequeña.|Lo que pescas queda en el libro. De día puedes abrirlo cuando quieras.|Elige una casil
+la para comprar. Cada día, un consejo de pesca va gratis.|Mezcla hasta cinco ingredientes y amasa. Los peces grandes y los raros solo acuden al engodo
+.|Sube antes de quedarte sin aire. Si se acerca algo blanco, apártate bien.|Lecciones apagadas. Puedes volver a activarlas en el libro.|¡Bien!|Me di
+o una campanilla de cobre.|Recibí {0} luciérnagas. Esta noche vendrá el Señor de estas aguas.|Nasa al agua. Mañana, de día, la saco.|Sigue vacía. Ha
+y que dejarla una noche.|¡Había un huésped acurrucado en la nasa! Ni un pez. Y eso me va a seguir hasta la noche.|¡Peces en la nasa: {0}! {1}. A vende
+rlos a la tienda.|Corté el sedal. La nasa se fue al fondo.|Solo queda cebo para {0}. Hacen falta seis para llegar al amanecer. Pulsa otra vez para i
+r igual.|Encontré un zapatito de goma. Hay que devolvérselo al niño.|En la mesa de amasar, junto a la tienda, se hace engodo. Los peces grandes y lo
+s raros solo acuden a él.|Hay que preguntarle al tendero por lo de anoche.|A venderle al tendero lo que pesqué anoche.|A reunir cebo antes de que se p
+onga el sol. En la tienda compran botellas vacías.|Cae el sol. Ya salen las luciérnagas. Atrápalas cuando brillen.|Pronto será de noche.|Se puso el so
+l. Volví al muelle.|¡Una mano salió del agua y me agarró el tobillo!|Bajo el agua… hay un pueblo.|De vuelta arriba. ¡Capturas: {0}! A venderlas a la t
+ienda.|Volví con las manos vacías.|Me quedé sin aire. Desperté en el muelle, sin nada de lo que había atrapado.|Una mano fría me lanzó fuera del agua
+. No traigo nada.|¡No era un pez! Del susto se me escapó una captura.|¡No era un pez! Perdí mucho aire.|Pulsa para subir, suelta para bajar. Si huye
+, es un pez. Si se acerca, un huésped.|Queda poco aire. ¡Arriba!|Mesa de amasar|Elige los ingredientes. Puedes mezclar hasta cinco.|Puesto|×{0}|Amasar
+|Ingredientes: {0}|Primero, los ingredientes|Salir|Otro día será|La torta de sésamo se vende en la tienda desde el Día 2.|{0}: se vende en la tienda.|
+Hace falta al menos un ingrediente.|{0}: no queda. A buscar por la orilla.|Este engodo promete: {0}.|¡El agua justa!|Pasable|Muy seco|Muy aguado|Qued
+ó bien firme.|Quedó pasable.|Se desmigó un poco.|¡Bolas de engodo: {0}! {1} A lanzarlas esta noche.|peces grandes y raros|peces grandes|peces raros|pe
+ces|¡Engodo al agua! Acuden {0}. Solo dura dos lances.|Cavar|Sacudir|Luciérnaga|Zapato|Tienda|Bucear|¡A pescar de noche!|Examinar|Hacer engodo|Echar l
+a nasa|Sacar la nasa|Aún es pronto|¡Ahora!|Espera a que brille…|¡Justo! +2|Fallo|¡Todas! +2|Botella vacía|Pesca nocturna|Aire|¡Suelta ya!|¡Demasiada!|
+Mantén pulsado para echar agua|Suelta en el verde|Pulsa cuando coincidan los aros|¡Plaf!|Temblor del sedal|{1} · {0}|Modo zurdo: sí|Modo zurdo: no|Bot
+ones grandes: sí|Botones grandes: no|Vibración: sí|Vibración: no|Recoger con un toque: sí|Recoger con un toque: no|Inclinar para tirar: sí|Inclinar pa
+ra tirar: no|Sensor no disponible|Volver a la orilla|Desperté en la orilla. La cesta sigue como estaba.|No superé la noche|Me llevé unas lombrices más
+.|Repetir la noche|Llegó la mañana|Al {0}|{0} (Monedas ganadas en total: {1})|Y sin embargo…|Sello conseguido: {0}|Al mapa del mundo|Continuar ({0})|V
+iaje de pesca|Empezar|"¿Hay alguien?" Está delante del refugio.|"Toc, toc. Ya se fue. Ya puedes salir."|La sombra se va haciendo pequeña.|Quien llamab
+a no era una persona. Se sentó detrás.|Quien vino a mirar no era una persona. Se sentó detrás, como si nada.|Viene alguien. Fíjate bien en los pie
+s y la sombra.|Algo se desliza hacia el agua. Ya puedes salir.|Viene alguien. Dice que vuelve de un banquete.|"¿No habrás visto mi otro zapato?" Tante
+a el suelo delante del refugio.|"Ah, aquí está." Silencio. …Aún se oye respirar.|El tarareo se aleja.|Quien buscaba el zapato se sentó detrás. Nunca h
+ubo zapato.|Viene un recadero con un farol.|"¿Me das fuego?" El farol se apagó. Fuera está todo negro.|"Ya hay luz. Sal a ver." Fuera sigue todo negro
+.|Se enciende una llama azul y se va andando sobre el agua.|Se apagó el farol. Detrás, alguien pide fuego.|Un señor con sombrero de crin se acerca des
+pacio.|"Ejem. ¿Cuántas almas hay ahí dentro?" Carraspea.|"Una, dos, tres… cuatro." En el refugio solo estoy yo.|Hace una reverencia y se va.|"Con perm
+iso." El señor se sentó detrás. Bajo el sombrero no hay nada.|Alguien de pelo muy largo se paró delante del refugio. No llama.|Es la voz de papá: "Hij
+o, soy yo. Sal un momento".|El roce de una melena arrastrándose se va hacia el río.|No era papá quien llamaba. Aquello se sentó detrás de mí.|Un sombr
+ero mojado se paró delante del refugio. Gotea.|"¿Y si bailas una antes de irte?" Se oye un pie llevando el compás.|"Su pasaje, por favor." Delante de
+l refugio suenan unas tijeras.|"Queda un sitio libre. Puede subir ahora."|«Le guardamos sitio en el próximo barco.» Los pasos se alejan sobre el agua.
+|El revisor se sentó detrás. Lleva en la mano un pasaje con mi nombre.|Vuelve el anciano del sombrero de crin.|«Ejem. Ahora sois más que antes.» Cuent
+a con los dedos ante la tienda.|«Uno, dos, tres, cuatro… cinco.» El último suena justo detrás de mí.|Viene el anciano del sombrero de crin. Esta vez n
+i carraspea.|Se queda ahí de pie, sin decir nada.|Se queda un buen rato y luego se va, sin más.|Alguien viene tarareando. No tiene sombra, pero huel
+e a gelatina de alforfón.|"Vaya, ¿se durmió?" Un duende me dejó un puñado de cebo junto a la cabeza.|¡Un duende! Toca el agua con su garrote y un pe
+z salta a la cesta. +3|¡Un duende! "¡Un combate de lucha!" Gané yo. Me dejó un puñado de cebo.|¡Un duende! Me revolvió la caja del cebo y se muere d
+e risa.|El tendero trajo caldo de pescado bien caliente. Los dos miramos la boya sin hablar. Me dejó un puñado de cebo.|Caen estrellas fugaces. Una, d
+os… Dejé de contar.|Alguien que pasaba me sirvió té caliente. No nos entendemos, pero está rico. También me dio un puñado de cebo.|Caen estrellas fuga
+ces. El cielo es el mismo en todas partes.|Del cielo baja un sedal. En el anzuelo, un bocado de pescado crudo cortado por papá.|Ñam. …¡Me pescaron! Ar
+riba, alguien recoge.|No piqué, ¡pero el anzuelo me enganchó la camisa! Arriba, alguien recoge.|Un pez se cansa. Un huésped tira siempre igual. ¿Lo sa
+brá también quien está arriba?|"…Es un huésped." Arriba, alguien cortó el sedal.|La mano de arriba duda. Sigue así, siempre igual.|Sobre las nubes est
+á sentado un yo enorme con sombrero de paja. Me mide con una regla: "41 cm. Pequeño". Y me suelta.|Chof. De vuelta en el muelle. Llevo en la camisa u
+n anzuelo caído del cielo. Anotado en el libro.|Chof. De vuelta en el muelle. Hoy el pescado fui yo. Anotado en el libro.|Hacer de huésped|Yo|Enderec
+é el anzuelo. Hoy no vengo a pescar nada.|El tendero|Te guardé el sitio. …Y los de atrás también.|Se sentó un huésped. Respira tranquilo.|Se sentó otr
+o. Nadie mira el sedal.|Ya son tres huéspedes. Nadie me mira. Todos miran el agua.|Algo pesado espera junto al anzuelo. Ahora puedo cortar y dejarlo i
+r.|Emergió el Señor de estas aguas. Algo pequeño lo sigue a su lado.|Emerge algo enorme e inclina la cabeza antes que yo.|Pescador de leyenda|Corté e
+l sedal. Por primera vez, la mochila está seca. Colgué la caña en la pared del restaurante. El anzuelo, bien recto.|Devolví la escama al agua. Ya tení
+a dos líneas. Colgué el anzuelo recto en la pared del restaurante. Papá pregunta: "¿Y qué pescaste?" "…Paciencia."|No pesqué nada. Pero el sitio de at
+rás está tibio. Ahora sé esperar.|Lanza y espera.|El sedal se aligeró.|El anzuelo está recto. No se engancha nada. Toca esperar.|Dejé la caña sobre la
+s rodillas. Ahora solo miro el agua.|La boya se hundió.|¡Clava!|+{0}|¡Crac!|La primera noche te lo vuelvo a explicar|No se cargaron las imágenes. Revi
+sa la conexión.|Elige un cebo y lanza.|El huésped de la nasa ya está sentado detrás.|||Noche sin luna. Los fantasmas vienen a menudo.|Brilla la luna l
+lena. Vienen menos fantasmas.|Alguien viene andando hacia donde respondí.|Sonó la campanilla y el sedal se desenredó solo.|Entonces sonó la campanilla
+, y aquello retrocedió.|Enredos: {0}.|Huéspedes detrás: {0}.|Cesta llena hasta {0}. {1}|El sedal es puro nudo. Lo que tire raro, mejor cortarlo.|Con t
+res huéspedes sentados, se apagó el farol. Corta lo que tire raro. Y si llega alguien sin pies o sin sombra, al refugio.|Se acabó el cebo y la cesta s
+olo llegó a {0}.|El agua se quedó quieta. Es el Señor de estas aguas. ¿Lo saco o corto y lo dejo ir?|El agua se quedó quieta. Sube algo enorme.|Puls
+a cuando la boya se hunda.|Me estaba imitando.|{0} +{1}|Ni pez ni huésped. ¿Qué sería? Quizá vuelva a picar.|Dejé ir al Señor de estas aguas. Los hués
+pedes se fueron tras él y los peces saltan a la cesta. +{0}|Especie protegida: medida y devuelta.|¡Mi mejor marca!|Nuevo en el libro.|En la boca aún l
+leva esto: {0}.|¡{0}, {1} cm! Cesta +{2}.{3}{4}{5}|¡{0}, {1} cm! Cesta +{2}. Viene sin fuerzas. Sujétalo de cara a la corriente.|{0}: ¡otro más! +{1}.
+|Dejé ir a la madre: {0}, {1} cm. El capitán se quita el gorro y me da de su bacalao. +{2}|¡Chof! Una cola se escapa. Era un pez.|¡Era {0}{1}!|No er
+a un pez. {0} Al soltar al animal se me enredó el sedal.{1}|No era un pez.{0}|Bien cortado: {0} mira atrás una vez y se va.{1}|Bien cortado. Nessie s
+e hunde en silencio.{0}|Bien cortado. El cebo subió intacto.{0}|Un lomo enorme se dio la vuelta despacio. ¿Sería Nessie? El cebo sigue intacto.|Se lle
+va a un huésped.|¡Es la cuchara de latón! {0} saluda con la cabeza sobre el agua y se va.{1}|Algo pesado se fue al fondo. Quizá vuelva a picar.|¡Se ro
+mpió el sedal! {0}|¡Se rompió el sedal! Cuando tire fuerte, suelta. {0}|Se fue lejos. {0}|Se escapó lejos. Recoge más cuando el pez descanse. {0}|Un p
+ez se cansa y descansa a destiempo. Si no, corta.|¡Otra vez Nessie!|¡Es Nessie!|Un cuello largo se alza del agua. {0} Me mira a los ojos un buen rato
+, deja caer a mis pies su presa ({1}) y se hunde sin un ruido.|{0}: medida y devuelta al agua.|Un huésped huyó del susto.|+{0}{1}|La cesta está llena
+, pero aún no puedo irme. El Señor de estas Aguas me espera.|Tarde. Ya se lo lleva lejos.|Demasiado pronto. El anzuelo viene vacío. Espera a que piqu
+e otra vez.|Todavía no. ¡Cuando la boya se hunda!|¡Ahora! ¡Clava!|Nessie está allá, mirando mi sedal desde lejos. Entonces, ¿qué hay en la punta?|Se m
+e duermen los brazos. Este sedal no se cansa nunca.|¡Salta! Baja la caña.|¡Tira! Deja de recoger, levanta la caña y aguanta.|¡Tira! Suelta el carrete.
+|Descansa. Suelta el stick izquierdo mientras giras el derecho, y vuelve a tirar.|Descansa. Recoge parejo, sin parar.|Descansa. Baja la caña mientra
+s recoges y vuelve a levantarla.|Descansa. Mantén pulsado y recoge.|Movió la cola despacio y volvió a lo hondo.|¡De la nasa salió una mano blanca! S
+e sentó detrás.|Está vacía. Había que esperar a la mañana.|Se sentó detrás.|Cruzamos la mirada. Una ventana quedó vacía.|El huésped de la ventana vací
+a viene andando hacia aquí.|«Antes cruzamos la mirada, ¿verdad?» Está de pie ante la tienda.|Las ventanas se apagan una a una. Queda un sitio libre. E
+n él cuelga mi sombrero de paja.|{0}: molesta menos|A los huéspedes no les gusta|Cebo de la zona. {0}|Les gusta a: {0}|De todo un poco, a veces|Atra
+e peces pequeños. Lo raro no lo toca|Reloj de péndulo|El tiempo corre bajo el agua.|Tic, tac. El sedal cuenta los segundos.|¡Un reloj de péndulo! Aú
+n anda. Ni bajo el agua se paró una sola vez.|Salió del pueblo hundido. Siempre marca las nueve y cuarto de la noche.|Tinaja de doenjang|Cuanto más su
+be, menos pesa.|Glup. Cuanto más sube, menos pesa.|¡Una tinaja de doenjang, pasta de soja! Abrí la tapa. …Aún está rica. Los peces acuden al olor.|Nad
+ie sabe cuántos años tiene esa pasta. El tendero la probó con el dedo y cerró los ojos.|La luna|No pesa.|No pesa nada. Pero la punta del sedal brilla.
+|Saqué la luna. No su reflejo: la luna de verdad. La abracé un buen rato y la lancé al cielo.|Al abrazarla, está tibia. De noche hay que devolverla.|P
+ortón|Se abre y se cierra.|Ñiiic. En la punta del sedal se abre y se cierra una puerta.|Subió una hoja entera de portón. Por dentro tiene marcas de go
+lpes.|El portón del pueblo hundido. Si lo dejas de pie, cada noche amanece un poco abierto.|Balsa|Rueda como un tronco.|Rueda. Es algo muy largo y red
+ondo.|¡Subió una balsa entera! El brasero sigue encendido. El balsero se ríe y me regala un salmón.|Balsa de troncos del monte Paektu, río abajo. En e
+l brasero se asaban papas.|Pulpo en su vasija|Si tiro, se aferra. Si paro, suelta.|Cuanto más tiro, más se pega. Si paro un poco, afloja.|En la vasij
+a antigua vive un pulpo. Dice que la vasija no la da. A cambio, me pasa una dorada.|Vive en una casa de dos mil años. Si lo miras, cierra la tapa.|Gai
+ta|Respira y luego llora.|Buuu. El sedal respira.|¡Una gaita! Mientras escurre, toca sola una canción entera. Nessie escucha a lo lejos.|El farero dic
+e que era de su abuelo. Los días de lluvia llora sola.|Bola de fuego del naga|No se hunde. Sube.|El sedal viene al revés. Algo sube.|Una bola de fueg
+o roja sale del agua y sube al cielo sin ruido. Una, dos, tres. La señora junta las manos.|Dicen que salen del río la noche de luna llena en que acaba
+n las lluvias. No queman.|Gato de piedra|Ronronea.|Rrrr. El sedal tiembla parejo. No da miedo.|Un gato tallado en piedra. Aún ronronea en mis manos. I
+rá a un museo.|Durmió unos tres mil años en el fondo del río. En el museo también cambia un poco de sitio cada noche.|Llama andina de oro|Pequeña, per
+o muy pesada.|Es pequeña. Pero no hay quien la mueva.|Una llama andina de oro, como un dedo de larga. Fue una ofrenda al lago. El niño y yo la devolvi
+mos al agua.|Un regalo de los antiguos al lago. Solo guardé la foto.|Almeja gigante|Muerde cada vez que recojo.|Si recojo, muerde. Poco a poco, con pa
+ciencia.|¡Una almeja del tamaño de una puerta! Por dentro brilla azul. Le hice cosquillas y escupió el anzuelo.|Tendrá unos cien años. No muerde a la
+s personas. A los anzuelos, sí.|Muda de la gran serpiente|No se acaba nunca.|No pesa. Pero por más que recojo, sigue viniendo.|Es una muda de piel. Má
+s larga que la barca. …¿Y la dueña dónde está?|Largo: cuatro barcas. Esa noche, el barquero no remó.|Colmillo de mamut|Está clavado en el hielo. Levan
+ta la caña y rómpelo.|Está clavado. Levanta la caña y aguanta.|¡Un colmillo de mamut! Se atascó en el agujero del hielo. Lo sacamos entre el abuel
+o y yo.|De alguien que andaba por este hielo hace diez mil años. El abuelo lo quiere de perchero.|Cangrejo real|Pellizca de lado, de dos en dos.|Clac
+, clac. Va de lado. Pellizca de dos en dos.|¡Un cangrejo que, estirado, es más grande que yo! El capitán sacó la olla. El cangrejo la pellizcó y huyó
+. Con la olla.|Aún lleva la olla colgada de la pinza izquierda.|Trompeta|Del sedal sale una melodía.|Es una melodía. Alguien toca en la punta del seda
+l.|¡Una trompeta! El viejo músico le sacude el agua y toca una pieza. En la niebla, desde un barco, aplauden.|Lleva un nombre grabado por dentro. Es d
+e la orquesta de aquel barco, de hace cien años.|Aún no me han pescado.|Dicen que me midieron y me soltaron. Quién me midió, no lo sé.|Anzuelo caído d
+el cielo|Mira arriba.|Me hice pasar por huésped y arriba cortaron el sedal. El cebo: un bocado cortado por papá.|Sigue viniendo.|Sigue. ¿Pero cuánto m
+ide esto?|Crac. El hielo cedió un poco. Baja la caña y levántala otra vez.|¡Salió! Ahora, recoge.|Estilo Manet|Estilo Renoir|Estilo Monet|Estilo Van G
+ogh|Estilo Seurat|Estilo Rousseau|Estilo Friedrich|Estilo Turner|Cavar|Atrapar|Entrar|Nasa|Hablar|Agarrar|Pescar|Engodo|Echar agua|Pulsar|El barquer
+o fantasma|Modo pintor: apagar|Modo pintor: encender|Quitar sonido|Poner sonido|Libro de peces {0}/{1} · Sellos {2}/{3} · Rarezas {4}/{5} · Historia
+s {6}/{7} · Consejos {8}/{9}|Solo acude al engodo con luciérnaga.|También vive en lo hondo.|Solo acude al engodo con torta de sésamo.{0}|{0} en adelan
+te.|Cebo favorito: {0}.{1}|Vive en lo hondo. Hace falta traje de buzo.|Capturas: {0} · Mayor: {1} cm · Cesta {2}|{0} · Capturas: {1} · Mayor: {2} cm|S
+olo acude al engodo.|Vive aquí: {0}.{1}|Vive en el lago Ness. Encuentros: {0}. Nadie pudo medirla.|La gran sombra del lago Ness. Si el sedal tira lent
+o y muy fuerte, aguanta.|El primer lago|En alguna parte|Aún no conozco esta historia. De día, mira por la orilla.|Te lo cuenta el tendero.|{0} mon.|Co
+mprado|mon.|Gratis|¿Es un pez lo que hay en la punta del sedal? Averígualo antes de sacarlo.|Desde el principio|Desde el principio (X)|Cruceta: anda
+r y elegir · A: agarrar, lanzar, clavar · Stick izquierdo: tirar · Girar stick derecho: recoger · X: cortar · B: refugio · Y: libro · Botón Vista: mod
+o pintor|← →: andar y elegir cebo · Espacio: agarrar, lanzar, recoger · En la lucha, ←: levantar la caña · X: cortar · C: refugio · B: libro · P: mod
+o pintor · M: sonido|Capturas: {0} · Profundidad: {1} m|· Botellas {0}|· Azuki {0}|· Torta {0}|{0} · Monedas: {1}{2}{3}{4}⏎Lombriz {5} · Frambuesa {6
+} · Luciérnaga {7}|Captura|Cesta|Enredos|Huéspedes|· Campanilla|{0}{1}⏎{2} {3}/{4} · {5} {6}/{7}{8}|Sujetar|Comer|Tirar|Seguir|Lanzar|Recoger|Siguient
+e|Subir|Pinchar|Stick derecho|Engodo {0}|Stick izquierdo: levantar la caña|Mueve a ◀ para tirar|◀ Desliza aquí: levantar la caña|←: levantar la caña|{
+0}⏎×{1}|¡Saca sus últimas fuerzas a mis pies! Levanta la caña y aguanta.|¡Se lanza al fondo! Levanta la caña y aguanta.|¡Salta! Baja la caña.|Con la c
+aña en alto, el anzuelo se aflojó. Cuando salte, bájala.|Día 1|Día 2|Día 3|Día 4|Viaje por el mundo|Lombriz|Le gusta a casi todo|Frambuesa|Peces peque
+ños. A los huéspedes no les gusta|Siluros y percas mandarín. A los huéspedes también les gusta|Azuki|Los huéspedes lo detestan. Pican peces pequeños|C
+acho pálido|Bitterling|Medaka|Piscardo|Locha|Gobio|Eperlano|Bagre amarillo|Carpín|Carpa|Siluro|Perca mandarín|Anguila|Carpa lunar|Marlín rayado|Tiburó
+n|Ballena|El Señor de estas aguas|Viene la cuarta noche, cuando la cesta pesa. Hay que hallar todas las pistas o lanzar engodo de luciérnaga.|Lenok|Pe
+rca mandarín dorada|Rape|Esturión|Tiró siempre con la misma fuerza. No se cansaba.|Tiró con el mismo ritmo, como un reloj.|Solté y se acercó por su cu
+enta.|Solo tiraba cuando yo recogía. Me estaba imitando.|Un pez extra|Picada muy rápida|Peces grandes|Menos fantasmas|Sésamo|Peces raros|Puntera sensi
+ble|Marca el primer tirón|Sedal resistente|Aguanta tirones|Carrete suave|Recoge más rápido|La fuerza que se agota|Un pez, cuanto más tira, más se cans
+a. Si el temblor va bajando, es un pez.|Soltar un momento|Si dudas, suelta un momento. El pez huye. El huésped se acerca solo.|Ritmo de reloj|Si desca
+nsa puntual como un reloj, corta. Lo vivo va a destiempo.|Pies y sombra|Si alguien llega de noche, no mires la cara, mira el suelo. Solo es persona s
+i tiene pies y sombra.|El carácter del cebo|La frambuesa no les gusta a los huéspedes. La luciérnaga les gusta a los peces grandes, y a los huéspede
+s también.|Los ingredientes del engodo|Con luciérnaga vienen los grandes; con torta de sésamo, los raros. Sin engodo, no pica ninguno.|Lo que imita|Ha
+y uno que solo tira cuando tú recoges. Si sueltas, se calma. Ese, córtalo.|El niño del zapato|Le encontré su zapato de goma perdido.|Oye… ¿no viste m
+i zapato de goma?|Lo perdí allá lejos, en la orilla. Estará a la derecha del todo.|Mi zapato debe de estar en la orilla, a la derecha del todo.|¡Lo en
+contraste! ¡Mi zapato!|Te cuento un secreto. Los peces se cansan. Nosotros no.|Toma esta campanilla. Cuando vaya a sentarse el tercer huésped, sonará.
+|El abuelo de la cuchara|Saqué su cuchara de latón del lago.|Muchacho, se me cayó al lago la cuchara de latón.|Si pica algo pesado que tira sin descan
+so, no cortes. Recoge hasta el final, por favor.|Algo pesado, sin descanso. Esa es mi cuchara.|Pasa, pasa. Si me traes botellas vacías, te las compro.
+|Botellas vacías: {0}. Te doy {1} monedas. ¿Qué necesitas?|¿Qué tal anoche? Los peces te los compro yo.|Vender peces|Peces: {0} · Monedas: {1}|No ha
+y peces que vender|Consejo de pesca|Volver a oírlos|Oídos: {0}/{1}|A la venta desde el {0}|Está en el agua|Llena al día siguiente|Traje de buzo|Pece
+s caros del fondo|Volver a la orilla|{0} ×{1}|Ahuyenta fantasmas. Tienes: {0}|Tienes: {0}|Para engodo. Tienes: {0}|Trae lo que pesques de noche y te l
+o pago bien.|¡Ahí van tus monedas: {0}! Lo mejor: {1}, {2} cm.|Eso aún no llegó. Vuelve el {0}.|Eso ya te lo monté.|Con uno te basta.|Te faltan moneda
+s: {0}. Busca más botellas vacías.|Échala junto al muelle y sácala mañana de día. Si la sacas de noche, estará vacía.|Entra por la punta del muelle. S
+i huye, es un pez. Si se acerca… huye tú.|Ya te monté esto: {0}. Pruébalo esta noche.|Torta de sésamo. Mézclala en el engodo, en la mesa de al lado. V
+endrán los raros.|Aquí tienes: {0}.|Noche|Medianoche|Madrugada|{0} min|{0}, {1} h{2}|En casa tenemos un restaurante de pescado junto al mar. Me bast
+a una escama para saber qué pez es.|Dicen que en este lago vive un pez que nadie ha pescado. Cuatro días de pesca y a casa.|No fue un sueño. Tengo mar
+cas de dedos en el tobillo.|Iré a ver al tendero del que habló el barquero.|Perdona el susto. Si no lo hago así, nadie me escucha.|Lo que acabas de ve
+r es nuestro pueblo. En otros tiempos, ninguno era tan rico.|El Señor de estas aguas nos traía los peces. Para nosotros era un dios.|Pero un día de ba
+nquete pasó algo que nunca debió pasar.|El dios se enfureció y, en una sola noche, el agua cubrió el pueblo.|Yo estaba fuera, en la barca, y no vi l
+o que pasó. Por eso sigo sin poder irme.|Busca al tendero. Es descendiente mío. Averigua con él qué pasó aquel día.|¿El barquero fantasma? …Es un ante
+pasado mío. Dicen que fue el único que se salvó.|Quiere que averigüemos por qué se hundió el pueblo.|Llevo toda la vida preguntándomelo. Vamos. Bajó e
+l agua y asoman tres cosas antiguas. Busca donde brille.|Estela rota|Es una estela. "Celebramos un gran banquete. Serviremos un pez raro como no hay o
+tro en el mundo."|¿Un pez como no hay otro? ¿Cuál sería?|Escama enorme|Una escama como la palma de mi mano. Pero solo tiene una línea.|Lo aprendí en e
 l restaurante: las líneas de la escama son los años. Tan grande, y aún era una cría.|Cuchillo oxidado|El cuchillo del banquete. El mango está lleno d
 e nombres. Son los de todo el pueblo.|No fue cosa de una sola persona.|Ahora lo entiendo. Lo que sirvieron en el banquete fue la cría del Señor de est
 as aguas.|Para ser aún más ricos, mataron a la cría del dios que les daba de comer.|Por eso el Señor sigue sin irse de este lago.|Vendrá esta noche. S

@@ -2,8 +2,14 @@
 import { ease } from './ease.js';
 const LEAST = 45, BEAT = 160;   // 이보다 짧으면 휴대폰의 모터가 돌기 전에 끝난다, 이어지는 떨림의 한 박 (ms)
 const padOf = () => (document.body.dataset.by === 'touch' ? null : [...navigator.getGamepads()].find((p) => p?.vibrationActuator)?.vibrationActuator);
+// 안드로이드 13부터 1초 이하의 웹 진동은 터치 진동으로 쳐서, 휴대폰에서 터치 진동을 꺼 두면 버려진다.
+// 그래서 1초 넘게 떨라고 하고 제때 끊는다. 그러면 미디어 진동으로 다룬다. 끊지 못해도 LONG에서 멈춘다
+const LONG = 1100; let off = 0;
 // 한 번이라도 누른 뒤라야 떨 수 있다. 눌렀는지 알려 주지 않는 브라우저에서는 그냥 해 본다
-const phone = (v) => !!navigator.vibrate && navigator.userActivation?.hasBeenActive !== false && navigator.vibrate(v);
+function phone(ms) {
+  if (!navigator.vibrate || navigator.userActivation?.hasBeenActive === false || !navigator.vibrate(LONG)) return false;
+  clearTimeout(off); off = setTimeout(() => navigator.vibrate(0), ms); return true;
+}
 let until = 0, beat = 0;   // until: 한 번 치는 진동이 끝나는 때. 그동안은 이어지는 떨림이 덮지 않는다
 export function rumble(ms, strong, weak, long) {
   if (!ease.buzz) return;
@@ -23,6 +29,7 @@ export function hum(v) {
 // 진동 해 보기: 길게 두 번. 돌려주는 것은 화면에 적을 말
 export function tryBuzz() {
   if (/iPhone|iPad|iPod/.test(navigator.userAgent)) return '아이폰은 웹에서 진동을 쓸 수 없다.';
-  if (!navigator.vibrate || !phone([350, 150, 350])) return '이 브라우저는 진동을 쓸 수 없다. 크롬에서 열어 보자.';
-  until = performance.now() + 900; return '안 떨리면 무음 모드와 방해 금지를 끄고, 휴대폰 설정에서 진동을 켜자.';
+  if (/Firefox/.test(navigator.userAgent) || !phone(350)) return '이 브라우저는 진동을 쓸 수 없다. 크롬에서 열어 보자.';
+  setTimeout(() => phone(350), 500); until = performance.now() + 900;
+  return '안 떨리면 무음과 절전을 끄고, 휴대폰 설정의 진동 세기에서 미디어와 시스템을 올리자.';
 }
