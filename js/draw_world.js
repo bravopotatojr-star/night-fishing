@@ -1,4 +1,5 @@
 // 세계 여행지의 풍경: 하늘 끝의 빛, 먼 산과 집, 나무, 명물, 물빛. 밤하늘과 호수 위에 덧그린다
+import { painted } from './paint.js';
 import { put, shown, strip, wide } from './art.js';
 import { box, circ, fade, glow, oval, seedy, slab } from './shapes.js';
 import { mist } from './scene.js';
@@ -115,6 +116,7 @@ const SCENE = {
 // M.place 그곳, M.rain() 메콩강에 소나기가 오는가
 // bare: 하늘 끝의 빛과 먼 풍경, 물빛만. 나머지는 자리(stage_*.js)가 그린다
 export function backdrop(g, M, { w, h, wy, k, time, dim, bare = false }) {
+  if (painted()) { if (!bare && dim < 1) box(g, -20, 0, w + 40, h + 20, `rgba(2,4,12,${(1 - dim) * 0.5})`); return; }   // 화가의 그림에 먼 풍경이 다 있다
   const id = M.place.id, [sky, top, low, deep] = TONE[id], view = 'v_' + id, size = wide(view), tile = Math.max(w * 0.6, wy * 0.4 * size),
     tall = tile / size;
   fade(g, -20, wy - 190 * k, w + 40, 130 * k, `rgba(${sky},0)`, `rgba(${sky},.96)`); box(g, -20, wy - 61 * k, w + 40, 63 * k, `rgba(${sky},.96)`);

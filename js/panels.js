@@ -1,5 +1,6 @@
 // 글자와 단추: 상태를 읽어 화면의 글자판에 옮긴다. 물고기 사전도 여기서 만든다
 import { hourWord } from './sky.js';
+import { artist, flip, isOn } from './paint.js';
 import { ASKS, BAITS, DAYS, FISH, SEATS_MAX, TIPS } from './rules.js';
 import { has, hear, shown, swim, wide } from './art.js';
 import { wear } from './stage.js';
@@ -24,6 +25,9 @@ const GOODS = { sell: 'coins', tip: 'scroll', trap: 'tong', suit: 'helmet', leav
 export function makePanels() {
   let open = false, scroll = 0, face = '';
   let ring = -1;
+  const label = () => { for (const id of ['brush', 'brush2']) $(id).textContent = isOn() ? '화가 모드 끄기' : '화가 모드 켜기'; };
+  const turn = () => { flip(); label(); }; label();
+  for (const id of ['brush', 'brush2']) $(id).addEventListener('click', (e) => { if (e.detail) turn(); });
   function pic(draw) {
     const c = document.createElement('canvas'); c.width = 264; c.height = 140;
     const g = c.getContext('2d'); g.scale(2, 2); g.imageSmoothingQuality = 'high'; draw(g); return c;
@@ -94,15 +98,16 @@ export function makePanels() {
   }
   function title(S) {
     put('head', '밤낚시'); put('line', '줄 끝에 있는 것이 물고기인지 아닌지, 끌어올리기 전에 알아내자.');
-    put('ok', S.goOn()); see('again', S.canGoOn());
+    put('ok', S.goOn()); see('again', S.canGoOn()); see('brush', true);
     see('keys', !matchMedia('(pointer: coarse)').matches);
     put('again', matchMedia('(pointer: coarse)').matches ? '처음부터' : '처음부터 (X)');
-    put('keys', [...navigator.getGamepads()].some(Boolean) ? '십자키 걷기와 고르기 · A 줍기, 던지기, 챔질 · 오른쪽 스틱 돌려서 감기 · X 끊기 · B 텐트 · Y 사전'
-      : '← → 걷기와 미끼 고르기 · 스페이스 줍기, 던지기, 감기 · X 끊기 · C 텐트 · B 사전');
+    put('keys', [...navigator.getGamepads()].some(Boolean) ? '십자키 걷기와 고르기 · A 줍기, 던지기, 챔질 · 오른쪽 스틱 돌려서 감기 · X 끊기 · B 텐트 · Y 사전 · 보기 단추 화가 모드'
+      : '← → 걷기와 미끼 고르기 · 스페이스 줍기, 던지기, 감기 · X 끊기 · C 텐트 · B 사전 · P 화가 모드');
   }
   // 그림이 늦게 오면 사전과 얼굴과 물건을 다시 채운다
   hear((n) => { face = ''; if (n && n !== 'far') return; open = false; for (let i = 0; i < 13; i++) $('buy' + i).dataset.s = ''; });
   return {
+    turn,
     show(S) {
       const M = S.M, play = S.phase === 'play', day = play && M.kind === 'day', night = play && M.kind === 'night', dive = play && M.kind === 'dive',
         trip = play && M.kind === 'trip', deep = trip || (play && M.kind === 'deep');
@@ -113,7 +118,7 @@ export function makePanels() {
       put('hud', !play || store || deep ? '' : dive ? under() : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
         S.bag.bottles}` : ''}${M.baits[3] ? ` · 팥알 ${M.baits[3]}` : ''}${S.bag.cake ? ` · 깻묵 ${
           S.bag.cake}` : ''}\n지렁이 ${M.baits[0]} 산딸기 ${M.baits[1]} 반딧불이 ${M.baits[2]}`
-        : `${hourWord(M)}\n바구니 ${M.kg}/${M.need}근 · 손님 ${M.seats}/${SEATS_MAX}${S.bag.bell ? ' · 방울' : ''}`);
+        : `${hourWord(M)}${artist() && ` · ${artist()}`}\n바구니 ${M.kg}/${M.need}근 · 손님 ${M.seats}/${SEATS_MAX}${S.bag.bell ? ' · 방울' : ''}`);
       put('msg', night ? M.msg : ''); put('cap', play && !store && S.cap ? S.cap.text : '');
       see('talk', talk, 'flex'); if (talk) { const l = M.talk.lines[M.talk.i], two = Array.isArray(l); put('who', two ? l[0] : M.talk.who); put('said',
         two ? l[1] : l); speak($('who').textContent, M.to); }
@@ -137,7 +142,7 @@ export function makePanels() {
       see('bookBtn', S.phase === 'title' || (day && !talk && !store && !M.dough) || (idle && !M.visitor));
       const p = S.panel;
       see('panel', !!p || S.phase === 'title', 'flex'); $('panel').classList.toggle('title', !p);
-      if (p) { put('head', p.head); put('line', p.line); put('ok', p.ok); see('again', false); see('keys', false);
+      if (p) { put('head', p.head); put('line', p.line); put('ok', p.ok); see('again', false); see('keys', false); see('brush', false);
         } else if (S.phase === 'title') title(S);
       const book = S.phase === 'book';
       see('book', book, 'flex');

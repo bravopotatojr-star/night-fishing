@@ -2,6 +2,7 @@
 import { cover, loaded, strip } from './art.js';
 import { moonlight, moonShade, theMoon } from './moon.js';
 import { moonPath, sky } from './sky.js';
+import { painted, paintLake, paintMoon, paintSky } from './paint.js';
 import { box, circ, fade, glow, mix, oval, put, rgb, seedy, slab } from './shapes.js';
 
 const SUN = [[255, 238, 176], [255, 128, 62]];
@@ -57,15 +58,17 @@ function moonNow(r) {
 }
 const moonSize = (w, h, wy) => (h > w ? w * 0.23 : Math.min(w * 0.2, wy * 0.42));
 export function nightSky(g, w, h, wy, k, time, dim, high = 0, home = true) {   // home이 아니면 우리 호숫가의 나무를 빼고 가운데 하늘만 쓴다
-  const tall = h > w, top = high || (tall ? h * 0.24 : Math.max(wy * 0.26, 40 * k)), { x: mx, y: my, up } = moonPath(w, top, high || wy * (tall ? 0.78 : 0.68)),
-    r = moonSize(w, h, wy), ml = moonlight() * (0.35 + 0.65 * up), day = sky.dawn;   // 세로 화면에서는 달을 글 아래에 둔다
-  if (home) cover(g, 'night', -20, 0, w + 40, wy + 3, 0.5, 1); else cover(g, 'night', -20, 0, w + 40, wy + 3, 0.52, 0.35, 1.9);
-  box(g, -20, 0, w + 40, wy + 3, `rgba(3,6,16,${(1 - ml) * 0.55})`);   // 달이 없을수록 하늘이 어둡다
-  for (let i = 0; i < 30; i++) circ(g, ((seedy(i) + sky.p * 0.45) % 1) * w, seedy(i + 70) * wy * 0.6, 0.6 + seedy(i + 140) * 1.1,
+  const tall = h > w, top = high || (tall ? h * 0.24 : Math.max(wy * 0.26, 40 * k)), art = painted(), r = moonSize(w, h, wy) * (art ? 0.72 : 1),
+    { x: mx, y: my, up } = art && !high ? paintMoon(w, h, wy, r) : moonPath(w, top, high || wy * (tall ? 0.78 : 0.68)),   // 세로 화면에서는 달을 글 아래에 둔다
+    ml = moonlight() * (0.35 + 0.65 * up), day = sky.dawn;
+  if (art) paintSky(g, w, h, wy); else if (home) cover(g, 'night', -20, 0, w + 40, wy + 3, 0.5, 1);
+    else cover(g, 'night', -20, 0, w + 40, wy + 3, 0.52, 0.35, 1.9);
+  box(g, -20, 0, w + 40, wy + 3, `rgba(3,6,16,${(1 - ml) * (art ? 0.34 : 0.55)})`);   // 달이 없을수록 하늘이 어둡다
+  for (let i = 0; i < (art ? 0 : 30); i++) circ(g, ((seedy(i) + sky.p * 0.45) % 1) * w, seedy(i + 70) * wy * 0.6, 0.6 + seedy(i + 140) * 1.1,
     `rgba(220,232,255,${(0.2 + 0.5 * Math.abs(Math.sin(time * 0.7 + i))) * dim * (1 - day)})`);
   glow(g, mx, my, r * 2.1, '170,200,240', 0.46 * dim * ml);
   g.globalAlpha = (0.35 + 0.6 * dim) * up * (1 - day * 0.55); g.drawImage(moonNow(r), mx - r, my - r, r * 2, r * 2); g.globalAlpha = 1;
-  for (let i = 0; i < 3; i++) {   // 달을 스치는 구름
+  for (let i = 0; i < (art ? 0 : 3); i++) {   // 달을 스치는 구름
     const x = ((i * w * 0.5 + time * (5 + i * 3)) % (w * 1.5)) - w * 0.25; g.save(); g.translate(x, my + (i - 1) * r * 0.34); g.scale(1, 0.12);
     glow(g, 0, 0, w * 0.2, '26,38,60', 0.85); g.restore();
   }
@@ -84,10 +87,11 @@ function warm(g, w, y, h, dim, wet) {
   g.globalCompositeOperation = 'source-over';
 }
 export function nightLake(g, w, h, wy, k, time, dim, lx, home = true) {   // home: 잠긴 마을이 있는 우리 호수
-  const { x: mx, up } = moonPath(w, 0, 1), r = moonSize(w, h, wy) * 0.4, ml = moonlight() * up * (1 - sky.dawn * 0.5);
-  cover(g, 'water', -20, wy, w + 40, h - wy + 20, 0.5, 0, 1.06);
-  g.globalAlpha = 0.34; cover(g, 'water', -20, wy, w + 40, h - wy + 20, 0.5 + Math.sin(time * 0.35) * 0.45, 0, 1.12); g.globalAlpha = 1;
-  fade(g, -20, wy, w + 40, 34 * k, 'rgba(96,130,160,.42)', 'rgba(60,90,120,0)');
+  const art = painted(), r = moonSize(w, h, wy) * 0.4, { x: mx, up } = art ? paintMoon(w, h, wy, r) : moonPath(w, 0, 1),
+    ml = moonlight() * up * (1 - sky.dawn * 0.5);
+  if (art) { paintLake(g, w, h, wy, time); home = false; } else cover(g, 'water', -20, wy, w + 40, h - wy + 20, 0.5, 0, 1.06);
+  if (!art) { g.globalAlpha = 0.34; cover(g, 'water', -20, wy, w + 40, h - wy + 20, 0.5 + Math.sin(time * 0.35) * 0.45, 0, 1.12); g.globalAlpha = 1; }
+  fade(g, -20, wy, w + 40, 34 * k, art ? 'rgba(96,130,160,.12)' : 'rgba(96,130,160,.42)', 'rgba(60,90,120,0)');
   if (home) sunk(g, 'roof2', w * 0.58, wy + 9 * k, 52 * k, 0.55, { time, a: 0.82, rot: 0.06 });
   if (home) sunk(g, 'roof1', w * 0.72, wy + 13 * k, 74 * k, 0.56, { time, a: 0.95, lit: 0.55 * dim * (0.5 + 0.5 * Math.sin(time * 0.6)) });
   for (let i = 0; i < 15; i++) {   // 달빛과 등불이 물에 비친 길

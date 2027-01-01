@@ -20,7 +20,8 @@ export const ready = new Promise((done) => {
     bytes = new Uint8Array(all); let first = null;
     const more = (v) => { bytes.set(v.subarray(0, all - got), got); got += v.length;
       if (!first && got >= SHEETS.far[0] + SHEETS.far[1]) { asked.add('far'); first = Promise.all([unfold(''), unfold('far')]).then(() => done(true)); } };
-    if (r.body) for (const q = r.body.getReader(); ;) { const { done: end, value } = await q.read(); if (end) break; more(value); }
+    if (r.body) for (const q = r.body.getReader(); ;) { const { done: end, value } = await q.read(); if (end) break; more(value);
+      if (got >= all) { q.cancel().catch(() => {}); break; } }   // 뒤에 이어진 화가 모드의 그림은 받지 않는다
     else more(new Uint8Array(await r.arrayBuffer()));
     await first;
   })().catch(() => done(false));

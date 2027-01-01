@@ -81,6 +81,7 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #panel p{font-size:18px;line-height:1.6;max-width:520px;font-weight:bold}
 #panel button{min-width:220px;height:62px;font-size:21px}
 #panel #again{height:48px;min-width:170px;font-size:16px;color:#d5cdb9}
+#panel #brush,#brush2{height:48px;min-width:170px;padding:0 16px;font-size:16px;color:#cfe3ea}
 #panel #keys{font-size:15px;max-width:680px}
 #panel.title{background:none;align-items:flex-start;padding:20px 4vw}
 .title #sheet{width:min(37vw,560px);padding:0;border:0;border-image:none;background:none;color:#f0e6cf;text-shadow:0 1px 3px #000,0 0 8px #000;filter:none}

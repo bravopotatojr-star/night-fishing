@@ -26,7 +26,8 @@ function spin(x = 0, y = 0) {
   stick.v += (d / dt - stick.v) * (1 - Math.exp(-dt / EASE));
   return Math.abs(stick.run) < 1.2 ? 0 : Math.min(1, Math.abs(stick.v) / SPIN);
 }
-export function listen({ press, letGo, side, menu, crank }) {
+export function listen({ press, letGo, side, menu, crank, paint }) {
+  addEventListener('keydown', (e) => { if (e.code === 'KeyP' && !e.repeat) paint(); });
   const rod = makeStick(press), cut = { id: null, x: 0, y: 0 };   // cut: 끊기를 누르고 있는 손가락
   if (matchMedia('(pointer: coarse)').matches) by('touch');
   addEventListener('keydown', (e) => { const k = KEYS[e.code]; if (!k) return; e.preventDefault(); by('key'); if (!e.repeat) press(k, true); });
@@ -69,7 +70,8 @@ export function listen({ press, letGo, side, menu, crank }) {
   return function poll() {
     const p = [...navigator.getGamepads()].find(Boolean);
     if (!p) { crank(0, 0, false); return; }
-    const now = {}, wind = spin(p.axes[2], p.axes[3]);
+    const now = {}, wind = spin(p.axes[2], p.axes[3]), view = !!p.buttons[8]?.pressed;
+    if (view && !was.view) paint(); was.view = view;
     for (const [i, k] of Object.entries(PAD)) now[k] ||= p.buttons[i]?.pressed;
     if (p.axes[0] < -0.4) now.left = true;
     if (p.axes[0] > 0.4) now.right = true;

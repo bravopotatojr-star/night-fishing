@@ -9,6 +9,7 @@ import { drawTrip } from './draw_trip.js';
 import { makeFx } from './fx.js';
 import { hands, nightLake, nightSky, mist, reeds, vignette } from './scene.js';
 import { doll } from './doll.js';
+import { brush, painted } from './paint.js';
 import { ease, glow, guest, put, tent } from './shapes.js';
 
 export function makeView() {
@@ -20,7 +21,7 @@ export function makeView() {
     const tall = w < h * 1.1, wy = Math.round(h * (tall ? 0.8 : 0.74)), c = Math.max(1.5, Math.min(w / (tall ? 190 : 350), h / (tall ? 330 : 190))),
       x = w * (tall ? 0.5 : 0.71), k = Math.max(1, Math.min(1.6, h / 560)), tip = x + 58 * c;
     nightSky(g, w, h, wy, k, time, 1, tall ? h * 0.56 : 0); nightLake(g, w, h, wy, k, time, 1, tip); hands(g, w, h, wy, k * 1.2, time, 5);
-    put(g, 'dead1', w * 0.01, wy + 16 * k, h * 0.62); if (!tall) put(g, 'dead1', w * 0.99, wy + 16 * k, h * 0.56, { flip: true });
+    if (!painted()) put(g, 'dead1', w * 0.01, wy + 16 * k, h * 0.62); if (!tall && !painted()) put(g, 'dead1', w * 0.99, wy + 16 * k, h * 0.56, { flip: true });
     mist(g, w, wy, k, time, 0.13);
     glow(g, tip, wy - 20 * c, Math.min(w, h) * 0.62 * (1 + Math.sin(time * 7) * 0.015), '255,170,80', 0.5);
     pier(g, w, h, wy, c, tip); lantern(g, tip, wy, c, false, time);
@@ -46,6 +47,7 @@ export function makeView() {
     if (S.phase === 'play' && S.freeze <= 0) fx.step(dt, S.M.kind === 'night' ? S.M.tension : 0);
     const z = 1 + Math.min(1, fx.punch) * 0.022;   // 맞는 순간 화면이 살짝 다가온다
     g.setTransform(q * z, 0, 0, q * z, (Math.sin(time * 90) * 14 * S.shake - (z - 1) * w / 2) * q, -(z - 1) * h / 2 * q);
+    brush(!S.M ? 'home' : S.M.kind === 'night' ? S.M.place?.id || 'home' : null);
     if (!S.M) title(w, h);
     else meX = S.M.kind === 'trip' ? drawTrip(g, S, w, h, time) : S.M.kind === 'deep' ? drawDeep(g, S, w, h, time,
       fx) : S.M.kind === 'dive' ? drawDive(g, S, w, h, time,

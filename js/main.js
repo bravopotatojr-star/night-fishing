@@ -19,6 +19,7 @@ let isReady = false, last = 0;
 if (test) hook({ game, muted, isReady: () => isReady });
 const view = makeView(), panels = makePanels();
 const poll = listen({
+  paint: panels.turn,
   press: game.press, letGo: game.letGo, crank: game.crank, menu: () => S.phase === 'book' || !!S.M?.shop,
   side: (x) => (S.phase === 'play' && S.M.kind !== 'night' && !S.M.talk ? (x < view.meX() ? 'left' : 'right') : 'a'),
 });
@@ -48,7 +49,6 @@ function frame(t) {
   if (S.phase === 'play' && S.M.hum) hum(S.M.hum());
   sound.mood(mood(), hush());
   sound.strain(S.phase === 'play' && S.M.kind === 'night' && S.M.sub === 'fight' && S.M.hide === 0 ? S.M.tension : 0);
-  isReady = true;
   requestAnimationFrame(frame);
 }
 // 그림이 다 올 때까지 어두운 화면으로 덮고 게임도 시작하지 않는다. 그림 없는 모습은 보이지 않는다
@@ -57,5 +57,5 @@ document.getElementById('reload').addEventListener('click', () => location.reloa
 dressed.catch(() => false).then((ok) => {
   clearInterval(bar);
   if (!ok) { load.className = 'bad'; document.getElementById('loadWord').textContent = '그림을 불러오지 못했다. 인터넷을 확인하자.'; return; }
-  requestAnimationFrame((t) => { frame(t); requestAnimationFrame(() => { load.className = 'off'; }); });
+  requestAnimationFrame((t) => { frame(t); requestAnimationFrame(() => { load.className = 'off'; isReady = true; }); });
 });

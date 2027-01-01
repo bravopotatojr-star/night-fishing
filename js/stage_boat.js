@@ -1,4 +1,5 @@
 // 미시시피강: 낡은 집배의 현관. 지붕과 기둥이 틀이 되고, 안개 속으로 증기선의 창이 지나간다. 걸어오는 이의 발과 그림자가 보이게 마루를 밝게 둔다
+import { painted } from './paint.js';
 import { put, strip, wide } from './art.js';
 import { backdrop } from './draw_world.js';
 import { mist, nightLake, nightSky } from './scene.js';
@@ -18,7 +19,7 @@ export const BOAT = {
     nightSky(g, w, h, wy, k, time, dim, 0, false); nightLake(g, w, h, wy, k, time, dim, lamp[0], false);
     backdrop(g, M, { w, h, wy, k, time, dim: 1, bare: true });
     if (P.show) arrival(g, P); else passing(g, P);
-    const hgt = Math.min(wy * 0.94, 330 * k); if (!P.show) put(g, 'cypress', w * 0.97, wy + 30 * k, hgt, { flip: true,
+    const hgt = Math.min(wy * 0.94, 330 * k); if (!P.show && !painted()) put(g, 'cypress', w * 0.97, wy + 30 * k, hgt, { flip: true,
       rot: Math.sin(time * 0.4) * 0.005 });
     mist(g, w, wy + 12 * k, k, time, 0.34); mist(g, w, wy + 70 * k, k * 1.3, time * 0.7 + 20, 0.16);
     if (dim < 1) box(g, -20, 0, w + 40, h + 20, `rgba(2,4,12,${(1 - dim) * 0.5})`);
