@@ -60,13 +60,14 @@ export function layout(w, h, sel, home) {
   return { X, Y, s, k, room, top, spots, list, lon };
 }
 // 핀 하나: 끝이 (x, y)에 박힌다. lift만큼 떠 있으면 그림자가 떨어진다
-function pin(g, x, y, k, lift = 0) {
+function pin(g, x, y, k, lift = 0, gold = false) {
   const hx = x + 9 * k, hy = y - 27 * k - lift, r = 8.5 * k;
   g.lineCap = 'round'; g.lineWidth = 3 * k; g.strokeStyle = `rgba(12,8,6,${0.42 / (1 + lift * 0.03)})`; g.beginPath();
   g.moveTo(x + lift * 0.5, y + lift * 0.16); g.lineTo(x + lift * 0.5 + 22 * k, y + lift * 0.16 - 7 * k); g.stroke();
   g.lineWidth = 4.4 * k; g.strokeStyle = '#0b0a0d'; g.beginPath(); g.moveTo(x, y - lift); g.lineTo(hx, hy); g.stroke();
   g.lineWidth = 2 * k; g.strokeStyle = '#dfe6ea'; g.beginPath(); g.moveTo(x, y - lift); g.lineTo(hx, hy); g.stroke();
-  circ(g, hx, hy, r + 2 * k, '#0b0a0d'); circ(g, hx, hy, r, '#b3261c'); circ(g, hx - 1.6 * k, hy - 1.6 * k, r * 0.72, '#d9402e');
+  circ(g, hx, hy, r + 2 * k, '#0b0a0d'); circ(g, hx, hy, r, gold ? '#b07a1a' : '#b3261c'); circ(g, hx - 1.6 * k, hy - 1.6 * k, r * 0.72,
+    gold ? '#f2c24a' : '#d9402e');
   circ(g, hx - 3 * k, hy - 3.4 * k, r * 0.26, 'rgba(255,240,226,.95)');
   return [hx, hy];
 }
@@ -106,7 +107,7 @@ export function drawMap(g, M, world, w, h, time) {
         // 아직 안 간 곳: 붉은 연필 동그라미
       for (let a = 0; a <= 6.7; a += 0.3) g[a ? 'lineTo' : 'moveTo'](q.x + Math.cos(a) * (22 + seedy(i) * 2 + a * 0.3) * k, q.y + Math.sin(a) * 20 * k);
         g.stroke(); }
-    if (on && !(stab && stab.i === i)) heads[p.id] = pin(g, q.x, q.y + 4 * k, k);
+    if (on && !(stab && stab.i === i)) heads[p.id] = pin(g, q.x, q.y + 4 * k, k, 0, M.full?.(p.id));
   });
   const way = Object.keys(world.done).filter((id) => heads[id]); way.slice(1).forEach((id, i) => thread(g, heads[way[i]], heads[id], k));
   const q = spots[sel];

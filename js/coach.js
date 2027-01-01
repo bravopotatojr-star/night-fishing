@@ -15,9 +15,9 @@ const LESSONS = [
   { id: 'dig', key: 'a', at: (S) => (S.M.near ? 'a' : 'walk'), say: '흙더미나 덤불 곁에 서서 미끼를 모으자.', when: d0, done: (S) => S.M.picked > 0, hold: 'day' },
   { id: 'more', say: '지렁이는 가운데를 찌르고, 산딸기는 떨어질 때 받는다. 해 질 녘에는 반딧불이가 나온다.', when: d0, sec: 7 },
   { id: 'dock', key: 'a', say: '다 모았으면 선착장에서 바로 밤낚시를 시작할 수 있다.', when: (S) => d0(S) && S.M.picked > 4, sec: 7 },
-  { id: 'cast', key: 'a', at: 'a', say: '아래에서 미끼를 고르고 물로 던지자.', when: (S) => n0(S) && idle(S), done: (S) => S.M.sub === 'wait' },
+  { id: 'cast', key: 'a', at: 'a', say: '아래에서 미끼를 고르고 물로 던지자.', when: (S) => n0(S) && !S.M.taste && idle(S), done: (S) => S.M.sub === 'wait' },
   { id: 'wait', say: (S) => (S.M.hasty > 2 ? '손을 떼고 찌만 보자. 쑥 들어가면 그때 한 번!' : '찌를 보자. 톡톡 건드릴 때는 참고, 쑥 들어갈 때를 기다린다.'),
-    hush: true, when: (S) => n0(S) && S.M.sub === 'wait', done: (S) => S.M.sub === 'bite' },
+    hush: true, when: (S) => n0(S) && !S.M.taste && S.M.sub === 'wait', done: (S) => S.M.sub === 'bite' },
   { id: 'strike', key: 'a', at: 'a', say: '찌가 들어갔다. 지금 챔질!', hush: true, when: (S) => n0(S) && S.M.sub === 'bite',
     done: (S) => S.M.sub === 'fight', hold: 'nightbite' },
   { id: 'reel', key: 'reel', at: 'a', say: '물고기가 쉴 때 감는다. 세게 당기면 손을 뗀다.', when: (S) => n0(S) && S.M.sub === 'fight', hush: true,
@@ -32,7 +32,7 @@ const LESSONS = [
     ? '이상하다. 손을 떼도 스스로 다가온다. 물고기가 아닌 것 같으면 줄을 끊자.'
     : S.M.bite?.tells[0] === 'clock'
     ? '이상하다. 쉬는 때가 시계처럼 똑같다. 물고기가 아닌 것 같으면 줄을 끊자.' : '이상하다. 지치지도 않고 똑같이 당긴다. 물고기가 아닌 것 같으면 줄을 끊자.'),
-    when: (S) => n0(S) && S.M.sub === 'fight' && S.M.bite.kind === 'guest' && S.M.time > 5 && S.M.cutOpen(),
+    when: (S) => n0(S) && S.M.sub === 'fight' && S.M.bite.kind === 'guest' && S.M.time > (S.M.taste ? 9 : 5) && S.M.cutOpen(),
       done: (S) => S.M.sub !== 'fight' && S.M.last?.how === 'cut' },
   // 답을 빛내지 않는다. 첫 밤의 첫 손님은 사람이라, 보는 법만 알려 준다
   { id: 'look', say: '초롱 밑을 보자. 발과 그림자가 있으면 사람이다. 그대로 기다리자.', when: (S) => n0(S) && S.M.visitor?.mode === 'come' && S.M.visitor.nth === 1, sec: 9 },

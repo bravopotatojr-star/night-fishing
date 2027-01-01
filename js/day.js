@@ -27,6 +27,7 @@ export function makeDay({ rand, io, day, bag }) {
     things,
     baits: [...D.base], talk: null, busy: 0,
     picked: 0, near: null, shoe: false, tries: 0, swing: 0, shop: null, shopped: false, tipped: false, dived: false };
+  if (bag.gift) { M.baits[0] += 3; bag.gift = false; io.say('선착장에 지렁이 셋이 가지런히 놓여 있다. 어젯밤에는 없던 것이다.'); }   // 첫 줄을 끊어 준 답례
   M.ready = () => !!bag.set && bag.set.day < day;   // 어제 던진 통발
   const open = (o) => (o.type === 'trap' ? bag.trap || !!bag.set : o.type === 'dive' ? bag.suit && !M.dived : o.type === 'clue' ? !!story.joined : true);
   let step = 0, told = 0, hint = day > 0;

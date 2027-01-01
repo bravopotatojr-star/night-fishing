@@ -61,6 +61,8 @@ export const FIGHT = {
   rise: [3.3, 4.6], fall: 7, grace: [0.27, 0.15], kind: [0.15, 0.6], hold: 0.28, holdPull: 0.95, pile: [0.18, 0.5], free: 0.08, freePull: 0.3,
   tire: [0.86, 0.91], noise: 0.05, gap: [0.5, 1.75], thing: 0.42, echoWait: 0.3, echoRest: 0.7,
 };
+// 시작을 누르면 바로 겪는 첫 줄: 물고기 하나, 그다음 이상한 줄 하나. 벌도 끝도 없다
+export const FIRST = { need: 99, tells: ['clock'], first: [], visits: [], both: true, rest: [0.5, 1.7, 2.9], baits: [99, 0, 0, 0] };
 export const NIGHTS = [
   { need: 14, tells: ['same', 'clock', 'comes'], first: ['fish', 'fish', 'guest'], visits: [2, 5, 9], both: true },
   { need: 18, tells: ['same', 'clock', 'comes', 'echo'], first: ['fish', 'guest'], visits: [3, 6, 9], both: false },

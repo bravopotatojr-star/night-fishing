@@ -1,7 +1,7 @@
 {
-  "game": "782e10b64d67",
-  "files": 94,
-  "bytes": 4308718,
+  "game": "7ee5a5f1d756",
+  "files": 95,
+  "bytes": 4323989,
   "list": [
     "assets/art.webp",
     "assets/breath.mp3",
@@ -59,6 +59,7 @@
     "js/moon.js",
     "js/music.js",
     "js/nature.js",
+    "js/next.js",
     "js/night.js",
     "js/odd.js",
     "js/paint.js",

@@ -1,5 +1,6 @@
 // 화면의 흐름(첫 화면, 낮, 밤, 사전, 끝)과 공통 상태. 놀이는 day.js와 night.js에 있다
-import { ASKS, DAYS, FEEL, MIN_TEXT_MS, MS_PER_CHAR, NIGHT, PANEL_LOCK, SHAKE_SEC, SHOP, STARTS } from './rules.js';
+import { after, hintOf } from './next.js';
+import { ASKS, DAYS, FEEL, FIRST, MIN_TEXT_MS, MS_PER_CHAR, NIGHT, PANEL_LOCK, SHAKE_SEC, SHOP, STARTS } from './rules.js';
 import { rng } from './rng.js';
 import { makeDay } from './day.js';
 import { makeNight } from './night.js';
@@ -49,6 +50,10 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     say(text) { hush('user'); S.cap = { text, shown: 0, left: Math.max(MIN_TEXT_MS, [...text].length * MS_PER_CHAR) / 1000 }; },
     caught(id, cm) { const o = bag.fish[id] || [0, 0]; bag.fish[id] = [o[0] + 1, Math.max(o[1], cm)]; keep(); },
     next: night, end, home: title,
+    tasted(how) {   // 첫 줄에서 고른 것이 그날 밤까지 남는다
+      const sat = how === 'land'; saved.tasted = true; bag.follow = sat && 'first'; bag.gift = !sat; keep();
+      show('clear', sat ? '그것이 뒤에 앉았다' : how === 'cut' ? '줄을 끊었다' : '그것이 줄을 놓았다',
+        sat ? '돌아보지 않고 집까지 걸었다. 발소리가 하나 더 들렸다.' : '미끼가 그대로 떠올랐다. 줄 끝에 있던 것은 무엇이었을까?', '첫째 날로'); S.first = true; },
     last() { place = null; S.fx.length = 0; S.M = makeLast({ io, lord: saved.world.lord }); S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK;
       clear(); note('start', { at: S.at }); },
     finale(head, line) { saved.world.last = true; keep(); show('end', head, line, '다시 물가로'); },
@@ -78,20 +83,22 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     bag.bell = bell;   // 다시 할 때 쓴 방울도 돌려준다
     S.fx.length = 0;
     S.M = makeNight({ rand: dice(), io, day: S.day, bag, baits, dark: dark(), place, seen: !!(place && saved.world?.done[place.id]), tries: S.tries,
-      stamps: Object.keys(saved.world?.done || {}).length });
+      stamps: Object.keys(saved.world?.done || {}).length, kept: S.tries ? S.kept : 0 });
     S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear();
   }
   function end(how, line) {
     for (const k of Object.keys(ASKS)) if (bag.helped[k]) S.stories[k] = true;
     if (how === 'over') {
+      S.kept = Math.min(5, Math.floor(S.M.kg / 3));   // 잡은 것의 셋에 하나는 통에 남는다
       const short = NIGHT.retryBaits - baits.reduce((a, b) => a + b, 0);
       if (short > 0) baits[0] += short;   // 미끼가 모자라 못 깨는 일은 없게 한다
-      show('over', '밤을 넘기지 못했다', line + (short > 0 ? ' 지렁이를 조금 더 챙겼다.' : ''), '이 밤 다시'); S.panel.map = !!place; return;
+      show('over', '밤을 넘기지 못했다', line + (S.kept ? ` 통에 물고기 ${S.kept}칸이 남아 있다.` : '') + (short > 0 ? ' 지렁이를 조금 더 챙겼다.' : ''),
+        S.kept ? `${S.kept}칸부터 다시` : '이 밤 다시'); S.panel.map = !!place; return;
     }
     if (place) { stamp(line); return; }
     if (S.day === STORY.drag && !bag.story.met) { S.fx.length = 0; S.M = makeDeep({ io, day: S.day, haul: S.M.haul }); clear(); return; }
     baits = null; bag.haul.push(...S.M.haul); bag.follow = false;
-    if (S.day < last) { keep(S.day + 1); show('clear', '아침이 왔다', line, `${DAYS[S.day + 1]}로`); } else {
+    if (S.day < last) { keep(S.day + 1); show('clear', '아침이 왔다', line + after(bag, null, S.day), `${DAYS[S.day + 1]}로`); } else {
       const [head, tale] = ending(bag.story, Object.keys(ASKS).filter((k) => bag.helped[k]).length);
       if (saved.world) Object.assign(saved.world, { lord: bag.story.lord || null, last: false });   // 네 밤을 다시 하면 마지막 끝도 다시 정해진다
       keep('end'); show('end', head, `${tale} (모두 ${bag.earned}냥을 벌었다)`, '그런데…'); S.panel.more = true;
@@ -103,25 +110,30 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     saved.world ||= { done: {} }; if (saved.world.lord === undefined) saved.world.lord = bag.story.lord || null; place = null; baits = null;
     Object.assign(bag, { set: null, follow: false, cake: 0, suit: false }); S.day = DAYS.length - 1; S.at = STARTS.at(-1).id;
     S.fx.length = 0; S.M = makeTrip({ io, world: saved.world, first: !saved.world.vowed, wet: bag.story.lord === 'took',
-      seen: (id) => !!bag.fish[id] });
+      seen: (id) => bag.fish[id], bag });
     S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear();
   }
   function stamp(line) {
     const done = saved.world.done; baits = null;
-    done[place.id] = Math.max(done[place.id] || 0, S.M.kg); keep();
-    show('clear', `${place.name} 도장을 찍었다`, line, '세계 지도로');
+    done[place.id] = Math.max(done[place.id] || 0, S.M.kg); saved.world.was = place.id; keep();
+    show('clear', `${place.name} 도장을 찍었다`, line + after(bag, place), '세계 지도로');
   }
   function title() { hush('user'); S.phase = 'title'; S.at = null; S.M = null; place = null; S.panel = null; S.ask = false; S.lock = PANEL_LOCK; }
   function fresh(from) {
     twice = roam(); const old = twice ? saved.again?.bag : saved.bag, b = from && old ? JSON.parse(JSON.stringify(old)) : {}; S.ask = false;
     Object.assign(bag, { helped: {}, asked: {}, bell: false, money: SHOP.start, bottles: 0, rod: {}, haul: [], trap: false, set: null, suit: false,
       earned: 0, follow: false, story: {}, cake: 0 }, b); baits = null;
+    if (!from && !saved.tasted && !roam()) { S.day = 0; S.at = STARTS[0].id; S.tries = 1; S.fx.length = 0;
+      S.M = makeNight({ rand: dice(), io, day: 0, bag, baits: FIRST.baits, dark: 0.5, tries: 1, taste: true }); S.phase = 'play'; S.panel = null; clear();
+        note('start', { at: S.at }); return; }
     begin(from);
   }
   S.canGoOn = () => due() > 0 || roam();
   S.goOn = () => (due() ? `이어 하기 (${DAYS[due()]})` : roam() ? '낚시 여행' : '시작');
   S.anew = () => (S.ask ? '그래, 처음부터' : !roam() ? '처음부터' : redo() ? `첫 호수 이어 하기 (${DAYS[redo()]})` : '첫 호수의 네 밤 다시');
   S.travels = roam;
+  S.was = () => { const p = roam() && !due() && PLACES.find((q) => q.id === saved.world?.was), h = p && hintOf(saved, p);
+    return h ? `지난번 물: ${p.name}. 아직 모르는 것: ${h}` : ''; };
   S.world = () => saved.world || { done: {} };
   function confirm() {
     if (S.lock > 0) return;
@@ -130,7 +142,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     if (S.phase === 'title' && !due() && roam()) { twice = false; Object.assign(bag, JSON.parse(JSON.stringify(saved.bag || {}))); travel(); }
     else if (S.phase === 'title') fresh(due());
     else if (S.phase === 'over') { S.tries++; night(); note('start', { at: S.at }); }
-    else if (S.phase === 'clear') { if (place) travel(); else begin(S.day + 1); }
+    else if (S.phase === 'clear') { if (place) travel(); else if (S.first) { S.first = false; begin(0); } else begin(S.day + 1); }
     else if (S.phase === 'end') travel();
     else if (S.phase === 'book') book();
   }

@@ -132,7 +132,7 @@ export function makePanels() {
     });
   }
   function title(S) {
-    put('head', '밤낚시'); put('nick', lang() === 'ko' ? '' : '밤낚시'); put('line', !S.ask ? '줄 끝에 있는 것이 물고기인지 아닌지, 끌어올리기 전에 알아내자.'
+    put('head', '밤낚시'); put('nick', lang() === 'ko' ? '' : '밤낚시'); put('line', !S.ask ? S.was() || '줄 끝에 있는 것이 물고기인지 아닌지, 끌어올리기 전에 알아내자.'
       : S.travels() ? '도장과 사전은 그대로 있다. 첫 호수의 네 밤을 다시 할까?' : '지금까지 한 날은 지워진다. 첫째 날부터 다시 할까?');
     put('ok', S.goOn()); see('again', S.canGoOn()); see('pair', true, 'flex');
     see('keys', !matchMedia('(pointer: coarse)').matches);
@@ -151,7 +151,7 @@ export function makePanels() {
         fight = night && M.sub === 'fight',
         still = night && (M.sub === 'climb' || M.sub === 'stare');
       const under = () => `잡은 물고기 ${M.got.length} · 깊이 ${Math.round(M.y / 40)}m`;
-      put('hud', !play || store || deep || M.calm ? '' : dive ? under() : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
+      put('hud', !play || store || deep || M.calm || M.taste ? '' : dive ? under() : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
         S.bag.bottles}` : ''}${M.baits[3] ? ` · 팥알 ${M.baits[3]}` : ''}${S.bag.cake ? ` · 깻묵 ${
           S.bag.cake}` : ''}\n지렁이 ${M.baits[0]} 산딸기 ${M.baits[1]} 반딧불이 ${M.baits[2]}`
         : `${hourWord(M)}${artist() && ` · ${artist()}`}\n${M.place ? '조과' : '바구니'} ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${
@@ -164,7 +164,8 @@ export function makePanels() {
         speak(two ? l[0] : M.talk.who, M.to); utter(far, M.to?.id); } else utter('');
       see('shop', store, 'flex'); if (store) shop(M, S.bag);
       const chart = store && trip && !M.stab && !M.shop.items()[M.shop.sel].off;
-      see('a', chart || (play && !still && !store && M.sub !== 'part' && M.sub !== 'pass' && !M.still && (!deep || M.talk)));
+      const may = play && !still && !store && M.sub !== 'part' && M.sub !== 'pass' && !M.still && (!deep || M.talk);
+      see('a', chart || (M?.taste ? M.sub === 'bite' || fight : may));   // 첫 줄에서는 누를 때만 단추가 뜬다
       const NOW = { revive: '붙잡기', bite: '챔질!', hooked: M?.hung === 'lure' ? '먹기' : '당기기' };
       const nightly = () => (M.over ? '계속' : night && M.watching() ? '…' : idle ? '던지기' : fight ? '감기' : (night && NOW[M.sub]) || '…');
       const where = () => (M.shop.items()[M.shop.sel].kind === 'home' ? '가기' : '핀 꽂기'),
@@ -183,7 +184,7 @@ export function makePanels() {
       see('c', night && !still && !M.over && (M.visitor || M.inside)); put('c', night && M.inside ? '나가기' : '텐트');
       const rod = night && by === 'touch' && M.hide === 0 && !M.over && ['wait', 'bite', 'fight'].includes(M.sub);   // 밤에는 같은 조이스틱이 낚싯대다
       see('walk', rod || dive || (day && !talk && !store && !M.dough), 'flex'); $('walk').classList.toggle('rod', rod);
-      see('baits', idle && !M.calm && !M.watching() && !M.visitor && M.hide === 0);
+      see('baits', idle && !M.calm && !M.taste && !M.watching() && !M.visitor && M.hide === 0);
       if (idle) {
         put('baitLine', M.bait(M.pick).line); lureOn($('bait1'), M.place);
         BAITS.forEach((b, i) => { put('bait' + i, `${M.bait(i).name}\n${M.baits[i]}개`); $('bait' + i).classList.toggle('pick', i === M.pick);
