@@ -90,21 +90,3 @@ export function listen({ press, letGo, side, menu, crank, water, paint, quiet, t
     for (const k of Object.values(PAD)) { if (!!now[k] !== !!was[k]) press(k, !!now[k]); was[k] = now[k]; }
   };
 }
-let until = 0;   // 한 번 치는 진동이 끝나는 때. 그동안은 이어지는 떨림이 덮지 않는다
-export function rumble(ms, strong, weak, long) {
-  if (!ease.buzz) return;
-  const p = [...navigator.getGamepads()].find(Boolean), v = p && p.vibrationActuator;
-  if (v) { until = performance.now() + ms; v.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => {}); }
-  else if (navigator.vibrate && navigator.userActivation?.hasBeenActive) {
-    until = performance.now() + (long || ms); navigator.vibrate(Math.round(long || ms)); }
-}
-let beat = 0, buzz = 0;
-export function hum(v) {   // 줄을 잡고 있는 동안 이어지는 떨림. 70ms마다 새로 준다
-  const now = performance.now();
-  if (!v || !ease.buzz || now < until || now - beat < 70 || v[0] + v[1] < 0.04) return;
-  const p = [...navigator.getGamepads()].find(Boolean), a = p && p.vibrationActuator;
-  beat = now;
-  if (a) { a.playEffect('dual-rumble', { duration: 110, strongMagnitude: v[0], weakMagnitude: v[1] }).catch(() => {}); return; }
-  const push = Math.max(v[0], v[1] * 0.6);   // 휴대폰은 켜고 끄기뿐이라 세기를 길이로 바꾼다. 센 달리기가 굵게 느껴진다
-  if (push > 0.1 && now - buzz > 90 && navigator.vibrate && navigator.userActivation?.hasBeenActive) { buzz = now; navigator.vibrate(Math.round(push * 70)); }
-}

@@ -1,7 +1,7 @@
 {
-  "game": "428b3286fa33",
-  "files": 89,
-  "bytes": 4247559,
+  "game": "0c991136753d",
+  "files": 90,
+  "bytes": 4250089,
   "list": [
     "assets/art.webp",
     "assets/breath.mp3",
@@ -16,6 +16,7 @@
     "index.html",
     "js/art.js",
     "js/atlas.js",
+    "js/buzz.js",
     "js/coach.js",
     "js/day.js",
     "js/deep.js",

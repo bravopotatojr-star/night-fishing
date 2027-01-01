@@ -3,7 +3,8 @@ import { browserStore, makeGame } from './game.js';
 import { makeView } from './draw.js';
 import { makePanels } from './panels.js';
 import { hook } from './hook.js';
-import { hum, listen, rumble } from './input.js';
+import { listen } from './input.js';
+import { hum, rumble, tryBuzz } from './buzz.js';
 import * as sound from './sound.js';
 import { wakeVoice } from './voice.js';
 import { firstLang, missing, setLang, t } from './lang.js';
@@ -26,7 +27,7 @@ const view = makeView(), panels = makePanels();
 const coach = makeCoach(), resting = makeTurn(test && q.get('turn') !== '1');
 document.getElementById('learn').addEventListener('click', () => { coach.again(); document.getElementById('learn').textContent = t('첫날 밤에 다시 알려 준다'); });
 const water = () => (S.phase === 'play' && S.M.kind === 'night' && !S.M.over ? S.M.sub : null),
-  hand = makeEase({ press: game.press, sub: water, playing: () => S.phase === 'play', test: test && q.get('rest') !== '1' });
+  hand = makeEase({ press: game.press, sub: water, playing: () => S.phase === 'play', tryBuzz, test: test && q.get('rest') !== '1' });
 const poll = listen({
   paint: panels.turn, quiet: panels.hush,
   water, press: hand.press, letGo: () => { hand.letGo(); game.letGo(); }, crank: game.crank, tilt, menu: () => S.phase === 'book' || !!S.M?.shop,
