@@ -1,7 +1,7 @@
 {
-  "game": "6c3bdd1838c2",
-  "files": 57,
-  "bytes": 3396566,
+  "game": "222622cf1cfb",
+  "files": 58,
+  "bytes": 3400323,
   "list": [
     "assets/art.webp",
     "assets/breath.mp3",
@@ -48,6 +48,7 @@
     "js/scene.js",
     "js/shapes.js",
     "js/shop.js",
+    "js/sky.js",
     "js/sound.js",
     "js/stage.js",
     "js/stage_boat.js",

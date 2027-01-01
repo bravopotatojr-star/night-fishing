@@ -1,6 +1,7 @@
 // 배경 그림: 낮의 하늘과 물가, 밤의 하늘과 호수. 놀이에는 아무 영향이 없다
 import { cover, loaded, strip } from './art.js';
 import { moonlight, moonShade, theMoon } from './moon.js';
+import { moonPath, sky } from './sky.js';
 import { box, circ, fade, glow, mix, oval, put, rgb, seedy, slab } from './shapes.js';
 
 const SUN = [[255, 238, 176], [255, 128, 62]];
@@ -54,25 +55,36 @@ function moonNow(r) {
   const q = moonPic.getContext('2d'); put(q, 'moon', s, s, s, { ay: 0.5 });
   q.globalCompositeOperation = 'destination-out'; moonShade(q, s, s, s / 2 + 1); return moonPic;
 }
-const moonX = (w, h) => w * (h > w ? 0.73 : 0.8);
 const moonSize = (w, h, wy) => (h > w ? w * 0.23 : Math.min(w * 0.2, wy * 0.42));
 export function nightSky(g, w, h, wy, k, time, dim, high = 0, home = true) {   // home이 아니면 우리 호숫가의 나무를 빼고 가운데 하늘만 쓴다
-  const mx = moonX(w, h), tall = h > w, my = high || (tall ? h * 0.31 : Math.max(wy * 0.3, 40 * k)),
-    r = moonSize(w, h, wy), ml = moonlight();   // 세로 화면에서는 달을 글 아래에 둔다
+  const tall = h > w, top = high || (tall ? h * 0.24 : Math.max(wy * 0.26, 40 * k)), { x: mx, y: my, up } = moonPath(w, top, high || wy * (tall ? 0.78 : 0.68)),
+    r = moonSize(w, h, wy), ml = moonlight() * (0.35 + 0.65 * up), day = sky.dawn;   // 세로 화면에서는 달을 글 아래에 둔다
   if (home) cover(g, 'night', -20, 0, w + 40, wy + 3, 0.5, 1); else cover(g, 'night', -20, 0, w + 40, wy + 3, 0.52, 0.35, 1.9);
   box(g, -20, 0, w + 40, wy + 3, `rgba(3,6,16,${(1 - ml) * 0.55})`);   // 달이 없을수록 하늘이 어둡다
-  for (let i = 0; i < 30; i++) circ(g, seedy(i) * w, seedy(i + 70) * wy * 0.6, 0.6 + seedy(i + 140) * 1.1,
-    `rgba(220,232,255,${(0.2 + 0.5 * Math.abs(Math.sin(time * 0.7 + i))) * dim})`);
+  for (let i = 0; i < 30; i++) circ(g, ((seedy(i) + sky.p * 0.45) % 1) * w, seedy(i + 70) * wy * 0.6, 0.6 + seedy(i + 140) * 1.1,
+    `rgba(220,232,255,${(0.2 + 0.5 * Math.abs(Math.sin(time * 0.7 + i))) * dim * (1 - day)})`);
   glow(g, mx, my, r * 2.1, '170,200,240', 0.46 * dim * ml);
-  g.globalAlpha = 0.35 + 0.6 * dim; g.drawImage(moonNow(r), mx - r, my - r, r * 2, r * 2); g.globalAlpha = 1;
+  g.globalAlpha = (0.35 + 0.6 * dim) * up * (1 - day * 0.55); g.drawImage(moonNow(r), mx - r, my - r, r * 2, r * 2); g.globalAlpha = 1;
   for (let i = 0; i < 3; i++) {   // 달을 스치는 구름
     const x = ((i * w * 0.5 + time * (5 + i * 3)) % (w * 1.5)) - w * 0.25; g.save(); g.translate(x, my + (i - 1) * r * 0.34); g.scale(1, 0.12);
     glow(g, 0, 0, w * 0.2, '26,38,60', 0.85); g.restore();
   }
+  warm(g, w, 0, wy + 3, dim, false);
   if (dim < 1) box(g, -20, 0, w + 40, wy + 3, `rgba(2,4,12,${(1 - dim) * 0.6})`);
 }
+// 저녁에는 해가 진 오른쪽에, 새벽에는 해가 뜰 왼쪽에 빛이 번진다. 물에는 거꾸로 비친다
+function warm(g, w, y, h, dim, wet) {
+  const { dawn, dusk } = sky, t = wet ? 0.45 : 1; if (dawn < 0.01 && dusk < 0.01) return;
+  g.globalCompositeOperation = 'screen';
+  const wash = (a, c, e) => { const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(wet ? 0 : 1, `rgba(${c},${a})`);
+    q.addColorStop(wet ? 0.7 : 0.25, `rgba(${e},${a * 0.3})`); q.addColorStop(wet ? 1 : 0, `rgba(${e},${a * 0.12})`); box(g, -20, y, w + 40, h, q); };
+  if (dawn > 0.01) { wash(dawn * 0.85 * t * dim, '214,134,104', '96,120,170');
+    g.save(); g.translate(w * 0.2, wet ? y : y + h); g.scale(1, 0.42); glow(g, 0, 0, w * 0.5, '255,190,120', dawn * 0.6 * t * dim); g.restore(); }
+  if (dusk > 0.01) wash(dusk * 0.3 * t * dim, '150,84,110', '60,60,110');
+  g.globalCompositeOperation = 'source-over';
+}
 export function nightLake(g, w, h, wy, k, time, dim, lx, home = true) {   // home: 잠긴 마을이 있는 우리 호수
-  const mx = moonX(w, h), r = moonSize(w, h, wy) * 0.4, ml = moonlight();
+  const { x: mx, up } = moonPath(w, 0, 1), r = moonSize(w, h, wy) * 0.4, ml = moonlight() * up * (1 - sky.dawn * 0.5);
   cover(g, 'water', -20, wy, w + 40, h - wy + 20, 0.5, 0, 1.06);
   g.globalAlpha = 0.34; cover(g, 'water', -20, wy, w + 40, h - wy + 20, 0.5 + Math.sin(time * 0.35) * 0.45, 0, 1.12); g.globalAlpha = 1;
   fade(g, -20, wy, w + 40, 34 * k, 'rgba(96,130,160,.42)', 'rgba(60,90,120,0)');
@@ -84,7 +96,8 @@ export function nightLake(g, w, h, wy, k, time, dim, lx, home = true) {   // hom
     if (dim > 0.3) slab(g, lx - (9 + i * 1.4) * k + Math.sin(time * 2.1 + i) * 5 * k, y + 12 * k, (18 + i * 2.8) * k, 3 * k, 2,
       `rgba(255,178,84,${0.42 * a})`);
   }
-  const lull = dim * (0.72 + 0.28 * ml); if (lull < 0.99) box(g, -20, wy, w + 40, h - wy + 20, `rgba(2,4,12,${(1 - lull) * 0.62})`);
+  warm(g, w, wy, h - wy + 20, dim, true);
+  const lull = dim * (0.72 + 0.28 * Math.max(ml, sky.dawn)); if (lull < 0.99) box(g, -20, wy, w + 40, h - wy + 20, `rgba(2,4,12,${(1 - lull) * 0.62})`);
 }
 // 물 밑에서 천천히 올라왔다 가라앉는 창백한 손. 앉은 손님이 많을수록 늘어난다
 export function hands(g, w, h, wy, k, time, n, under = false) {   // under: 얼음 밑에서 얼음을 짚는 손

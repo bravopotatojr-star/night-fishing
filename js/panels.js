@@ -1,4 +1,5 @@
 // 글자와 단추: 상태를 읽어 화면의 글자판에 옮긴다. 물고기 사전도 여기서 만든다
+import { hourWord } from './sky.js';
 import { ASKS, BAITS, DAYS, FISH, SEATS_MAX, TIPS } from './rules.js';
 import { has, hear, shown, swim, wide } from './art.js';
 import { wear } from './stage.js';
@@ -111,7 +112,7 @@ export function makePanels() {
       put('hud', !play || store || deep ? '' : dive ? under() : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
         S.bag.bottles}` : ''}${M.baits[3] ? ` · 팥알 ${M.baits[3]}` : ''}${S.bag.cake ? ` · 깻묵 ${
           S.bag.cake}` : ''}\n지렁이 ${M.baits[0]} 산딸기 ${M.baits[1]} 반딧불이 ${M.baits[2]}`
-        : `바구니 ${M.kg}/${M.need}근 · 손님 ${M.seats}/${SEATS_MAX}${S.bag.bell ? ' · 방울' : ''}`);
+        : `${hourWord(M)}\n바구니 ${M.kg}/${M.need}근 · 손님 ${M.seats}/${SEATS_MAX}${S.bag.bell ? ' · 방울' : ''}`);
       put('msg', night ? M.msg : ''); put('cap', play && !store && S.cap ? S.cap.text : '');
       see('talk', talk, 'flex'); if (talk) { const l = M.talk.lines[M.talk.i], two = Array.isArray(l); put('who', two ? l[0] : M.talk.who); put('said',
         two ? l[1] : l); speak($('who').textContent, M.to); }

@@ -7,11 +7,14 @@ import { box, buoy, ease, fish, glow, guest, oval, put, slab, text } from './sha
 import { below, greet } from './draw_nessie.js';
 import { hands, mist, vignette } from './scene.js';
 import { stageOf, wear } from './stage.js';
+import { clock, sky, still } from './sky.js';
 
 export function drawNight(g, S, w, h, time, fx) {
   const M = S.M, P = stageOf(M, w, h, time), { k, c, wy, gy, home, tip, tx, set } = P, hide = ease(M.hide), me = home + (tx - home) * hide;
   const out = P.out = S.phase === 'over' || (M.over && M.over[0] === 'over'); P.dim = out ? 0.25 : 1 - M.seats * 0.16;
-  set.back(g, P, M); hands(g, w, h, P.water, k, time, out ? 9 : M.seats * 2, P.down); set.trees?.(g, P, M);
+  clock(M, time); set.back(g, P, M); hands(g, w, h, P.water, k, time, out ? 9 : M.seats * 2, P.down); set.trees?.(g, P, M);
+  if (sky.dawn > 0.01) { g.globalCompositeOperation = 'screen'; box(g, -20, 0, w + 40, h, `rgba(150,96,84,${sky.dawn * 0.34 * P.dim})`);
+    g.globalCompositeOperation = 'source-over'; }   // 새벽빛이 산과 물에도 든다
   mist(g, w, wy, k, time, 0.1 + M.seats * 0.05);
   if (M.place?.nessie) below(g, M, P);
   if (out) fx.outAt ??= time;
@@ -48,7 +51,7 @@ export function drawNight(g, S, w, h, time, fx) {
   if (hide > 0.3) inside(g, M, { w, h, k, time, a: Math.min(1, (hide - 0.3) * 1.6), fx });
   vignette(g, w, h, Math.min(1, 0.5 + M.seats * 0.12 + (M.sub === 'fight' ? Math.max(0, M.tension - 0.6) * 0.8 : 0)));
   if ((hide < 0.3 || M.sub === 'fight') && !P.show) trace(g, M, S, w, h, P.trace);
-  lunge(g, fx, w, h);
+  lunge(g, fx, w, h); still();
   return me;
 }
 // 구경꾼은 사람이든 귀신이든 같은 얼굴이다. 발과 그림자만 다르다. 정체가 드러나면 눈이 비고 검게 흐른다
