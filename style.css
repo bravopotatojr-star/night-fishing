@@ -29,18 +29,31 @@ body[data-by=key] .round::after{content:attr(data-key)}body[data-by=pad] .round:
 .round::after{display:block;font-size:14px;font-weight:normal;opacity:.8}
 body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter-spacing:0}   /* "오른쪽 스틱"이 쇠테에 안 걸리게 두 줄로 */
 #a{right:18px}
-#b.mid{left:50%;margin-left:-20px}
+#b.mid{left:50%;right:auto;margin-left:-20px;width:100px;height:100px;bottom:calc(20px + env(safe-area-inset-bottom));font-size:19px}
 #trap{display:none;position:fixed;top:calc(60px + env(safe-area-inset-top));right:10px;width:72px;height:46px;color:#ffc568}
 #a.now{color:#fff;transform:scale(1.14)}
 .drawn #a.now{filter:brightness(1.5) drop-shadow(0 0 14px #ffc24a)}
-#b{left:18px;color:#ffb3a6}
-#b.feed{left:14px;bottom:calc(130px + env(safe-area-inset-bottom));width:112px;height:50px;border-radius:12px;color:#ffe3b8;font-size:16px}
-.drawn #b.feed{border-radius:12px;padding-left:40px;background:var(--dough) 11px center/30px auto no-repeat,var(--plank) center/100% 100% no-repeat}
-#c{left:50%;margin-left:-46px;width:92px;height:92px;color:#c4ecc8}
+/* 밤의 세 단추는 오른손 엄지가 도는 활 위에 둔다. 자리는 늘 같다. 왼쪽 아래는 낚싯대를 당기는 손의 자리라 비운다 */
+#b{right:30px;bottom:calc(142px + env(safe-area-inset-bottom));width:72px;height:72px;font-size:16px;color:#ffb3a6}
+#b.feed{left:332px;right:auto;bottom:calc(18px + env(safe-area-inset-bottom));width:64px;height:82px;border-radius:12px;color:#ffe3b8;font-size:14px}
+.drawn #b.feed{border-radius:12px;padding:34px 0 0;background:var(--dough) center 12px/27px auto no-repeat,var(--plank) center/100% 100% no-repeat}
+#c{right:138px;bottom:calc(26px + env(safe-area-inset-bottom));width:76px;height:76px;font-size:17px;color:#c4ecc8}
 #bookBtn{z-index:1;position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;width:72px;height:46px}
-#walk{position:fixed;left:18px;bottom:calc(24px + env(safe-area-inset-bottom));display:none;gap:12px}
-#walk button{width:78px;height:78px;font-size:24px;border-radius:50%}
-.drawn #walk button{background-image:var(--disc)}
+/* 왼손 조이스틱. 바탕의 왼쪽 반과 오른쪽 반이 저마다 단추이기도 하다 */
+#walk{position:fixed;left:20px;bottom:calc(22px + env(safe-area-inset-bottom));display:none;width:148px;height:148px;border-radius:50%;opacity:.72;
+  background:radial-gradient(circle,rgba(8,12,20,.2) 40%,rgba(8,12,20,.62) 100%);box-shadow:0 0 0 3px rgba(214,190,140,.4),inset 0 0 22px rgba(0,0,0,.5)}
+#walk.held{opacity:1;box-shadow:0 0 0 3px rgba(255,214,140,.75),inset 0 0 22px rgba(0,0,0,.5)}
+#walk button,.drawn #walk button{width:74px;height:148px;padding:0;border:0;background:none;box-shadow:none;filter:none;font-size:18px;color:#e9d9b0;opacity:.8}
+#left{text-align:left;text-indent:12px;border-radius:74px 0 0 74px}#right{text-align:right;border-radius:0 74px 74px 0}#walk #right{padding-right:12px}
+#knob{position:absolute;left:42px;top:42px;width:64px;height:64px;border-radius:50%;background:#5d5040;pointer-events:none}
+.drawn #knob{background:var(--disc) center/100% 100% no-repeat;filter:drop-shadow(0 4px 5px rgba(0,0,0,.6))}
+#walk.held #knob{filter:brightness(1.35) drop-shadow(0 4px 5px rgba(0,0,0,.6))}
+/* 감기 단추 둘레의 고리: 줄이 팽팽할수록 차오르고 붉어진다. 엄지에 가리지 않게 바깥에 그린다 */
+#a::before{content:"";position:absolute;inset:-11px;border-radius:50%;opacity:0;pointer-events:none;
+  background:conic-gradient(hsl(calc(46 - 46*var(--pull,0)),95%,60%) calc(var(--pull,0)*100%),rgba(8,12,20,.5) 0);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));
+  mask:radial-gradient(closest-side,transparent calc(100% - 8px),#000 calc(100% - 7px))}
+#a.ring::before{opacity:1}
 #baits{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:none}
 #baitLine{font-size:14px;color:#e6dcc4;margin-bottom:6px;text-shadow:0 1px 2px #000,0 0 5px #000}
 #baits button{width:74px;height:60px;padding:0;margin-right:4px;font-size:14px;line-height:1.3;white-space:pre-line}
@@ -107,7 +120,7 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #shut{width:180px;min-height:52px}
 @media (min-height:481px){body:has(#talk[style*=flex]) #cap{top:auto;bottom:136px}}   /* 대화창과 겹치지 않게 아래로 */
 @media (max-width:480px){#baits{width:160px}#baitLine{white-space:nowrap}#baits button{margin-bottom:5px}.drawn #baits button{height:72px;padding-top:28px}
-  #b.feed{bottom:calc(200px + env(safe-area-inset-bottom))}
+  #b.feed{left:174px;bottom:calc(97px + env(safe-area-inset-bottom));height:72px}.drawn #b.feed{padding-top:32px}
   #goods button{min-height:108px}#goods canvas{width:38px;height:38px}
   #msg{top:112px}#cap{top:190px}#goods b{font-size:15px}#goods button{padding:7px 4px}}
 @media (max-aspect-ratio:11/10){
@@ -132,12 +145,12 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   #msg{top:44px;font-size:16px;left:90px;right:90px}#cap{top:8px;left:calc(50% + 78px);max-width:calc(100% - 374px);box-sizing:border-box;
   padding:4px 14px;font-size:16px}#talk{top:auto;bottom:10px;left:12px;transform:none;width:min(700px,calc(100% - 136px));padding:10px 16px;font-size:16px}
   .drawn #talk{border-width:20px;border-image-width:20px;min-height:96px}#face{width:64px;height:64px}
-  .round{width:86px;height:86px;font-size:17px}#c{width:80px;height:80px;left:120px;margin:0}
+  .round{width:86px;height:86px;font-size:17px}#c{width:72px;height:72px;right:124px;bottom:calc(25px + env(safe-area-inset-bottom))}
+  #b{right:25px;bottom:calc(126px + env(safe-area-inset-bottom))}
   #sheet{gap:9px}.drawn #sheet{border-width:30px;border-image-width:30px;padding:0 8px}
   #panel h1{font-size:26px}#panel p{font-size:16px}#panel button{height:48px}#panel #again{height:44px}
   .named #panel.title h1{width:min(100%,300px)}
 }
-@media (min-width:781px){#c{left:136px;margin:0}}
 /* 세계 지도: 위쪽은 지도가 보이게 비워 두고 갈 곳은 아래에 낮게 모은다 */
 #shop.chart{justify-content:flex-end;background:none;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 #shop.chart #shopTop,#shop.chart #shopLine,#shop.chart #goods{width:min(1080px,100%)}

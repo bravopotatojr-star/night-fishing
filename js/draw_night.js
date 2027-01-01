@@ -71,12 +71,20 @@ function visitor(g, M, y, home, c, time) {
   put(g, 'paper', x + dir * 27 * c + sway, y - lift - 34 * c, 34 * c, { ay: 0, rot: sway * 0.04 }); glow(g, x + dir * 27 * c + sway,
     y - lift - 12 * c, 24 * c, '255,214,140', 0.55);
 }
+const inset = document.createElement('i'); inset.style.cssText = 'position:fixed;width:0;visibility:hidden;height:env(safe-area-inset-bottom)';
+let lowAt = -1, lowIs = 0;
+function foot() {   // 화면 아래의 막대(홈 표시줄)가 차지하는 높이. 단추와 같은 만큼 올린다
+  if (!inset.isConnected) document.body.append(inset);
+  if (lowAt !== innerHeight) { lowAt = innerHeight; lowIs = inset.offsetHeight; } return lowIs;
+}
 // 줄의 떨림: 당긴 힘을 막대로 남긴다. 앉은 손님이 많을수록 짧게만 보인다
 function trace(g, M, S, w, h, at) {
   if (!M.trace.length) return;
-  const wide = w > 780, sx = !wide ? 20 : at ? at[0] : Math.max(342, (w - Math.min(520, w - 560)) / 2), sw = !wide ? w - 40 : at ? Math.min(520,
-    at[1] - at[0]) : Math.min(520, w - 560), sh = Math.min(72, h * 0.12),
-    sy = wide ? h - 44 : h - (M.canFeed() ? 282 : 224);   // 세로 화면에서 떡밥 단추가 나오면 그 위로
+  const wide = w > h && w > 560, fight = M.sub === 'fight', low = foot();   // 왼손 자리와 미끼 칸과 오른쪽 세 단추를 비켜 놓는다. 세로에서는 세 단추 위
+  const from0 = Math.max(at ? at[0] : 0, fight ? (w > 780 ? 200 : 150) : M.canFeed() ? 412 : 344), to0 = Math.min(at ? at[1] : w,
+    w - (fight ? 216 : 132));
+  const sw = wide ? Math.max(110, Math.min(520, to0 - from0)) : w - 40, sx = wide ? Math.max(from0, Math.min(to0 - sw, (w - sw) / 2)) : 20,
+    sh = Math.min(72, h * (wide ? 0.12 : 0.085)), sy = h - low - (wide ? 44 : 248);
   const now = M.trace.at(-1)[0], live = M.sub === 'fight', see = M.see(), from = live ? Math.max(0, now - see) : 0,
     span = live ? see : Math.max(6, now);
   const bad = M.sub === 'after' && M.last?.kind === 'guest';

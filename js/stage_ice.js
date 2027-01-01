@@ -10,7 +10,8 @@ export const ICE = {
   lay(P) {
     const { w, h, c, k, tall } = P, gy = P.gy = Math.round(h * (tall ? 0.42 : 0.44)), hx = Math.max(w * 0.42, P.home + 70 * c);
     P.wy = gy - Math.round(30 * k); P.water = gy + THICK * c; P.tip = hx - 20 * c; P.down = true; P.hole = [hx, gy + 6 * c];
-    P.rod = [hx + 3 * c, gy - 62 * c]; P.near = [hx, P.water + 16 * c]; P.far = [hx, tall ? Math.min(h * 0.72, h - 322) : h - 46]; P.sway = 20 * c;
+    P.rod = [hx + 3 * c, gy - 62 * c]; P.near = [hx, P.water + 16 * c]; P.far = [hx, tall ? (h < 720 ? h - 128 : Math.min(h * 0.72,
+      h - 346)) : h - 46]; P.sway = 20 * c;
     P.lamp = [hx + 42 * c, gy - 18 * c, 0.5]; P.trace = [hx + 62 * c, w - 146];
   },
   back(g, P, M) {

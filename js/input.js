@@ -1,4 +1,5 @@
 // 키보드, 마우스, 터치, 패드를 같은 이름의 신호로 모은다
+import { makeStick } from './stick.js';
 const KEYS = {
   Space: 'a', Enter: 'ok', KeyX: 'b', KeyC: 'c', ArrowDown: 'down', ArrowUp: 'up', ArrowLeft: 'left', ArrowRight: 'right', KeyA: 'left', KeyD: 'right',
   KeyB: 'book', Digit1: 'bait0', Digit2: 'bait1', Digit3: 'bait2',
@@ -26,6 +27,8 @@ function spin(x = 0, y = 0) {
   return Math.abs(stick.run) < 1.2 ? 0 : Math.min(1, Math.abs(stick.v) / SPIN);
 }
 export function listen({ press, letGo, side, menu, crank }) {
+  const rod = makeStick(press), cut = { id: null, x: 0, y: 0 };   // cut: 끊기를 누르고 있는 손가락
+  if (matchMedia('(pointer: coarse)').matches) by('touch');
   addEventListener('keydown', (e) => { const k = KEYS[e.code]; if (!k) return; e.preventDefault(); by('key'); if (!e.repeat) press(k, true); });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) press(k, false); });
   const down = new Map();   // 손가락마다 무엇을 누르고 있는지
@@ -41,18 +44,27 @@ export function listen({ press, letGo, side, menu, crank }) {
       e.preventDefault(); e.stopPropagation();
       if (late) { if (e.detail === 0) return; press(k, true); press(k, false); return; }   // 키보드로 눌린 click은 이미 처리했다
       if (e.button) return;
+      if (id === 'left' || id === 'right') { rod.grab(e, false); return; }
+      // 되돌릴 수 없는 끊기는 손가락을 뗄 때 끊는다. 밖으로 미끄러뜨리면 그만둔다
+      if (k === 'b' && e.pointerType !== 'mouse') { Object.assign(cut, { id: e.pointerId, x: e.clientX, y: e.clientY }); el.classList.add('on'); return; }
       down.set(e.pointerId, k); press(k, true);
     });
   }
   document.getElementById('view').addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' && side(e.clientX) !== 'a') { if (e.clientX < innerWidth * 0.55) rod.grab(e, true); return; }   // 걸을 때 왼쪽은 조이스틱이다
     const k = e.button === 2 ? 'b' : side(e.clientX);   // 빈 곳: 낮에는 그쪽으로 걷고 밤에는 큰 단추
     down.set(e.pointerId, k); press(k, true);
   });
   addEventListener('pointerdown', (e) => by(e.pointerType === 'mouse' ? 'mouse' : 'touch'), true);
-  addEventListener('pointerup', end);
-  addEventListener('pointercancel', end);
+  addEventListener('pointermove', rod.move);
+  const lift = (e, off) => {
+    rod.drop(e); end(e); if (e.pointerId !== cut.id) return;
+    cut.id = null; document.getElementById('b').classList.remove('on');
+    if (!off && Math.hypot(e.clientX - cut.x, e.clientY - cut.y) < 40) { press('b', true); press('b', false); }
+  };
+  addEventListener('pointerup', (e) => lift(e, false)); addEventListener('pointercancel', (e) => lift(e, true));
   addEventListener('contextmenu', (e) => e.preventDefault());
-  addEventListener('blur', () => { down.clear(); letGo(); });
+  addEventListener('blur', () => { down.clear(); rod.drop(); cut.id = null; letGo(); });
   const was = {};
   return function poll() {
     const p = [...navigator.getGamepads()].find(Boolean);

@@ -23,6 +23,7 @@ const GOODS = { sell: 'coins', tip: 'scroll', trap: 'tong', suit: 'helmet', leav
 
 export function makePanels() {
   let open = false, scroll = 0, face = '';
+  let ring = -1;
   function pic(draw) {
     const c = document.createElement('canvas'); c.width = 264; c.height = 140;
     const g = c.getContext('2d'); g.scale(2, 2); g.imageSmoothingQuality = 'high'; draw(g); return c;
@@ -143,7 +144,8 @@ export function makePanels() {
       if (book && !open) { fill(S); scroll = 0; $('cards').scrollTop = 0; }
       if (book && S.scroll !== scroll) { $('cards').scrollTop += (S.scroll - scroll) * 130; scroll = S.scroll; }
       open = book;
-      $('a').classList.toggle('on', night && M.reeling);
+      $('a').classList.toggle('on', night && M.reeling); $('a').classList.toggle('ring', !!fight);
+      if (fight) { const v = Math.min(1, Math.round((M.tension || 0) * 25) / 25); if (v !== ring) $('a').style.setProperty('--pull', ring = v); }
       $('c').classList.toggle('on', night && M.hide > 0);
     },
   };
