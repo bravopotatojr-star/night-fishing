@@ -52,8 +52,9 @@ export function drawNight(g, S, w, h, time, fx) {
     oval(g, P.seat(i), gy + 2 * c, 20 * c, 3.5 * c, 'rgba(0,0,0,.5)');
     const lean = near ? (0.35 - M.dist) * 26 * k * Math.abs(Math.sin(time * 2.6 + i)) : Math.sin(time * 0.35 + i) * 2 * k;   // 다 끌려오면 어깨너머로 내다본다
     const who = M.sat?.[i]; if (who) {   // 마지막 밤: 이름을 찾은 이는 제 모습으로 앉는다
-      if (who === 'lantern') glow(g, P.seat(i), gy - 26 * c, 46 * c, '255,176,96', 0.6);
       doll(g, 'visitor', P.seat(i) + lean * 0.4, gy + 3 * c, 62 * c, { feet: true, shadow: false, dir: 1, breathe: time + i * 2, wear: 'vis_' + who });
+      if (who === 'lantern') { const x = P.seat(i) + lean * 0.4 - 23 * c, y = gy - 33 * c; glow(g, x, y, 34 * c, '255,150,70', 0.9);
+        oval(g, x, y, 4.6 * c, 4.6 * c, 'rgba(255,186,96,.92)'); glow(g, x, y, 10 * c, '255,236,190', 1); }
         continue; }
     guest(g, P.seat(i) + lean, gy - (near ? 23 : 19) * c + Math.sin(time * 1.1 + i) * c - i * tight * 24 * c, 20 * c,
       Math.sin(time * 0.9 + i * 2) > 0.97 ? 0.1 : near ? 1.4 : 1, i ? -tight * 0.9 : 0);

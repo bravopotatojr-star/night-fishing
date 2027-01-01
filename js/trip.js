@@ -1,5 +1,6 @@
 // 넷째 날 뒤: 횟집에서 강태공을 선언하고, 세계 지도에서 갈 곳을 고르고, 도착해 그곳 이야기를 듣는다. 화면을 모른다
-import { hintOf, small } from './next.js';
+import { FRIEND, GIVE } from './ghosts.js';
+import { hintOf, owing, small } from './next.js';
 import { MOON } from './rules.js';
 import { TONGUE } from './tongue.js';
 import { BACK } from './last.js';
@@ -8,17 +9,19 @@ import { BAG, PLACES, TRIP, VOW, WET } from './world.js';
 export function makeTrip({ io, world, first, wet, seen, bag, tide, dark = 0.5 }) {
   const M = { kind: 'trip', sub: '', t: 0, talk: null, shop: null, to: null, stab: null, seen, hum: () => null };
   const stamps = () => Object.keys(world.done).length, open = (i) => i < stamps() + TRIP.open, all = () => stamps() === PLACES.length;
+  const mate = tide?.friend ? ' ' + FRIEND[tide.friend].there : '', tonight = tide && `오늘 밤 ${tide.place.name}: ${tide.fish.name}, 큰 놈이 든다.` + mate;
   const word = () => {
     if (stamps() && dark > MOON.none && !(all() && !world.last)) return '달이 없는 밤이다. 어느 물이든 큰 놈이 든다.';
-    if (all() && world.last) return '모두 다녀왔다. 그래도 물은 밤마다 다르다.';
+    if (all() && world.last) return tonight || '모두 다녀왔다. 그래도 물은 밤마다 다르다.';
     if (all()) return '찍은 적 없는 점이 하나 젖어 있다. 처음 그 호수다.';
     if (BAG[stamps()]) return BAG[stamps()][world.lord || 'none'];
-    return stamps() ? '다음은 어느 물로 갈까?' : '호수 셋, 강 다섯, 바다 셋. 어디부터 갈까?';
+    return stamps() ? (tonight || '다음은 어느 물로 갈까?') : '호수 셋, 강 다섯, 바다 셋. 어디부터 갈까?';
   };
   // 그곳에서 만난 물고기. 셋을 다 만나면 핀이 금빛이 된다
   const met = (p) => p.fish.filter((f) => seen(f.id)), full = (p) => met(p).length === p.fish.length;
   const note = (p) => {
-    if (p === tide?.place) return `오늘 밤 물때: ${tide.fish.name}. 큰 놈이 든다.`;
+    if (p === tide?.place) return (tide.fish.big ? `오늘 밤 이 물: ${tide.fish.name}. 떡밥에 큰 놈이 든다.` : `오늘 밤 이 물: ${tide.fish.name}. 큰 놈이 든다.`) + mate;
+    const own = Object.keys(GIVE).find((k) => GIVE[k].at === p.id && bag.odd?.[GIVE[k].item] && !bag.back?.[k]); if (own) return owing(bag, own);
     if (!world.done[p.id]) return p.line;
     const n = met(p).length, top = met(p).reduce((a, f) => (seen(f.id)[1] > a[1] ? [f.name, seen(f.id)[1]] : a), ['', 0]);
     const more = hintOf(bag, p); if (more) return `물고기 ${n}/${p.fish.length}. 아직 모르는 것: ${more}`;

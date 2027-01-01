@@ -225,7 +225,8 @@ function cradle(g, f, { rx, ry, k, time, M, near, w, fx }) {
   for (let i = 0; i < 2; i++) { const q = (time * 0.4 + i * 0.5) % 1; g.strokeStyle = `rgba(200,228,240,${0.35 * (1 - q)})`; g.lineWidth = 1.5 * k;
     g.beginPath(); g.ellipse(mid, wl + 2 * k, L * (0.46 + q * 0.14), L * (0.05 + q * 0.05), 0, 0.15, 3); g.stroke(); }
   g.restore();
-  if (f.t < 0.7) for (const q of [-0.3, 0.02, 0.32]) spout(g, mid + q * L, wl, k, f.t + Math.abs(q) * 0.2, 2);   // 솟는 물이 누운 몸을 따라 터진다
+  if (f.t < 0.7) for (const q of f.big === 2 ? [-0.3, 0.02, 0.32] : [0.02]) spout(g, mid + q * L, wl, k, f.t + Math.abs(q) * 0.2, f.big || 0);
+      // 솟는 물이 누운 몸을 따라 터진다
 }
 // 얼음 구멍이나 발밑 깊은 물의 큰 물고기: 매달지 않고 머리만 물 위로 세운다. 놓아주면 그대로 내려간다
 function mouthUp(g, f, { rx, ry, k, time, M, clear, near: [x, y], fx }) {

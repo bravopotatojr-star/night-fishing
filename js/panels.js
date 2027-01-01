@@ -137,7 +137,7 @@ export function makePanels() {
     });
   }
   function title(S) {
-    put('head', '밤낚시'); put('nick', lang() === 'ko' ? '' : '밤낚시'); put('line', !S.ask ? S.was() || '줄 끝에 있는 것이 물고기인지 아닌지, 끌어올리기 전에 알아내자.'
+    put('head', '밤낚시'); put('next', ''); put('nick', lang() === 'ko' ? '' : '밤낚시'); put('line', !S.ask ? S.was() || '줄 끝에 있는 것이 물고기인지 아닌지, 끌어올리기 전에 알아내자.'
       : S.travels() ? '도장과 사전은 그대로 있다. 첫 호수의 네 밤을 다시 할까?' : '지금까지 한 날은 지워진다. 첫째 날부터 다시 할까?');
     put('ok', S.goOn()); see('again', S.canGoOn()); see('pair', true, 'flex');
     see('keys', !matchMedia('(pointer: coarse)').matches);
@@ -198,7 +198,8 @@ export function makePanels() {
       see('bookBtn', S.phase === 'title' || (day && !talk && !store && !M.dough) || (idle && !M.visitor && !M.watching() && !M.calm));
       const p = S.panel;
       see('panel', !!p || S.phase === 'title', 'flex'); $('panel').classList.toggle('title', !p);
-      if (p) { put('head', p.head); put('nick', ''); put('line', p.line); put('ok', p.ok); see('again', !!p.map); if (p.map) put('again', '세계 지도로');
+      if (p) { put('head', p.head); put('nick', ''); put('line', p.line); put('next', p.next || ''); put('ok', p.ok); see('again', !!p.map);
+        if (p.map) put('again', '세계 지도로');
         see('keys', false); see('pair', false);
         } else if (S.phase === 'title') title(S);
       const book = S.phase === 'book';

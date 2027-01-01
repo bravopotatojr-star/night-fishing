@@ -22,7 +22,7 @@ export const STERN = {
     if (!painted()) {   // 화가의 그림에는 등대 자리에 집이 있다
     for (const s of [0, Math.PI]) { const q = Math.cos(a + s); if (Math.abs(q) < 0.06) continue;
       ray(g, x, top, w * 1.1 * q, 4 * k, 44 * k * Math.abs(q) + 6 * k, 0.34 * dim * Math.abs(q)); }   // 돌아가는 등대 빛
-    oval(g, x, y + 2 * k, 62 * k, 9 * k, '#12161f'); put(g, 'md_light', x, y, tall);
+    put(g, 'md_mole', x, y + 15 * k, 34 * k); lapping(g, x - 56 * k, x + 56 * k, y + 13 * k, k * 0.7, time, '190,212,244', 3); put(g, 'md_light', x, y, tall);
       glow(g, x, top, (26 + 16 * Math.abs(Math.sin(a))) * k, '255,240,190', 0.85 * dim); ripple(g, x, y + 8 * k, 64 * k, k, time, 0.3);
     const sweep = x + Math.cos(a * 1) * w * 0.7; glow(g, sweep, wy + 60 * k, 90 * k, '255,236,190', 0.13 * Math.max(0, Math.sin(a)) * dim);
     }
