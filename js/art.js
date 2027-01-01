@@ -1,9 +1,10 @@
 // 묶음 그림(assets/art.webp)에서 조각을 꺼내 그린다. 파일 하나에 여러 장이 이어져 있다: 첫 장은 늘 쓰는 것, 뒤는 세계의 물고기와 곳마다의 장
-// 첫 장의 몫이 오면 바로 시작하고, 뒤의 장은 처음 그리려 할 때 푼다. 아직 없으면 같은 크기의 흐린 덩어리로 대신해 게임이 멈추지 않는다
+// 첫 장과 물고기 장이 오면 시작하고(그때까지는 #load가 덮는다), 뒤의 장은 처음 그리려 할 때 푼다. 아직 없는 조각은 그리지 않는다
 import { SHEETS, SPOTS } from './atlas.js';
 
 const pages = new Map(), used = new Map(), asked = new Set(), tones = new Map(), FILE = 'assets/art.webp', KEEP = 4;
 const ears = []; let bytes = null, got = 0;
+export const share = () => Math.min(1, got / (SHEETS.far[0] + SHEETS.far[1]));   // 시작하는 데 필요한 그림이 얼마나 왔나
 export const hear = (fn) => ears.push(fn);   // 장이 하나 풀릴 때마다 그 이름을 알린다
 async function unfold(n) {   // n번째 장을 푼다
   const [from, size] = SHEETS[n], b = new Blob([bytes.subarray(from, from + size)], { type: 'image/webp' });
@@ -18,10 +19,10 @@ export const ready = new Promise((done) => {
     const r = await fetch(FILE), all = Object.values(SHEETS).reduce((a, [f, l]) => Math.max(a, f + l), 0); if (!r.ok) throw new Error(FILE);
     bytes = new Uint8Array(all); let first = null;
     const more = (v) => { bytes.set(v.subarray(0, all - got), got); got += v.length;
-      if (!first && got >= SHEETS[''][1]) first = unfold('').then(() => done(true)); };
+      if (!first && got >= SHEETS.far[0] + SHEETS.far[1]) { asked.add('far'); first = Promise.all([unfold(''), unfold('far')]).then(() => done(true)); } };
     if (r.body) for (const q = r.body.getReader(); ;) { const { done: end, value } = await q.read(); if (end) break; more(value); }
     else more(new Uint8Array(await r.arrayBuffer()));
-    await first; page('far');
+    await first;
   })().catch(() => done(false));
 });
 export const loaded = () => pages.has('');
@@ -41,15 +42,11 @@ export function put(g, n, x, y, h, { ax = 0.5, ay = 1, flip = false, rot = 0, a 
   const s = SPOTS[n], w = h * s[2] / s[3], sheet = page(s[7]);
   if (a <= 0) return;
   g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(flip ? -sx : sx, sy); g.globalAlpha *= a;
-  if (!sheet) lump(g, s, tone, -w * ax, -h * ay, w, h);
-  else {
+  if (sheet) {
     const [px, py, pw, ph] = part || [0, 0, 1, 1], [im, ox, oy] = tone ? [shadowOf(n, tone), 0, 0] : [sheet, s[0], s[1]];
     g.drawImage(im, ox + px * s[2], oy + py * s[3], pw * s[2], ph * s[3], (px - ax) * w, (py - ay) * h, pw * w, ph * h);
   }
   g.restore();
-}
-function lump(g, s, tone, x, y, w, h) {
-  g.fillStyle = tone || `rgb(${s[4]},${s[5]},${s[6]})`; g.beginPath(); g.ellipse(x + w / 2, y + h / 2, w * 0.42, h * 0.42, 0, 0, 7); g.fill();
 }
 // 한 가지 색으로 칠한 조각. 만들어 두고 다시 쓴다
 function shadowOf(n, tone) {
@@ -64,7 +61,7 @@ function shadowOf(n, tone) {
 // 헤엄: 머리(왼쪽)는 가만히, 꼬리로 갈수록 크게 물결친다. x, y는 몸의 가운데
 export function swim(g, n, x, y, w, wag, { tone = null, amp = 0.05, cuts = 9 } = {}) {
   const s = SPOTS[n], h = w * s[3] / s[2], sheet = page(s[7]);
-  if (!sheet) { lump(g, s, tone, x - w / 2, y - h / 2, w, h); return; }
+  if (!sheet) return;
   const [im, ox, oy] = tone ? [shadowOf(n, tone), 0, 0] : [sheet, s[0], s[1]];
   if (!wag) { g.drawImage(im, ox, oy, s[2], s[3], x - w / 2, y - h / 2, w, h); return; }
   for (let i = 0; i < cuts; i++) {
@@ -88,13 +85,14 @@ export function strip(g, n, from, y, w, h, left, right) {
     g.drawImage(sheet, s[0] + 1, s[1] + 1, s[2] - 2, s[3] - 2, -w / 2 - 0.5, 0, w + 1, h); g.restore();
   }
 }
-// 단추와 창의 겉모습: 조각을 잘라 CSS가 쓸 그림으로 넘긴다
-ready.then((ok) => {
-  if (!ok) return;
-  for (const n of ['panel', 'plank', 'disc', 'worm', 'berry', 'firefly', 'redbean', 'dough']) {
-    const s = SPOTS[n], c = document.createElement('canvas'); c.width = s[2]; c.height = s[3];
-    c.getContext('2d').drawImage(page(s[7]), s[0], s[1], s[2], s[3], 0, 0, s[2], s[3]);
-    c.toBlob((b) => { document.documentElement.style.setProperty(`--${n}`, 'url(' + URL.createObjectURL(b) + ')');
-      document.body.classList.add('drawn'); });
-  }
+// 단추와 창의 겉모습: 조각을 잘라 CSS가 쓸 그림으로 넘긴다. 다 입혀지면 dressed가 끝난다
+const DRESS = ['panel', 'plank', 'disc', 'worm', 'berry', 'firefly', 'redbean', 'dough'];
+const dress = (n) => new Promise((done) => {
+  const s = SPOTS[n], c = document.createElement('canvas'); c.width = s[2]; c.height = s[3];
+  c.getContext('2d').drawImage(page(s[7]), s[0], s[1], s[2], s[3], 0, 0, s[2], s[3]);
+  c.toBlob((b) => {
+    const u = URL.createObjectURL(b), im = new Image(); document.documentElement.style.setProperty('--' + n, 'url(' + u + ')');
+    document.body.classList.add('drawn'); im.onload = im.onerror = () => done(true); im.src = u;
+  });
 });
+export const dressed = ready.then((ok) => ok && Promise.all(DRESS.map(dress)));

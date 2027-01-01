@@ -6,6 +6,7 @@ import { hook } from './hook.js';
 import { hum, listen, rumble } from './input.js';
 import * as sound from './sound.js';
 import { pinMoon, theMoon } from './moon.js';
+import { dressed, share } from './art.js';
 
 const q = new URLSearchParams(location.search), test = q.get('test') === '1', muted = q.get('mute') === '1';
 const seed = test && q.has('seed') ? +q.get('seed') : Date.now() % 100000;
@@ -50,4 +51,11 @@ function frame(t) {
   isReady = true;
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+// 그림이 다 올 때까지 어두운 화면으로 덮고 게임도 시작하지 않는다. 그림 없는 모습은 보이지 않는다
+const load = document.getElementById('load'), bar = setInterval(() => { load.querySelector('i').style.width = share() * 100 + '%'; }, 80);
+document.getElementById('reload').addEventListener('click', () => location.reload());
+dressed.catch(() => false).then((ok) => {
+  clearInterval(bar);
+  if (!ok) { load.className = 'bad'; document.getElementById('loadWord').textContent = '그림을 불러오지 못했다. 인터넷을 확인하자.'; return; }
+  requestAnimationFrame((t) => { frame(t); requestAnimationFrame(() => { load.className = 'off'; }); });
+});
