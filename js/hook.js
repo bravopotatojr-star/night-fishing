@@ -117,6 +117,7 @@ export function hook({ game, muted, isReady }) {
       if (S.phase !== 'play') return tap('ok');
       if (S.M.kind === 'trip') {
         const W = S.M.shop, l = W?.items(), i = l && l.findIndex((o) => !o.on && !o.off);   // 아직 도장이 없는 첫 곳으로
+        if (W?.still()) return null;
         if (W) return mode !== 'pad' ? tap('buy' + i) : W.sel === i ? tap('a') : tap(W.sel < i ? 'right' : 'left');
         return S.M.talk ? tap('a') : null;
       }

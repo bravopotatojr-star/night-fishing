@@ -14,7 +14,7 @@ export function makeTrip({ io, world, first, wet }) {
   function talk(sub, lines) { M.sub = sub; M.talk = { lines, i: 0, who: '' }; M.t = 0; }
   function map() {
     M.sub = 'map'; M.talk = null; M.t = 0;
-    let lock = 0.3;
+    let lock = 0.4;
     const W = { name: '세계 지도', sel: all() && !world.last ? PLACES.length : Math.max(0, PLACES.findIndex((p, i) => open(i) && !world.done[p.id])), cols: 3,
       purse: () => `도장 ${stamps()}/${PLACES.length}`,
       line: word() };
@@ -31,12 +31,13 @@ export function makeTrip({ io, world, first, wet }) {
       talk('arrive', [...p.say.map((q, i) => [p.who, q, TONGUE[p.id].say[i], TONGUE[p.id].lang]), ['나', p.rule]]);
     }
     W.key = (k) => {
-      if (lock > 0) return;
+      if (lock > 0) { lock = 0.4; return; }   // "다음"을 이어 누르던 손이 멎을 때까지. 같은 자리에 "횟집으로"가 있다
       const n = W.items().length, go = { left: -1, right: 1, up: -W.cols, down: W.cols }[k];
       if (go) { W.sel = (W.sel + go + n) % n; io.sfx('tick'); io.feel('nibble'); } else if (k === 'a' || k === 'ok') pick(W.sel);
       else if (k === 'b' || k === 'c') pick(n - 1);
       else if (k.startsWith('bait') || k.startsWith('buy')) { const i = +k.replace(/\D/g, ''); if (i < n) pick(i); }
     };
+    W.still = () => lock > 0;
     W.tick = (dt) => { lock = Math.max(0, lock - dt); };
     M.shop = W;
   }
