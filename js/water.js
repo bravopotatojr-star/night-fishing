@@ -18,9 +18,9 @@ export function makeWater({ place, M, io, rand }) {
     if (q === 'flow') out.loose = 0.035 * (1 - M.lift);   // 세우면 물살을 버틴다
     if (q === 'deep') out.power = power * 0.86;
     if (q === 'breath') {
-      left = Math.max(0, Math.min(1, left + (power ? -dt / 2.2 * power : dt / 2.5)));
+      left = Math.max(0, Math.min(1, left + (power ? -dt / 2.8 * power : dt / 2.2)));
       if (left < 0.2 && !called) { called = true; io.say('숨이 차다. 잠깐 쉬었다가 감자.'); io.sfx('breath'); }
-      out.power = power * (left < 0.2 ? 0.45 : 1);
+      out.power = power * (left < 0.2 ? 0.6 : 1);
     }
     if (q === 'gnaw' && M.time > 2) {
       left = Math.max(0, left - dt / 12); W.limit = 0.8 + 0.2 * left;

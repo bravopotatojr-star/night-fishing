@@ -4,19 +4,19 @@ const BASE = { peek: '"계세요?" 텐트 앞에 서 있다.', lure: '"똑똑. �
   gone: '그림자가 작아진다.', fool: '두드린 것은 사람이 아니었다. 그것이 뒤에 앉았다.', sat: '구경 온 것은 사람이 아니었다. 그대로 뒤에 앉았다.' };
 const who = (id, o) => ({ ...BASE, id, ...o });
 export const GHOSTS = {
-  0: who('well', { come: '누가 온다. 발과 그림자를 잘 보자.', gone: '무언가 물 쪽으로 미끄러져 간다. 이제 나가도 된다.' }),
+  0: who('well', { come: '누가 온다. 발과 그림자를 잘 보자.', gone: '"장독 뚜껑을 덮고 나왔어야 했는데." 물 쪽으로 미끄러져 간다. 이제 나가도 된다.' }),
   1: who('bride', { come: '잔칫집에서 오는 길이라며 누가 온다.', peek: '"내 신 한 짝 못 보셨어요?" 텐트 앞에서 바닥을 더듬는다.', lure: '"아, 여기 있네." 조용해졌다. …아직 숨소리가 난다.',
-    knock: [1, 0.5], stay: 1.2, sfx: 'soft', gone: '콧노래가 멀어진다.', sat: '신을 찾던 이가 뒤에 앉았다. 신은 처음부터 없었다.' }),
+    knock: [1, 0.5], stay: 1.2, sfx: 'soft', gone: '"그날도 대문이 안 열렸지." 콧노래가 멀어진다.', sat: '신을 찾던 이가 뒤에 앉았다. 신은 처음부터 없었다.' }),
   2: who('lantern', { come: '초롱을 든 심부름꾼이 온다.', peek: '"불 좀 빌립시다." 초롱이 꺼졌다. 밖이 깜깜하다.', lure: '"불 켰습니다. 나와 보십시오." 밖은 아직 깜깜하다.', knock: [2, 0.9], stay: 0.6,
-    dark: true, gone: '파란 불이 하나 켜져 물 위로 걸어간다.', sat: '초롱이 꺼졌다. 뒤에서 누가 불을 달라고 한다.' }),
+    dark: true, gone: '"젖어도 안 꺼지는 불이 있다던데." 파란 불이 물 위로 걸어간다.', sat: '초롱이 꺼졌다. 뒤에서 누가 불을 달라고 한다.' }),
   3: who('elder', { come: '갓을 쓴 어른이 천천히 온다.', peek: '"어흠. 안에 몇이나 계신가?" 헛기침을 한다.', lure: '"하나, 둘, 셋… 넷." 텐트 안에는 나 혼자다.', knock: [3, 0.7], stay: 1,
-    gone: '절을 한 번 하고 간다.', sat: '"실례하네." 어른이 뒤에 앉았다. 갓 밑이 비어 있다.' }),
+    gone: '"잔치가 몇 시에 끝나는가." 절을 한 번 하고 간다.', sat: '"실례하네." 어른이 뒤에 앉았다. 갓 밑이 비어 있다.' }),
   nile: who('nile', { peek: '머리 긴 이가 텐트 앞에 섰다. 두드리지 않는다.', lure: '아버지 목소리다. "얘야, 나다. 나와 보렴."', knock: [2,
-    1.1], stay: 0.8, sfx: 'whisper', gone: '머리카락 끄는 소리가 강으로 간다.',
+    1.1], stay: 0.8, sfx: 'whisper', gone: '"고양이가 안 보여." 머리카락 끄는 소리가 강으로 간다.',
     fool: '부른 것은 아버지가 아니었다. 그것이 뒤에 앉았다.' }),
   amazon: who('boto', { peek: '젖은 모자가 텐트 앞에 섰다. 물이 똑똑 떨어진다.', lure: '"한 곡만 추고 가지 그래." 발장단이 들린다.', knock: [4, 0.28] }),
   missi: who('boat', { peek: '"표 좀 봅시다." 텐트 앞에서 가위질 소리가 난다.', lure: '"빈자리가 하나 있습니다. 지금 타시면 됩니다."', knock: [2,
-    0.6], stay: 0.8, sfx: 'tock', gone: '"다음 배에 모시지요." 발소리가 물 위로 간다.',
+    0.6], stay: 0.8, sfx: 'tock', gone: '"악단이 안 타서 배가 못 떠납니다." 발소리가 물 위로 간다.',
     sat: '검표원이 뒤에 앉았다. 손에 내 이름이 적힌 표가 있다.' }),
 };
 // 넷째 밤에는 어른이 올 때마다 다르다: 세고, 더 세고, 말이 없다. 그 사이에 초롱 든 이가 온다
@@ -31,10 +31,26 @@ const MORE = {
   nile: [{ lure: '내 목소리다. "아버지, 저예요. 열어 주세요."' }, { peek: '부르지 않는다. 내가 숨 쉬는 박자에 맞춰 밖에서도 숨을 쉰다.', lure: '' }],
   amazon: [{ peek: '"이번엔 느린 곡이야." 발장단이 내 심장과 같다.' }], 0: [{ peek: '"아까도 계셨지요?" 두드리지 않는다.', lure: '"계시네. 숨소리가 들려요."' }],
 };
+// 돌려줄 것: 귀신마다 못 떠나는 까닭이 하나 있다(gone의 말). 그것을 건져 온 밤에 숨어 있으면 저절로 건네고, 그이는 이름을 말하고 떠난다
+export const GIVE = {
+  well: { item: 'jar', name: '순이', line: '된장독을 천 밑으로 밀어 주었다. "…뚜껑이 덮여 있네." 한참 안고 있다가 이름을 말했다. "순이예요."',
+    seat: '순이가 앉았다. 손에서 된장 냄새가 난다.' },
+  bride: { item: 'gate', name: '연화', line: '대문 한 짝을 밖에 세워 주었다. 끼익, 하고 열린다. "이제 나갈 수 있네요. 연화예요."', seat: '연화가 앉았다. 신을 두 짝 다 신었다.' },
+  lantern: { item: 'naga', name: '막동이', line: '붉은 불씨가 떠올라 초롱으로 들어갔다. 젖은 초롱이 환하다. "막동이라고 합니다. 이제 길이 보입니다."',
+    seat: '막동이가 앉았다. 초롱이 켜져 있다.' },
+  elder: { item: 'clock', name: '윤 어른', line: '괘종시계를 내밀었다. "아홉 시 십오 분. 잔치는 벌써 끝났구먼." 갓을 벗고 이름을 말한다. "윤덕수일세."',
+    seat: '윤 어른이 앉았다. 더는 수를 세지 않는다.' },
+  nile: { item: 'cat', name: '바스마', line: '돌고양이를 내밀었다. 가르랑 소리에 머리 긴 이가 처음으로 고개를 든다. "바스마예요. 얘를 찾고 있었어요."' },
+  boat: { item: 'horn', name: '헨리', line: '트럼펫을 내밀었다. 배에서 한 곡이 울린다. "이제 다 탔습니다. 헨리라고 합니다." 표에 구멍을 뚫고 간다.' },
+};
+export const givenTo = (bag, item) => { const k = Object.keys(GIVE).find((id) => GIVE[id].item === item && bag.back?.[id]); return k ? GIVE[k].name : ''; };
+// 첫 호수에 돌려줄 것이 내게 있나
+export const owed = (bag) => Object.keys(GIVE).find((id) => GIVE[id].seat && bag.odd?.[GIVE[id].item] && !bag.back?.[id]);
 export const keyOf = (day, place) => (place ? place.id : day);
-export const ghostOf = (day, place, nth = 0, met = 0) => {
+export const ghostOf = (day, place, nth = 0, met = 0, back = {}) => {
   const g = place ? GHOSTS[place.id] || BASE : day === 3 ? LAST[Math.min(nth, 3)] : GHOSTS[day] || BASE, more = MORE[keyOf(day,
     place)], i = more ? met % (more.length + 1) : 0;
+  if (back[g.id]) return BASE;   // 이름을 말하고 떠난 이는 다시 오지 않는다. 모르는 이가 온다
   return i ? { ...g, ...more[i - 1] } : g;
 };
 // 무섭지 않은 손님: 귀신처럼 그림자가 없지만 해코지하지 않는다. 숨으면 선물을 두고 가고, 맞이하면 장난을 친다

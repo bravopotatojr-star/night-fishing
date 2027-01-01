@@ -4,7 +4,7 @@ import { moonlight, moonShade, theMoon } from './moon.js';
 import { moonPath, sky } from './sky.js';
 import { painted, paintLake, paintMoon, paintSky } from './paint.js';
 import { water } from './shade_water.js';
-import { box, circ, fade, glow, mix, oval, put, rgb, seedy, slab } from './shapes.js';
+import { box, circ, collar, fade, glow, mix, oval, put, rgb, seedy, slab } from './shapes.js';
 
 const SUN = [[255, 238, 176], [255, 128, 62]];
 const TINT = [[255, 252, 240], [246, 176, 138], [88, 90, 142]];   // 낮, 해 질 녘, 밤에 온 화면에 곱하는 색
@@ -136,7 +136,7 @@ export function hands(g, w, h, wy, k, time, n, under = false) {   // under: 얼�
     if (under) { put(g, 'hand', x, wy + s * (1.25 - up * 0.35), s * 1.25, { a: 0.55 * up, flip: i % 2 > 0, part: [0, 0, 1, 0.8], ay: 0.8 }); continue; }
     put(g, 'hand', x, y, s, { part: [0, 0, 1, up * 0.72 + 0.02], ay: up * 0.72 + 0.02, a: 0.5 * up, flip: i % 2 > 0,
       rot: Math.sin(time * 0.9 + i) * 0.08 });
-    g.lineWidth = 1.6; g.strokeStyle = `rgba(170,200,225,${0.35 * up})`; g.beginPath(); g.ellipse(x, y, s * 0.42, s * 0.1, 0, 0, 7); g.stroke();
+    collar(g, x, y, s * 0.4, k, time, '170,200,225', 0.4 * up);
   }
 }
 export function mist(g, w, wy, k, time, thick) {

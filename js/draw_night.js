@@ -17,7 +17,7 @@ export function drawNight(g, S, w, h, time, fx) {
   const M = S.M, P = stageOf(M, w, h, time), { k, c, wy, gy, home, tip, tx, set } = P, hide = ease(M.hide), me = home + (tx - home) * hide;
   const out = P.out = S.phase === 'over' || (M.over && M.over[0] === 'over'), pet = M.place?.beast,
     sit = pet || M.calm ? 0 : M.seats; P.dim = out ? 0.25 : 1 - sit * 0.16;   // 마지막 밤과 괴담 없는 곳에서는 등불이 어두워지지 않는다
-  fx.water = P.water; fx.look ||= [P.near[0], P.near[1]];
+  fx.water = P.water; fx.surf = P.water; fx.pit = P.hole && [P.hole[0], 30 * k]; fx.hud = null; fx.look ||= [P.near[0], P.near[1]];
   clock(M, time); crowd(M); set.back(g, P, M); meteors(g, M.meteor, w, h); hands(g, w, h, P.water, k, time, out && !pet ? 9 : sit * 2, P.down);
     set.trees?.(g, P, M);
   if (sky.dawn > 0.01) { g.globalCompositeOperation = 'screen'; box(g, -20, 0, w + 40, h, `rgba(150,96,84,${sky.dawn * 0.34 * P.dim})`);
@@ -74,7 +74,7 @@ export function drawNight(g, S, w, h, time, fx) {
     0.25 + 0.1 * Math.sin(time * 5)); }
   vignette(g, w, h, Math.min(1, 0.5 + sit * 0.12 + (M.sub === 'fight' ? Math.max(0, M.tension - 0.6) * 0.8 : 0)));
   if (!M.calm && !(out && !pet && M.seats >= 3) && (hide < 0.3 || M.sub === 'fight') && !P.show && !(M.freed > 0 && M.freed < 7)) { g.save(); fx.flat?.();
-    trace(g, M, S, w, h, P.trace);
+    fx.hud = trace(g, M, S, w, h, P.trace);
     g.restore(); }
   lunge(g, fx, w, h); still(); crowd(null);
   return me;
@@ -105,7 +105,7 @@ function foot() {   // 화면 아래의 막대(홈 표시줄)가 차지하는 �
 }
 // 줄의 떨림: 당긴 힘을 막대로 남긴다. 앉은 손님이 많을수록 짧게만 보인다
 function trace(g, M, S, w, h, at) {
-  if (!M.trace.length) return;
+  if (!M.trace.length) return null;
   const wide = w > h && w > 560, fight = M.sub === 'fight', low = foot();   // 왼손 자리와 미끼 칸과 오른쪽 세 단추를 비켜 놓는다. 세로에서는 세 단추 위
   const near = fight ? 184 : M.canFeed() ? 412 : 344, far = fight ? 216 : 132, [l, r] = fit.left ? [far, near] : [near, far],
     from0 = Math.max(at ? at[0] : 0, l), to0 = Math.min(at ? at[1] : w, w - r);
@@ -126,4 +126,5 @@ function trace(g, M, S, w, h, at) {
     o[1] < 0.3 ? '#ff9a8a' : '#9fe3c0');
     text(g, o[0], x - 8, sy + 19, 14, '#8fa3c0', 'right'); }
   text(g, '줄의 떨림', sx, sy + 19, 14, '#8fa3c0', 'left');
+  return [sx - 10, sy - sh * 1.12, sx + sw + 10, sy + 26];   // 마지막 순간에도 이 자리는 어두워지지 않는다
 }

@@ -1,5 +1,7 @@
 // 그리기의 작은 도구: 색과 빛, 그리고 그림 조각으로 만든 물고기, 사람, 손님, 천막, 찌
 import { t, lang } from './lang.js';
+import { painted } from './paint.js';
+import { shadeDock } from './shade_water.js';
 import { PARTS } from './atlas.js';
 import { loaded, put, swim, wide } from './art.js';
 
@@ -14,6 +16,7 @@ export const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const ease = (t) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
 // 물에 비친 어두운 그림자: 끝이 물결에 일렁이고 아래로 갈수록 옅어진다
 export function mirror(g, x1, y, tall, time, k, rgb = '5,9,15') {
+  if (!painted() && shadeDock(x1, y, tall)) return;   // 쉐이더가 물빛보다 먼저 드리운다
   const l = g.createLinearGradient(0, y, 0, y + tall); [[0, 0], [0.14, 0.44], [0.4, 0.28], [0.7, 0.1], [1, 0]].forEach(([at, a]) => l.addColorStop(at,
     `rgba(${rgb},${a})`));
   g.fillStyle = l; g.beginPath(); g.moveTo(-20, y);

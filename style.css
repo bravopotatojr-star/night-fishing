@@ -141,6 +141,7 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   background:#dccfae}
 .card b{display:block;font-size:16px;color:#7a2716}
 .card canvas{position:static;display:block;margin:0 auto;width:100%;max-width:132px;height:auto}
+.card.grand{border-color:#d9a032;box-shadow:0 0 0 2px #f0c258 inset,0 0 12px #d9a03288}
 .card.none{background:#8d8269;color:#2c241b}
 .card.none b{color:#2c241b}
 #shut{width:180px;min-height:52px}
@@ -253,3 +254,9 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #panel:not(.title) #line{max-width:430px;text-wrap:balance}
 @media (max-height:640px){html:not(:lang(ko)) #panel.title #keys{display:none!important}}
 #fitNote{grid-column:1/3;margin:0;font-size:16px;line-height:1.35;color:#ffe3b8;text-wrap:balance}#fitNote:empty{display:none}
+@media (max-height:400px) and (max-width:760px){   /* 가장 작은 눕힌 화면: 상점의 세 줄이 다 들어가게 */
+  #shop:not(.chart){gap:3px;padding:3px 6px}.drawn #shop:not(.chart) #shopLine{min-height:38px;border-width:8px;border-image-width:8px;
+    font-size:15px;padding:0 14px}
+  #shop:not(.chart) #goods{gap:4px;width:100%}#shop:not(.chart) #goods button{min-height:84px;padding:4px 4px 6px;gap:0 4px;line-height:1.2}
+  #shop:not(.chart) #goods canvas{width:26px;height:26px}#shop:not(.chart) #goods b,#shop:not(.chart) #goods i{font-size:14px;letter-spacing:-.5px}
+  #shop:not(.chart) #goods span{letter-spacing:-.6px}}

@@ -1,4 +1,5 @@
 // 바이칼호: 얼음을 잘라 본 모습. 위는 눈 덮인 얼음판, 아래는 끝없이 깊은 물. 줄은 발 앞의 구멍으로 곧게 내려가고 거리가 깊이가 된다
+import { lit } from './shade_glow.js';
 import { cover, put, swim, wide } from './art.js';
 import { afar } from './draw_world.js';
 import { box, circ, ease, fade, glow, oval, seedy, slab } from './shapes.js';
@@ -22,7 +23,7 @@ export const ICE = {
     cover(g, 'bk_deep', -20, gy, w + 40, h - gy + 20, 0.5, 0); fade(g, -20, gy, w + 40, h - gy + 20, 'rgba(70,176,190,.42)', 'rgba(10,54,78,.5)',
       'rgba(1,5,14,.9)');
     const low = h - gy;   // 구멍과 등불에서 물속으로 비쳐 드는 빛
-    for (const [a, r] of [[0.13, 0.5], [0.16, 0.3], [0.2, 0.14]]) { const l = g.createLinearGradient(0, water, 0, h);
+    if (!lit()) for (const [a, r] of [[0.13, 0.5], [0.16, 0.3], [0.2, 0.14]]) { const l = g.createLinearGradient(0, water, 0, h);
       l.addColorStop(0, `rgba(196,248,246,${a * 1.5})`); l.addColorStop(0.7, `rgba(120,220,226,${a * 0.5})`); l.addColorStop(1, 'rgba(90,200,210,0)');
       const o = Math.sin(time * 0.4) * 8 * k; g.fillStyle = l; g.beginPath(); g.moveTo(hx - 16 * c, water - 8 * c);
         g.lineTo(hx + 16 * c, water - 8 * c);

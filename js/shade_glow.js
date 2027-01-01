@@ -7,14 +7,16 @@ const BRIGHT = `uniform sampler2D pic; uniform vec2 one; uniform float cut; void
 const BLUR = `uniform sampler2D pic; uniform vec2 way; void main() { vec3 c = texture2D(pic, uv).rgb * .227;
   c += (texture2D(pic, uv + way * 1.385).rgb + texture2D(pic, uv - way * 1.385).rgb) * .316;
   c += (texture2D(pic, uv + way * 3.231).rgb + texture2D(pic, uv - way * 3.231).rgb) * .0703; gl_FragColor = vec4(c, 1.); }`;
-const LAST = `uniform sampler2D pic, light, wide; uniform vec2 res, look; uniform float time, bloom, fog, fogy, near, split, under; uniform vec3 fogc;
+const LAST = `uniform sampler2D pic, light, wide; uniform vec2 res, look; uniform float time, bloom, fog, fogy, near, split, under, surf;
+uniform vec3 fogc, hole; uniform vec4 hud;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 float cloud(vec2 p) { return noise(p) * .5 + noise(p * 2.1 + 7.) * .3 + noise(p * 4.3 + 3.) * .2; }
 void main() {
-  vec2 p = vec2(uv.x, 1. - uv.y) * res, v = uv;
-  if (under > 0.) v += vec2(sin(p.y * .021 + time * 1.3) + sin(p.x * .013 - time), cos(p.x * .019 + time * 1.1)) * under * 1.7 / res;
+  vec2 p = vec2(uv.x, 1. - uv.y) * res, v = uv; float y = p.y - surf, wet = under * smoothstep(0., 10., y + .1);
+  if (hole.z > 0.) wet *= exp(-pow((p.x - hole.x) / (hole.y + max(0., y) * .62), 2.));   // 얼음 구멍으로만 빛이 든다
+  if (wet > 0.) v += vec2(sin(p.y * .021 + time * 1.3) + sin(p.x * .013 - time), cos(p.x * .019 + time * 1.1)) * wet * 1.7 / res;
   vec3 c = texture2D(pic, v).rgb;
   if (split > 0.) { vec2 o = (v - .5) * split * .014; c.r = texture2D(pic, v + o).r; c.b = texture2D(pic, v - o).b; }
   vec3 b = texture2D(light, v).rgb * .62 + texture2D(wide, v).rgb * .8;
@@ -23,22 +25,25 @@ void main() {
       e = cloud(q * vec2(1.5, 3.3) - vec2(time * .05, 0.)); float f = low * smoothstep(.34, .82, a * .6 + e * .4) * fog;
     c = mix(c, fogc + b * .55, f); }
   c += b * bloom;
-  if (under > 0.) {   // 위에서 비쳐 드는 빛 기둥과 어른거리는 물무늬
-    float x = p.x + p.y * .34, r = noise(vec2(x / 62., time * .17)) * noise(vec2(x / 23. + 9., time * .23)); float up = exp(-p.y / (res.y * .62));
-    c += vec3(.34, .66, .72) * smoothstep(.2, .62, r) * up * .42 * under;
+  if (wet > 0.) {   // 위에서 비쳐 드는 빛 기둥과 어른거리는 물무늬
+    float x = p.x + p.y * .34, r = noise(vec2(x / 62., time * .17)) * noise(vec2(x / 23. + 9., time * .23)); float up = exp(-y / (res.y * .62));
+    c += vec3(.34, .66, .72) * smoothstep(.2, .62, r) * up * .42 * wet;
     vec2 w = vec2(p.x / 46., p.y / 30.) + .6 * vec2(noise(p / 70. + time * .2), noise(p / 64. - time * .17));   // 물낯 바로 밑에서만 어른거리는 그물 무늬
     float k = abs(noise(w + time * .3) + noise(w * 1.7 - time * .36) * .6 - .8); c += vec3(.3, .6, .62) * pow(1. - min(1.,
-      k * 3.2), 5.) * exp(-p.y / (res.y * .2)) * .3 * under; }
-  if (near > 0.) { float l = length((p - look) * vec2(1., 1.35)) / (res.y * .5); c *= 1. - near * .62 * smoothstep(.34, 1.25, l);
+      k * 3.2), 5.) * exp(-y / (res.y * .2)) * .3 * wet; }
+  if (near > 0.) { float l = length((p - look) * vec2(1., 1.35)) / (res.y * .5); vec2 a = smoothstep(vec2(-26.), vec2(0.),
+    p - hud.xy) * smoothstep(vec2(-26.), vec2(0.), hud.zw - p);
+    c *= 1. - near * .62 * smoothstep(.34, 1.25, l) * (1. - a.x * a.y);
     }   // 마지막 순간: 둘레가 어두워지고 등불만 남는다
   c += (hash(p + fract(time) * 91.) - .5) * .012; gl_FragColor = vec4(c, 1.); }`;
 
-let G = null, tried = false, A = [], key = '';
+let live = false, G = null, tried = false, A = [], key = '';
+export const lit = () => live;   // 지금 이 빛이 켜져 있나
 export function finish(cv, w, h, time, o) {
   if (!tried && quality() > 1) { tried = true; G = build(BRIGHT, BLUR, LAST);
     if (G) { const c = G.canvas; c.id = 'glow'; c.style.cssText = `pointer-events:none;width:100%;height:100%`; cv.after(c); } }
   const on = !!G && !G.lost && quality() > 1; if (G) { const s = on ? '' : 'none'; if (G.canvas.style.display !== s) G.canvas.style.display = s; }
-  if (!on) return;
+  live = on; if (!on) return;
   const small = quality() > 2 ? 4 : 6, x = Math.max(2, Math.round(cv.width / small)), y = Math.max(2, Math.round(cv.height / small));
   G.size(cv.width, cv.height);
   if (key !== `${x}|${y}`) { key = `${x}|${y}`; for (const s of A) { G.gl.deleteTexture(s.t); G.gl.deleteFramebuffer(s.f); }
@@ -51,5 +56,5 @@ export function finish(cv, w, h, time, o) {
   G.use(2); G.bind('light', A[0].t, 1); G.bind('wide', A[3].t, 2); G.again('pic');
   G.set({ res: [w, h], time: time % 1000, bloom: o.bloom ?? 0.4, fog: o.fog || 0, fogy: o.fogy || h / 2,
     fogc: o.fogc || [0.3, 0.37, 0.44], look: o.look || [w / 2, h / 2],
-    near: o.near || 0, split: o.split || 0, under: o.under || 0 }); G.draw();
+    near: o.near || 0, split: o.split || 0, under: o.under || 0, surf: o.surf || 0, hole: o.hole || [0, 1, 0], hud: o.hud || [0, 0, 0, 0] }); G.draw();
 }

@@ -1,9 +1,11 @@
 // 무서운 장면: 텐트 안에서 보는 그림자, 기어오르는 손님, 노려보는 눈, 덮치는 얼굴, 불 꺼진 뒤의 눈
 import { NIGHT as N, VISIT } from './rules.js';
 import { doll } from './doll.js';
+import { thing } from './draw_odd.js';
 import { cover, has } from './art.js';
 import { wear } from './stage.js';
-import { box, circ, ease, glow, guest, haunt, oval, put, seedy } from './shapes.js';
+import { tug, wet } from './shade_water.js';
+import { box, circ, curl, ease, glow, guest, haunt, oval, put, seedy } from './shapes.js';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const INK = '#030406', EYE = '#eef6ff';
@@ -25,6 +27,12 @@ export function inside(g, M, { w, h, k, time, a, fx }) {
     const l = g.createLinearGradient(cx + s * w * 0.18, 0, cx + s * w * 0.56, 0); l.addColorStop(0, 'rgba(4,4,8,0)');
       l.addColorStop(1, 'rgba(4,4,8,.92)');
     g.fillStyle = l; g.fillRect(s < 0 ? -30 : cx, -4, cx + 30, h + 14);
+  }
+  if (v?.give) {   // 건져 온 것을 천 밑으로 내민다. 받으면 그이의 자리가 환해진다
+    const T = VISIT.give, q = v.given ? 1 : ease(Math.min(1, (T[0] - v.t) / (T[0] - 0.4))), got = v.given ? Math.min(1,
+      (T[1] - v.t) / 1.6) : 0, s = Math.min(h * 0.24, 110 * k);
+    const y = h * 1.02 + (h * 0.66 - h * 1.02) * q - got * h * 0.06; glow(g, cx, y - s * 0.2, s * (1.1 + got * 1.6), '255,214,140', 0.3 + 0.45 * got);
+    g.globalAlpha = a * (1 - got * 0.9); thing(g, v.give.item, cx, y, s, { rot: Math.sin(time * 1.4) * 0.05 * (1 - got) }); g.globalAlpha = a;
   }
   if (fx.hand > 0) {
     const p = Math.min(1, fx.hand), hx = cx + Math.min(w * 0.13, 90 * k), hy = h * 0.5, s = 24 * k;
@@ -84,9 +92,13 @@ export function stare(g, M, { w, c: k, time, end, down }) {
   const p = 1 - M.t / N.stare, up = ease(p / 0.3) * (1 - ease((p - 0.78) / 0.22)), [x, y0] = end(M.dist), y = y0 + (down ? 0 : 12 * k), r = 25 * k;
   // 깊은 물속에서 올려다본다
   if (down) { glow(g, x, y, r * 4, '120,210,220', 0.3 * up); guest(g, x, y + (1 - up) * 50 * k, r, ease((p - 0.24) / 0.1) * 1.3); return; }
-  for (let i = 0; i < 13; i++) limb(g, x, y, x + (i - 6) * 9 * k * up, y + 3 * k, x + (i - 6) * 14 * k * up, y + (5 + Math.sin(time * 2 + i) * 4) * k,
-    2.6 * k);
+  for (let i = 0; i < 26; i++) {   // 물에 퍼진 머리카락. 길이와 굵기가 저마다 다르고 끝이 가늘다
+    const s = i % 2 ? 1 : -1, o = seedy(i + 3), l = (26 + o * 74) * k * up * s, v = y + (seedy(i + 40) - 0.3) * 15 * k + Math.sin(time * 1.7 + i * 2) * 2 * k;
+    const e = Math.sin(time * 1.3 + i * 1.7) * 0.5 * k, x0 = x + s * r * (0.3 + o * 0.6);
+    curl(g, x0, y + (v - y) * 0.6, l * 0.62, (0.8 + seedy(i + 21) * 0.9) * k, 'rgba(4,7,14,.9)');
+    curl(g, x0 + l * 0.5, v, l * 0.7, (0.5 + o * 0.6) * k + e, 'rgba(4,7,14,.75)'); }
   g.save(); g.beginPath(); g.rect(0, 0, w, y + 2 * k); g.clip(); guest(g, x, y + r - up * 36 * k, r, ease((p - 0.24) / 0.1) * 1.3); g.restore();
+  if (wet()) { tug(x, y, 0.55 * up); return; }
   for (const q of [30, 44, 62]) { g.lineWidth = 2; g.strokeStyle = `rgba(170,205,245,${up * 0.45})`; g.beginPath(); g.ellipse(x, y, q * k,
     q * 0.24 * k, 0, 0, 7); g.stroke(); }
 }

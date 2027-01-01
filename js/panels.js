@@ -1,7 +1,9 @@
 // 글자와 단추: 상태를 읽어 화면의 글자판에 옮긴다. 물고기 사전도 여기서 만든다
+import { givenTo } from './ghosts.js';
 import { hourWord } from './sky.js';
 import { artist, flip, isOn } from './paint.js';
 import { MINE, ODDS } from './odd.js';
+import { isGrand } from './next.js';
 import { ease } from './ease.js';
 import { thing } from './draw_odd.js';
 import { lureOn } from './lures.js';
@@ -47,9 +49,9 @@ export function makePanels() {
     const c = document.createElement('canvas'); c.width = 264; c.height = 140;
     const g = c.getContext('2d'); g.scale(2, 2); g.imageSmoothingQuality = 'high'; draw(g); return c;
   }
-  function card(got, name, line, draw) {
+  function card(got, name, line, draw, big) {
     const d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
-    d.className = got ? 'card' : 'card none'; b.textContent = got ? t(name) : '？？？'; p.textContent = t(line);
+    d.className = got ? (big ? 'card grand' : 'card') : 'card none'; b.textContent = got ? t(name) : '？？？'; p.textContent = t(line);
     d.append(pic(draw), b, p); return d;
   }
   function fill(S) {
@@ -65,18 +67,21 @@ export function makePanels() {
         const only = f.big ? '반딧불이를 넣은 떡밥에만 문다.' : f.rare ? `깻묵을 넣은 떡밥에만 문다.${f.deep ? ' 깊은 물속에도 산다.' : ''}` : '',
           hint = f.hint || (only ? `${only}${f.rod ?? f.day ? ` ${DAYS[f.rod ?? f.day]}부터 나온다.` : ''}` : bait ? `${bait}를 좋아한다.${f.day ? ` ${
           DAYS[f.day]}부터 나온다.` : ''}` : '깊은 물속에 산다. 잠수복이 있어야 한다.');
-        return card(!!o, f.name, o ? `${o[0]}마리 · 가장 큰 것 ${o[1]}cm · ${f.kg}칸` : hint, (g) => still(g, f.id, f.big ? 122 : Math.min(116,
-          62 + f.size * 4), !o));
+        return card(!!o, f.name, o ? (isGrand(f, o) ? '큰 놈! ' : '') + `${o[0]}마리 · 가장 큰 것 ${o[1]}cm · ${f.kg}칸` : hint,
+          (g) => still(g, f.id, f.big ? 122 : Math.min(116,
+          62 + f.size * 4), !o), isGrand(f, o));
       }),
       ...WILD.map((f) => {
         const o = S.bag.fish[f.id];
-        return card(!!o, f.name, o ? `${f.place} · ${o[0]}마리 · 가장 큰 것 ${o[1]}cm` : `${f.place}에 산다.${f.big ? ' 떡밥에만 문다.' : ''}`,
-          (g) => still(g, f.id, Math.min(122, 62 + f.size * 3), !o));
+        return card(!!o, f.name, o ? (isGrand(f, o) ? '큰 놈! ' : '') + `${f.place} · ${o[0]}마리 · 가장 큰 것 ${o[1]}cm` :
+          `${f.place}에 산다.${f.big ? ' 떡밥에만 문다.' : ''}`,
+          (g) => still(g, f.id, Math.min(122, 62 + f.size * 3), !o), isGrand(f, o));
       }),
       card(!!S.bag.fish.nessie, NESSIE.name, S.bag.fish.nessie ? `네스호에 산다. ${S.bag.fish.nessie[0]}번 만났다. 길이는 재지 못했다.`
         : '네스호의 큰 그림자. 줄이 느리고 크게 당기면 버텨 보자.', (g) => paint(g, 'nes', 66, 69, 66, { tone: S.bag.fish.nessie ? null : DARK })),
       ...[...ODDS, ...MINE].map((o) => { const on = !!S.bag.odd[o.id], at = PLACES.find((p) => p.id === o.at)?.name || (o.at >= 0 ? '첫 호수' : '어디선가');
-        return card(on, o.name, on ? o.book : `${t(at)} · ${t(o.hint)}`, (g) => thing(g, o.id, 66, 35, 60, { tone: on ? null : DARK })); }),
+        const to = on && givenTo(S.bag, o.id); return card(on, o.name, to ? `${to}에게 돌려주었다.` : on ? o.book : `${t(at)} · ${t(o.hint)}`,
+          (g) => thing(g, o.id, 66, 35, 60, { tone: on ? null : DARK })); }),
       ...Object.keys(ASKS).map((k) => card(met.includes(k), ASKS[k].name, met.includes(k) ? ASKS[k].book : '아직 사연을 모른다. 낮에 물가를 살펴보자.', (g) => paint(g,
         k === 'shoe' ? 'child' : 'grandpa', 66, 68, 64, { tone: met.includes(k) ? null : DARK }))),
       card(town > 0, VILLAGE.name, town > 1 ? VILLAGE.all : town ? VILLAGE.some : VILLAGE.none, (g) => house(g, town)),

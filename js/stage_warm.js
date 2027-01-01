@@ -1,4 +1,5 @@
 // 더운 물의 자리 셋: 아마존강의 잠긴 숲, 메콩강의 대나무 뗏목, 산호해의 모래톱
+import { lit } from './shade_glow.js';
 import { painted } from './paint.js';
 import { cover, put, shown, swim, wide } from './art.js';
 import { doll } from './doll.js';
@@ -162,7 +163,7 @@ export const SAND = {
     fade(g, -20, wy, w + 40, 16 * c, 'rgba(170,246,236,.5)', 'rgba(120,230,226,0)');
     g.lineWidth = 2.4 * c; g.strokeStyle = 'rgba(214,255,246,.75)'; g.beginPath(); for (let x = -20; x <= w + 20;
       x += 9) g.lineTo(x, wy + (Math.sin(x / 37 / k + time) + Math.sin(x / 91 / k - time * 0.7) * 1.6) * 1.2 * c); g.stroke();
-    for (let i = 0; i < 4; i++) { const x = w * (0.42 + i * 0.15 + seedy(i) * 0.08) + Math.sin(time * 0.3 + i) * 20 * k,
+    if (!lit()) for (let i = 0; i < 4; i++) { const x = w * (0.42 + i * 0.15 + seedy(i) * 0.08) + Math.sin(time * 0.3 + i) * 20 * k,
       l = g.createLinearGradient(0, wy, 0, h); l.addColorStop(0, `rgba(200,255,240,${0.1 + seedy(i + 4) * 0.1})`);
       l.addColorStop(1, 'rgba(160,255,240,0)');
       const d = (10 + seedy(i + 7) * 36) * k; g.fillStyle = l; g.beginPath(); g.moveTo(x, wy); g.lineTo(x + d, wy); g.lineTo(x + d * 2 - 70 * k, h);

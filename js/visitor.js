@@ -1,13 +1,14 @@
 // 밤에 다가오는 구경꾼: 사람이면 이야기를 나누고, 귀신이면 텐트에 숨어 지나가기를 기다린다
 import { BAITS, MOON, VISIT as V } from './rules.js';
-import { DOK, WARM, ghostOf, keyOf } from './ghosts.js';
+import { DOK, GIVE, WARM, ghostOf, keyOf } from './ghosts.js';
 
 const eul = (w) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '을' : '를');
-export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tongue = null, place = null, day = 0, mood = {}, met = {} }) {
+export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tongue = null, place = null, day = 0, mood = {}, met = {}, bag = {} }) {
   const between = ([a, b]) => a + (b - a) * rand();
   let wait = 0, count = 0, lied = false, forced = '', kind = '', dok = !!mood.dok, warm = !!mood.warm;
-  const key = keyOf(day, place); let W = ghostOf(day, place), nth = 0, greetAs = '';   // greetAs: 불려 온 까닭이 있는 귀신은 그 말을 한다
+  const key = keyOf(day, place); let W = ghostOf(day, place, 0, 0, bag.back), nth = 0, greetAs = '';   // greetAs: 불려 온 까닭이 있는 귀신은 그 말을 한다
   function come() {
+    if (M.sub === 'ready' || M.sub === 'wait') M.msg = '';   // 누가 올 때는 앞 낚시의 글을 치운다
     if (kind || (!forced && count === (dok && !place ? 2 : 1) && (dok || warm))) {   // 우스운 밤의 도깨비, 편안한 밤의 따뜻한 손님
       const sort = kind || (dok ? 'dok' : 'warm'); dok = warm = false; kind = ''; count++;
       M.visitor = { ghost: false, [sort]: true, look: 'vis_' + sort, feet: true, shadow: sort !== 'dok', x: 0, mode: 'come', t: 0, step: 0 };
@@ -17,7 +18,7 @@ export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tong
     const sure = forced || (ghosts && !boto && count === first), luck = ghosts && !boto && count > first;
     const ghost = sure || (luck && rand() < MOON.ghost[0] + (MOON.ghost[1] - MOON.ghost[0]) * dark), only = rand() < 0.5;
       // 처음은 사람, 다음은 귀신
-    const word = forced; count++; forced = ''; W = ghostOf(day, place, nth, met[key] || 0); if (ghost) { nth++; met[key] = (met[key] || 0) + 1;
+    const word = forced; count++; forced = ''; W = ghostOf(day, place, nth, met[key] || 0, bag.back); if (ghost) { nth++; met[key] = (met[key] || 0) + 1;
       }   // 사람도 같은 차림으로 온다. 가르는 것은 발과 그림자뿐이다
     M.visitor = { ghost, boto, look: 'vis_' + W.id, feet: !ghost || (!both && only), shadow: !ghost || (!both && !only),
       x: 0, mode: 'come', t: 0, step: 0, nth: count };
@@ -28,6 +29,8 @@ export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tong
   const leave = (v) => { v.mode = 'go'; };
   function arrive(v, hidden) {
     if (v.ghost && hidden) {
+      const G = !greetAs && GIVE[W.id];
+      if (G && bag.odd?.[G.item]) { v.mode = 'peek'; v.give = G; v.t = V.give[0]; v.knock = 0; v.beat = 0; io.sfx('breath'); io.say(W.peek); return; }
       const knock = W.id !== 'well' || !lied || rand() < V.knock; lied = true;   // 첫 밤에는 처음 온 이가 꼭 거짓말을 한다. 그다음은 그냥 지나가기도 한다
       v.mode = 'peek'; v.dark = W.dark; v.t = V.peek + W.stay + (knock ? V.knockMore : 0); v.knock = knock ? W.knock[0] : 0; v.fool = W.fool;
         v.next = v.t - V.knockAt;
@@ -79,12 +82,18 @@ export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tong
       if (v.mode === 'come') { v.x += dt / V.walk; if (v.x >= 1) { v.x = 1; arrive(v, hidden); } }
       else if (v.mode === 'go') { v.x -= dt / V.back; if (v.x <= 0) M.visitor = null; }
       else if (v.mode === 'stay') { if (v.t <= 0) leave(v); }
+      else if (v.give && v.given && v.t <= 0) leave(v);
+      else if (v.give && v.given) { /* 이름을 듣는 동안에는 나가도 괜찮다 */ }
       else if (!hidden) { M.visitor = null; sit(v.fooled ? v.fool : '너무 일찍 나왔다. 그것이 웃으며 뒤에 앉았다.'); }
       else if (v.knock && v.t <= v.next) {   // 똑, 똑, 똑
         v.knock--; v.next = v.t - W.knock[1];
         io.sfx(W.sfx, 1); io.feel('knock'); io.fx('knock');
         if (!v.knock) io.sfx('whisper', 1);
         if (!v.fooled) { v.fooled = true; io.say(W.lure); }
+      }
+      else if (v.give && v.t <= 0) {
+        v.given = true; v.t = V.give[1]; (bag.back ||= {})[W.id] = true; io.learned(); io.sfx('bell'); io.feel('land');
+        const led = M.seats > 0; if (led) M.seats--; io.say(v.give.line + (led ? ' 뒤에 앉아 있던 이도 따라 일어났다.' : ''));
       }
       else if (v.t <= 0) { leave(v); io.say(W.gone); }
     },

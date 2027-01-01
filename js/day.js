@@ -3,7 +3,7 @@ import { ASKS, DAY as D, DOUGH, FISH, GATHER, TRAP } from './rules.js';
 import { makeBench, makeDough } from './dough.js';
 import { makeGather } from './gather.js';
 import { makeShop } from './shop.js';
-import { CLUES, JOIN, STORY, TRUTH, opening } from './story.js';
+import { CLUES, JOIN, LASTNIGHT, STORY, TRUTH, opening } from './story.js';
 
 export function makeDay({ rand, io, day, bag }) {
   const things = [], add = (type, x, o = {}) => things.push({ id: type + things.length, type, x: x + (rand() * 2 - 1) * 60, left: 1, ...o });
@@ -27,9 +27,11 @@ export function makeDay({ rand, io, day, bag }) {
     things,
     baits: [...D.base], talk: null, busy: 0,
     picked: 0, near: null, shoe: false, tries: 0, swing: 0, shop: null, shopped: false, tipped: false, dived: false };
-  if (bag.gift) { M.baits[0] += 3; bag.gift = false; io.say('선착장에 지렁이 셋이 가지런히 놓여 있다. 어젯밤에는 없던 것이다.'); }   // 첫 줄을 끊어 준 답례
+  const gift = !!bag.gift, thanks = () => { if (gift) io.say('선착장에 지렁이 셋이 가지런히 놓여 있다. 어젯밤에는 없던 것이다.'); };
+  if (gift) { M.baits[0] += 3; bag.gift = false; }   // 첫 줄을 끊어 준 답례
   M.ready = () => !!bag.set && bag.set.day < day;   // 어제 던진 통발
-  const open = (o) => (o.type === 'trap' ? bag.trap || !!bag.set : o.type === 'dive' ? bag.suit && !M.dived : o.type === 'clue' ? !!story.joined : true);
+  const open = (o) => (o.type === 'trap' ? bag.trap || !!bag.set : o.type === 'dive' ? bag.suit && !M.dived : o.type === 'clue' ? !!story.joined
+    : o.type === 'bowl' ? day > 0 || M.baits.some((n) => n >= 4) : true);   // 첫날 둘뿐인 지렁이를 반죽에 쓰지 않게
   let step = 0, told = 0, hint = day > 0;
 
   const got = (o, n) => { M.baits[o.bait] += n; M.picked++; };
@@ -71,7 +73,8 @@ export function makeDay({ rand, io, day, bag }) {
       io.say(`반딧불이 ${STORY.gift}마리를 받았다. 오늘 밤, 이 물의 주인이 온다.`); }); });
   }
   const first0 = opening(day, story);
-  if (first0) M.talk = { lines: first0, i: 0 };
+  const was = day === 0 && (gift || bag.follow === 'first') ? [['나', LASTNIGHT[gift ? 1 : 0]]] : [];
+  if (first0) M.talk = { lines: [...was, ...first0], i: 0, then: thanks }; else thanks();
   // 통발: 던지고, 건지고, 줄이 고르게 떨리면(손님) 끊어 버릴 수도 있다
   function trap() {
     if (!bag.set) {

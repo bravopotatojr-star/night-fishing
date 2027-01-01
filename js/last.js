@@ -1,4 +1,5 @@
 // 곧은 바늘의 밤: 도장을 모두 모은 뒤 처음 그 호수에서 보내는 마지막 밤. 찌가 들어가도 누르지 않고 기다린다. 지는 일은 없다. 화면을 모른다
+import { GIVE } from './ghosts.js';
 import { PLACES } from './world.js';
 
 export const BACK = [['나', '바늘을 곧게 폈다. 오늘은 잡으러 온 게 아니다.'], ['상점 아저씨', '자리는 비워 두었네. …뒷자리도.']];
@@ -14,8 +15,10 @@ export const LAST = {
   none: '아무것도 잡지 않았다. 그런데 뒷자리가 따뜻하다. 이제 기다리는 법을 안다.',
 };
 const T = { air: 0.55, first: 3, wait: 5, bite: 3.4, hush: 6, pass: 6.5 };
-export function makeLast({ io, lord }) {
+export function makeLast({ io, lord, back = {} }) {
   const fate = lord === 'took' || lord === 'free' ? lord : 'none', no = () => false, off = () => {};
+  const came = Object.keys(GIVE).filter((id) => back[id] && GIVE[id].seat).map((id) => GIVE[id].seat), sit = SEAT.map((s, i) => came[i] || s);
+      // 돌려준 이들이 먼저 앉는다
   const M = { kind: 'night', calm: true, day: 3, place: null, sub: 'ready', t: 0.5, n: 0, kg: 0, need: 0, baits: [1, 0, 0, 0], pick: 0, seats: 0,
     bite: null, dist: 0.6,
     tension: 0, pull: 0, trace: [], msg: '던지고, 기다리자.', last: null, over: null, visitor: null, hide: 0, reeling: false, time: 0, caught: [], haul: [], bell: 0,
@@ -45,7 +48,7 @@ export function makeLast({ io, lord }) {
     if (M.sub === 'part' && inp.bHit) { io.sfx('cut'); io.feel('cut'); io.fx('cut'); pass(); return; }
     if (M.t > 0 || M.sub === 'part') return;
     if (M.sub === 'wait') { go('bite', T.bite, '찌가 쑥 들어갔다.'); io.sfx('bite'); io.feel('bite'); io.fx('bite'); } else if (M.sub === 'bite') {
-      io.sfx('behind', 1); io.feel('nibble'); M.seats++; go(M.seats < 3 ? 'wait' : 'hush', M.seats < 3 ? T.wait : T.hush, SEAT[M.seats - 1]);
+      io.sfx('behind', 1); io.feel('nibble'); M.seats++; go(M.seats < 3 ? 'wait' : 'hush', M.seats < 3 ? T.wait : T.hush, sit[M.seats - 1]);
     } else if (M.sub === 'hush') { io.sfx('low'); if (fate === 'took') go('part', 0, COME.took); else pass();
       } else if (M.sub === 'pass') io.finale(LAST.head, LAST[fate]);
   };

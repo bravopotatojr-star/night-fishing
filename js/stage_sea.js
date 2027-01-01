@@ -1,5 +1,6 @@
 // 바다의 자리 둘: 지중해의 줄무늬 고깃배, 베링해의 게잡이 배 갑판
 import { painted } from './paint.js';
+import { sheet } from './shade_water.js';
 import { put, swim, wide } from './art.js';
 import { afar, afloat, bank, dark, drift, lapping, ripple, waters } from './draw_world.js';
 import { box, circ, ease, fade, glow, mirror, oval, seedy, slab } from './shapes.js';
@@ -79,14 +80,19 @@ function wave(g, { w, h, k, time }, y, r, big, rgb, foam) {
   const l = g.createLinearGradient(0, y - 20 * big * k, 0, y + 60 * big * k); l.addColorStop(0,
     `rgba(${rgb.map((v) => Math.round(v * 1.7 + 12))},.95)`); l.addColorStop(0.5, `rgba(${rgb},.95)`);
     l.addColorStop(1, `rgba(${rgb.map((v) => Math.round(v * 0.62))},.97)`);
-  path(); g.lineTo(w + 20, h + 20); g.lineTo(-20, h + 20); g.fillStyle = l; g.fill(); path(); g.lineWidth = (0.9 + big * 0.8) * k;
+  const S = painted() ? null : sheet(); path(); g.lineTo(w + 20, h + 20); g.lineTo(-20, h + 20);
+  if (S) {   // 쉐이더 물을 파도마다 다시 쓴다. 달 아래 자리를 붙잡고 키워 달빛이 파도마다 이어진다
+    const z = 1.1 + r * 0.2; g.save(); g.clip(); g.drawImage(S.cv, S.moon - (S.moon - S.x) * z, y - 26 * big * k, S.w * z, S.h * z); g.globalAlpha = 0.46;
+      g.fillStyle = l; g.fill(); g.restore();
+  } else { g.fillStyle = l; g.fill(); }
+  path(); g.lineWidth = (0.9 + big * 0.8) * k;
     g.lineJoin = 'round'; g.strokeStyle = 'rgba(3,10,16,.7)'; g.stroke();
   for (let x = -20, run = []; x <= w + 29; x += 9) { const up = (-swell(x, r, time, k) - 2) / 12 * foam, on = up > 0.1 && x <= w + 20;
     if (on) run.push([x, at(x) + 1.6 * k, up]);   // 솟은 물마루에만 흰 거품이 얹힌다
     if (!on && run.length > 2) { g.beginPath(); run.forEach(([a, b]) => g.lineTo(a, b));
       [...run].reverse().forEach(([a, b, u], i) => g.lineTo(a,
-      b + (1.5 + u * 7 * big * Math.sin((i + 1) / run.length * Math.PI) * (0.5 + seedy(Math.round(a / 9) + r * 50))) * k));
-      g.fillStyle = 'rgba(216,236,242,.72)'; g.fill(); } if (!on) run = []; }
+      b + (0.8 + u * 3.4 * big * Math.sin((i + 1) / run.length * Math.PI) * (0.62 + 0.34 * Math.sin(a / 19 / k + r * 5) * Math.sin(a / 47 / k + r))) * k));
+      g.fillStyle = 'rgba(216,236,242,.6)'; g.fill(); } if (!on) run = []; }
 }
 export const DECK = {
   pre: 'br',

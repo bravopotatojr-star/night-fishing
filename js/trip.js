@@ -1,5 +1,5 @@
 // 넷째 날 뒤: 횟집에서 강태공을 선언하고, 세계 지도에서 갈 곳을 고르고, 도착해 그곳 이야기를 듣는다. 화면을 모른다
-import { hintOf } from './next.js';
+import { hintOf, small } from './next.js';
 import { TONGUE } from './tongue.js';
 import { BACK } from './last.js';
 import { BAG, PLACES, TRIP, VOW, WET } from './world.js';
@@ -19,6 +19,7 @@ export function makeTrip({ io, world, first, wet, seen, bag }) {
     if (!world.done[p.id]) return p.line;
     const n = met(p).length, top = met(p).reduce((a, f) => (seen(f.id)[1] > a[1] ? [f.name, seen(f.id)[1]] : a), ['', 0]);
     const more = hintOf(bag, p); if (more) return `물고기 ${n}/${p.fish.length}. 아직 모르는 것: ${more}`;
+    const s = small(bag, p); if (s) return s;
     return full(p) ? `물고기를 모두 만났다. 가장 큰 것은 ${top[0]} ${top[1]}cm` : top[1] ? `물고기 ${n}/${p.fish.length}. 가장 큰 것은 ${top[0]} ${top[1]}cm` : p.line; };
   M.full = (id) => { const p = PLACES.find((q) => q.id === id); return !!p && full(p); };
   function talk(sub, lines) { M.sub = sub; M.talk = { lines, i: 0, who: '' }; M.t = 0; }

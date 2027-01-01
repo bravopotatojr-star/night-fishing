@@ -32,7 +32,7 @@ const LESSONS = [
     ? '이상하다. 손을 떼도 스스로 다가온다. 물고기가 아닌 것 같으면 줄을 끊자.'
     : S.M.bite?.tells[0] === 'clock'
     ? '이상하다. 쉬는 때가 시계처럼 똑같다. 물고기가 아닌 것 같으면 줄을 끊자.' : '이상하다. 지치지도 않고 똑같이 당긴다. 물고기가 아닌 것 같으면 줄을 끊자.'),
-    when: (S) => n0(S) && S.M.sub === 'fight' && S.M.bite.kind === 'guest' && S.M.time > (S.M.taste ? 9 : 5) && S.M.cutOpen(),
+    when: (S) => n0(S) && S.M.sub === 'fight' && S.M.bite.kind === 'guest' && S.M.time > (S.M.taste ? 6 : 5) && S.M.cutOpen(),
       done: (S) => S.M.sub !== 'fight' && S.M.last?.how === 'cut' },
   // 답을 빛내지 않는다. 첫 밤의 첫 손님은 사람이라, 보는 법만 알려 준다
   { id: 'look', say: '초롱 밑을 보자. 발과 그림자가 있으면 사람이다. 그대로 기다리자.', when: (S) => n0(S) && S.M.visitor?.mode === 'come' && S.M.visitor.nth === 1, sec: 9 },
@@ -43,7 +43,7 @@ const LESSONS = [
     still: (S, o) => S.M.seats > o.seats },
   { id: 'book', key: 'book', say: '잡은 물고기는 사전에 적힌다. 낮에는 언제든 펼쳐 볼 수 있다.', when: (S) => day(S) && S.day === 1, sec: 6 },
   { id: 'shop', line: true, say: '칸을 골라 산다. 낚시 팁은 날마다 하나 공짜로 들려준다네.', when: (S) => S.M.kind === 'day' && !!S.M.shop && !S.M.shop.bench, sec: 6 },
-  { id: 'dough', line: true, say: '재료를 다섯 가지까지 넣고 반죽하자. 크고 귀한 물고기는 떡밥에만 온다.', when: (S) => S.M.kind === 'day' && !!S.M.shop?.bench, sec: 7 },
+  { id: 'dough', line: true, say: '무엇을 넣느냐에 따라 오는 것이 다르다. 크고 귀한 물고기는 떡밥에만 온다.', when: (S) => S.M.kind === 'day' && !!S.M.shop?.bench, sec: 7 },
   { id: 'dive', key: 'walk', say: '숨이 다 닳기 전에 떠오르자. 하얀 것이 다가오면 멀리 비킨다.', when: (S) => S.M.kind === 'dive', sec: 6 },
 ];
 let taught = []; try { taught = JSON.parse(localStorage.getItem(NAME)) || []; } catch { /* 저장을 못 하면 다시 알려 준다 */ }

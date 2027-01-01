@@ -1,9 +1,10 @@
 // 상점 아저씨: 물고기와 빈 병을 사 주고, 낚싯대 부품과 미끼를 팔고, 낚시 팁을 알려 준다. 화면을 모른다
 import { BAITS, DAYS, FISH, SHOP, TIPS } from './rules.js';
+import { wild } from './world.js';
 
 // 귀한 물고기일수록, 클수록 비싸다
 export function worth([id, cm]) {
-  const f = FISH.find((q) => q.id === id), size = (cm - f.cm[0]) / (f.cm[1] - f.cm[0]);
+  const f = FISH.find((q) => q.id === id) || wild(id), size = (cm - f.cm[0]) / (f.cm[1] - f.cm[0]);
   return Math.max(1, Math.round(f.worth * (SHOP.small + (SHOP.big - SHOP.small) * size)));
 }
 

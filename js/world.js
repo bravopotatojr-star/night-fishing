@@ -1,5 +1,6 @@
 // 강태공의 세계 여행: 호수 셋, 강 다섯, 바다 셋과 그곳의 물고기, 글. 괴담은 네 곳에만 있다. 나머지 일곱 곳에서는 줄 끝의 이상한 것이 그곳 짐승(beast)이다. ghosts 귀신이 찾아온다, nessie 네시가 산다, scene 밤마다 한 번 나오는 장면
-export const TRIP = { baits: [7, 5, 4, 3], mix: [false, false, true, false, true], lumps: 2, open: 3, big: 0.5, likes: 0.4, show: 6, soon: 2.2, beast: 1.6,
+export const TRIP = { baits: [7, 5, 4, 3], mix: [false, false, true, false, true], lumps: 2, more: [12, 2], open: 3, big: 0.5, likes: 0.4,
+  show: 6, soon: 2.2, beast: 1.6,
   stab: [0.17, 1] };
   // stab 지도에 핀이 꽂히는 초와 떠나는 초, open 처음부터 갈 수 있는 곳 수, beast 괴담이 없는 곳에서는 짐승이 그만큼 더 자주 문다
 const ME = '나', DAD = '아버지', KEEPER = '상점 아저씨';
@@ -74,7 +75,7 @@ export const PLACES = [
         free: ' 큰 놈은 사진만 찍고 돌려보냈다.' })] },
   { id: 'titicaca', beast: ['grebe', '티티카카논병아리'], bait: '옆새우', trick: { kind: 'lure', fish: ['karachi'],
     say: [['Con carachi vivo, a veces viene la trucha.', '산 카라치를 달면 송어가 올 때가 있어. 바로 던져 보자.']] },
-    name: '티티카카호', type: '호수', land: '남아메리카, 안데스', at: [-69, -16], line: '구름 위의 높은 호수', need: 20, visits: [4, 8], tells: ALL, quirk: 'breath',
+    name: '티티카카호', type: '호수', land: '남아메리카, 안데스', at: [-69, -16], line: '구름 위의 높은 호수', need: 17, visits: [4, 8], tells: ALL, quirk: 'breath',
     rule: '높아서 숨이 차다. 오래 감으면 힘이 빠지니 쉬어 가며 감자.', who: '갈대섬 아이', say: ['안녕하세요? 여기는 구름보다 높아요. 천천히 숨 쉬세요.',
       '저 배는 갈대를 엮어 만들었어요. 갈대 속에 바람이 들어서 둥둥 떠요.', '송어는 멀리서 데려온 물고기예요. 카라치랑 마우리가 원래 여기 살았어요.'],
     scene: ['바람이 멎었다. 위도 별, 아래도 별. 하늘에 줄을 드리운 것 같다.', 'bell', 0.5],

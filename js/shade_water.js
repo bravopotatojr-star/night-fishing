@@ -3,7 +3,7 @@ import { build, quality } from './shade.js';
 
 const FRAG = `
 uniform sampler2D sky; uniform vec2 res; uniform float time, k, flow, wave, shade, warm, dawn; uniform vec3 top, low, rim, lampc;
-uniform vec2 moon, lamp; uniform vec4 rip[6]; uniform vec3 tug; uniform float body; uniform vec2 snap;
+uniform vec2 moon, lamp; uniform vec4 rip[6]; uniform vec3 tug; uniform float body; uniform vec2 snap; uniform vec4 dock[2];
 float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -18,9 +18,10 @@ void main() {
     float l = length((p - r.xy) * vec2(1., 3.4)) / k, e = l - r.z * 74.; ring += sin(e * .34) * exp(-abs(e) / 15.) * exp(-r.z * 1.7) * r.w; }
   if (tug.z > 0.) { float l = length((p - tug.xy) * vec2(1., 3.2)) / k; ring += sin(l * .3 - time * 9.) * exp(-l / (16. + 46. * tug.z)) * (.35 + tug.z); }
   float dark = 0.;   // 올라오는 검은 것. 물고기든 손님이든 똑같은 모습이라 단서가 되지 않는다
-  if (body > 0.) { vec2 b = (p - tug.xy) / k - vec2(0., 9.); b.y = b.y * 2.3 + sin(b.x * .045 - time * (2. + tug.z * 3.)) * (4. + 9. * body);
-    float r = 20. + 62. * body;
-    dark = smoothstep(1.15, .55, length(b / vec2(r * 1.55, r * (.62 - .2 * smoothstep(0., 2.4, abs(b.x) / r))))) * (.25 + .7 * body);
+  float edge = 0.; if (body > 0.) { float r = 20. + 62. * body; vec2 b = (p - tug.xy) / k - vec2(r * .9 * body, 9.);
+    b.y = b.y * 2.3 + sin(b.x * .045 - time * (2. + tug.z * 3.)) * (4. + 9. * body);
+    float l = length(b / vec2(r * 1.55, r * (.62 - .2 * smoothstep(0., 2.4, abs(b.x) / r)))), soft = mix(.5, .16, body);
+    dark = smoothstep(1.04, 1.04 - soft, l) * (.25 + .7 * body); edge = smoothstep(1.2, 1.05, l) * smoothstep(.9, 1.03, l) * body;
     ring += smoothstep(1.6, .9, length(b / vec2(r * 1.7, r * .9))) * body * body * .5; }
   float c = sea(q) + ring * .3, e = .05, nx = (sea(q + vec2(e, 0)) + ring * .3 - c) / e, ny = (sea(q + vec2(0, e)) + ring * .3 - c) / e;
   vec2 n = vec2(nx, ny) * near + vec2(ring * 1.4, ring);
@@ -31,23 +32,31 @@ void main() {
   float crest = smoothstep(.6, .63, c) * (1. - smoothstep(.655, .7, c)), dip = smoothstep(.37, .33, c);   // 먹으로 그린 듯한 물마루와 골
   col = mix(col, col * .58, dip * .55 * near); col += crest * near * (.05 + .12 * d) * (rim + .3);
   col += max(0., ring) * (.1 + .3 * tug.z) * (rim + .25);
+  for (int i = 0; i < 2; i++) { vec4 o = dock[i]; if (o.w <= 0.) continue;   // 발판의 그늘. 빛보다 먼저 드리워 이음매가 없다
+    float t = (p.y - o.y) / o.z, x = p.x + (n.x * 8. + noise(vec2(p.y / 17. / k, time * .8)) * 34. - 17.) * k;
+    col *= 1. - o.w * smoothstep(0., .16, t) * (1. - smoothstep(.3, 1., t)) * (1. - smoothstep(o.x - 52. * k, o.x + 14. * k, x + t * 30. * k)); }
   float chip = noise(q * vec2(2.5, 1.7) + vec2(time * .5, time * 1.1)) * .55 + c * .45;   // 빛 조각
-  float mw = (15. + 120. * d) * k, mm = exp(-pow((p.x - moon.x + n.x * 9. * k) / mw, 2.)) * moon.y;
-  float mg = smoothstep(.66 - .24 * mm, .7 - .24 * mm, chip) * mm; col += mg * vec3(.66, .78, .98) * (.95 - .45 * d) + mm * vec3(.07, .1, .16);
+  float mw = (15. + 82. * d) * k, mm = exp(-pow((p.x - moon.x + n.x * 9. * k) / mw, 2.)) * moon.y;
+  float mg = smoothstep(.66 - .24 * mm, .7 - .24 * mm, chip) * mm; col += mg * mix(vec3(.66, .78, .98), rim * 1.9,
+    .4) * (.66 - .26 * d) + mm * vec3(.05, .075, .12);
   float lw = (20. + 66. * d) * k, lm = exp(-pow((p.x - lamp.x + n.x * 9. * k) / lw, 2.)) * lamp.y * (1. - smoothstep(.5, 1.05, d));
   float lg = smoothstep(.66 - .24 * lm, .71 - .24 * lm, 1. - chip + .12) * lm; col += (lg * .8 + lm * .2) * lampc;
   float pool = body * exp(-length((p - tug.xy) * vec2(1., 2.2)) / (k * 120.)); col += lampc * pool * (.42 + .8 * smoothstep(.45, .7, chip));   // 등불이 물에 고인다
-  col = mix(col, vec3(.004, .01, .02), dark);
+  col = mix(col, vec3(.004, .01, .02), dark) + edge * .42 * (rim + .2) + dark * crest * .1 * (rim + .3);
   col += vec3(.5, .3, .22) * dawn * (1. - d) * .4;
   col = mix(rim * .62 + mir * .3, col, smoothstep(0., .07, d) * .75 + .25); col *= shade;
   gl_FragColor = vec4(col, 1.); }`;
 
-let G = null, tried = false, mirror = null, body = 0, wakes = [], tugs = [0, 0, 0], clock = 0;
+let laid = null, docks = [], G = null, tried = false, mirror = null, body = 0, wakes = [], tugs = [0, 0, 0], clock = 0;
 const tone = (s) => s.split(',').map((v) => v / 255);
 // 물에 무언가 떨어졌다: 둥근 물결이 한 번 퍼진다
 // 쉐이더가 그리지 못하면 true: 그때는 타원을 대신 그린다
 export function stir(x, y, power = 1) { wakes.push({ x, y, at: clock, power }); if (wakes.length > 6) wakes.shift(); return !wet(); }
 export function tug(x, y, power) { tugs = [x, y, power]; }   // 줄 끝에서 이어지는 물결. 그릴 때마다 알린다
+// 방금 그린 물 그림과 놓인 자리. 파도가 다시 쓴다
+export const sheet = () => (wet() && laid ? laid : null);
+// 발판의 그늘이 질 자리를 알린다. 쉐이더가 그리면 true
+export function shadeDock(x, y, tall, a = 0.5) { if (!wet()) return false; if (docks.length < 2) docks.push([x, y, tall, a]); return true; }
 export const wet = () => quality() > 0 && (G || !tried);
 export const loom = (v) => { body = v; };   // 마지막 순간에 얼마나 다가왔나 (0~1)
 // 그렸으면 true. o: moon [x, 세기], lamp [x, 세기], top, low, rim 물빛, flow 물살(px/초), wave 물결의 높이
@@ -64,7 +73,8 @@ export function water(g, w, h, wy, k, time, o) {
   G.size(Math.round(W * fine), Math.round(H * fine)); G.picture('sky', mirror);
   G.set({ res: [W, H], time: time % 1000, k, flow: o.flow || 0, wave: o.wave || 0, shade: o.shade ?? 1, dawn: o.dawn || 0, top: tone(o.top), low: tone(o.low),
     rim: tone(o.rim), lampc: tone(o.lampc || '255,170,80'), moon: [o.moon[0] + 20, o.moon[1]], lamp: [o.lamp[0] + 20, o.lamp[1]], snap: [W, tall],
-    body, tug: [tugs[0] + 20, tugs[1] - wy, tugs[2]] });
+    body: body, tug: [tugs[0] + 20, tugs[1] - wy, tugs[2]] });
   G.list('rip', Array.from({ length: 6 }, (_, i) => { const r = wakes[i]; return r ? [r.x + 20, r.y - wy, time - r.at, r.power] : [0, 0, 0, 0]; }).flat(), 4);
-  G.draw(); g.drawImage(G.canvas, -20, wy, W, H); tugs[2] *= 0.9; return true;
+  G.list('dock', [0, 1].flatMap((i) => (docks[i] ? [docks[i][0] + 20, docks[i][1] - wy, docks[i][2], docks[i][3]] : [0, 0, 1, 0])), 4); docks = [];
+  G.draw(); g.drawImage(G.canvas, -20, wy, W, H); tugs[2] *= 0.9; laid = { cv: G.canvas, x: -20, y: wy, w: W, h: H, moon: o.moon[0] }; return true;
 }
