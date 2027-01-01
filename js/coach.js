@@ -34,8 +34,10 @@ const LESSONS = [
     ? '이상하다. 쉬는 때가 시계처럼 똑같다. 물고기가 아닌 것 같으면 줄을 끊자.' : '이상하다. 지치지도 않고 똑같이 당긴다. 물고기가 아닌 것 같으면 줄을 끊자.'),
     when: (S) => n0(S) && S.M.sub === 'fight' && S.M.bite.kind === 'guest' && S.M.time > 5 && S.M.cutOpen(),
       done: (S) => S.M.sub !== 'fight' && S.M.last?.how === 'cut' },
-  { id: 'tent', key: 'tent', at: 'c', say: '누가 온다. 초롱 밑의 발과 그림자를 보자. 없으면 텐트에 숨는다.',
-    when: (S) => night(S) && S.M.visitor?.mode === 'come' && !S.M.inside && (!S.M.place || !!S.M.place.ghosts),
+  // 답을 빛내지 않는다. 첫 밤의 첫 손님은 사람이라, 보는 법만 알려 준다
+  { id: 'look', say: '초롱 밑을 보자. 발과 그림자가 있으면 사람이다. 그대로 기다리자.', when: (S) => n0(S) && S.M.visitor?.mode === 'come' && S.M.visitor.nth === 1, sec: 9 },
+  { id: 'tent', key: 'tent', say: '발이나 그림자가 없으면 텐트에 숨자.',
+    when: (S) => night(S) && !(S.day === 0 && S.M.visitor?.nth === 1) && S.M.visitor?.mode === 'come' && !S.M.inside && (!S.M.place || !!S.M.place.ghosts),
     done: (S) => S.M.inside },
   { id: 'hide', say: '그림자가 작아지면 나간다.', when: (S) => night(S) && S.M.inside && !!S.M.visitor, done: (S) => !S.M.visitor,
     still: (S, o) => S.M.seats > o.seats },

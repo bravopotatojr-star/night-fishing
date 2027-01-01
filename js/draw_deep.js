@@ -88,6 +88,7 @@ function vision(g, M, w, wy, gy, k, time) {   // 물에 비친 옛일
     const y = gy - deep * 0.8 * ease((M.t - 1) * 0.3); fade(g, -20, y, w + 40, gy - y + 20, 'rgba(70,140,170,.5)', 'rgba(10,40,66,.55)');
     for (let i = 0; i < 34; i++) { const l = (16 + seedy(i + 5) * 46) * k, x = ((seedy(i) * (w + 80) + time * (8 + i % 5 * 4)) % (w + 80)) - 40,
       d = seedy(i + 40) ** 2 * (gy - y) * 0.7;
-      slab(g, x, y + d + Math.sin(time * 1.6 + x * 0.02) * 2.4 * k, l, (1 + seedy(i + 20) * 1.8) * k, 2, `rgba(190,232,245,${0.12 + seedy(i + 60) * 0.34})`); }
+      slab(g, x, y + d + Math.sin(time * 1.6 + x * 0.02) * 2.4 * k,
+        l, (1 + seedy(i + 20) * 1.8) * k, 2, `rgba(190,232,245,${0.12 + seedy(i + 60) * 0.34})`); }
   }
 }

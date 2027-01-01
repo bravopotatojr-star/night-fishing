@@ -76,7 +76,7 @@ export function swim(g, n, x, y, w, wag, o = {}) {
   pool.width = W; pool.height = H; slices(pool.getContext('2d'), n, W / 2, H / 2, W, wag, o);
     g.drawImage(pool, x - w / 2, y - H * w / W / 2, w, H * w / W);
 }
-function slices(g, n, x, y, w, wag, { tone = null, amp = 0.05, cuts = 9 }) {
+function slices(g, n, x, y, w, wag, { tone = null, amp = 0.05, cuts = Math.max(9, Math.min(70, Math.ceil(w / 4))) }) {
   const s = SPOTS[n], h = w * s[3] / s[2], sheet = page(s[7]);
   if (!sheet) return;
   const [im, ox, oy] = tone ? [shadowOf(n, tone), 0, 0] : [sheet, s[0], s[1]];

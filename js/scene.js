@@ -3,6 +3,7 @@ import { cover, loaded, shown, wide } from './art.js';
 import { moonlight, moonShade, theMoon } from './moon.js';
 import { moonPath, sky } from './sky.js';
 import { painted, paintLake, paintMoon, paintSky } from './paint.js';
+import { water } from './shade_water.js';
 import { box, circ, fade, glow, mix, oval, put, rgb, seedy, slab } from './shapes.js';
 
 const SUN = [[255, 238, 176], [255, 128, 62]];
@@ -102,12 +103,18 @@ function warm(g, w, y, h, dim, wet) {
 }
 export function nightLake(g, w, h, wy, k, time, dim, lx, home = true) {   // home: 잠긴 마을이 있는 우리 호수
   const art = painted(), r = moonSize(w, h, wy) * 0.4, { x: mx, up } = art ? paintMoon(w, h, wy, r) : moonAt(w, h, wy, k, home),
-    ml = moonlight() * up * (1 - sky.dawn * 0.5), zoom = home.zoom || 1.06, ours = home === true && !art;
-  if (art) paintLake(g, w, h, wy, time); else { cover(g, 'water', -20, wy, w + 40, h - wy + 20, home.fx ?? 0.5, 0, zoom);
+    ml = moonlight() * up * (1 - sky.dawn * 0.5), zoom = home.zoom || 1.06, ours = home === true && !art,
+    lull = dim * (0.72 + 0.28 * Math.max(ml, sky.dawn)),
+    shaded = !art && water(g, w, h, wy, k, time, { moon: [mx, dim * ml], lamp: [lx, dim > 0.3 ? dim : 0],
+      top: home.top || '34,66,98', low: home.low || '5,12,30',
+      rim: home.sky || '96,130,160', lampc: home.lamp, flow: home.flow, wave: home.wave, dawn: sky.dawn, shade: 0.5 + 0.5 * lull });
+  if (shaded) { /* 쉐이더가 다 그렸다 */ } else if (art) paintLake(g, w, h, wy, time); else { cover(g, 'water', -20, wy, w + 40,
+    h - wy + 20, home.fx ?? 0.5, 0, zoom);
     g.globalAlpha = 0.34; cover(g, 'water', -20, wy, w + 40, h - wy + 20, 0.5 + Math.sin(time * 0.35) * 0.45, 0, zoom * 1.06); g.globalAlpha = 1; }
-  fade(g, -20, wy, w + 40, 34 * k, art ? 'rgba(96,130,160,.12)' : 'rgba(96,130,160,.42)', 'rgba(60,90,120,0)');
+  if (!shaded) fade(g, -20, wy, w + 40, 34 * k, art ? 'rgba(96,130,160,.12)' : 'rgba(96,130,160,.42)', 'rgba(60,90,120,0)');
   if (ours) sunk(g, 'roof2', w * 0.58, wy + 9 * k, 52 * k, 0.55, { time, a: 0.82, rot: 0.06 });
   if (ours) sunk(g, 'roof1', w * 0.72, wy + 13 * k, 74 * k, 0.56, { time, a: 0.95, lit: 0.55 * dim * (0.5 + 0.5 * Math.sin(time * 0.6)) });
+  if (shaded) return true;
   for (let i = 0; i < 15; i++) {   // 달빛과 등불이 물에 비친 길. 길이와 사이가 저마다 다르다
     const o = seedy(i + 31), y = wy + (12 + i * 10 + o * 15) * k, a = (1 - i / 15) * (0.5 + o * 0.6), wob = Math.sin(time * (1 + o) + i * 1.3),
       l = (r * 0.5 + i * 2.4 * k) * (0.25 + seedy(i + 60) * 0.75 + wob * 0.2);
@@ -117,7 +124,7 @@ export function nightLake(g, w, h, wy, k, time, dim, lx, home = true) {   // hom
       `rgba(255,178,84,${0.42 * a})`);
   }
   warm(g, w, wy, h - wy + 20, dim, true);
-  const lull = dim * (0.72 + 0.28 * Math.max(ml, sky.dawn)); if (lull < 0.99) box(g, -20, wy, w + 40, h - wy + 20, `rgba(2,4,12,${(1 - lull) * 0.62})`);
+  if (lull < 0.99) box(g, -20, wy, w + 40, h - wy + 20, `rgba(2,4,12,${(1 - lull) * 0.62})`);
 }
 // 물 밑에서 천천히 올라왔다 가라앉는 창백한 손. 앉은 손님이 많을수록 늘어난다
 export function hands(g, w, h, wy, k, time, n, under = false) {   // under: 얼음 밑에서 얼음을 짚는 손

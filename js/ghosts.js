@@ -24,7 +24,19 @@ const ELDER = GHOSTS[3], LAST = [ELDER, GHOSTS[2], { ...ELDER, come: '갓을 쓴
   lure: '"하나, 둘, 셋, 넷… 다섯." 마지막은 내 바로 뒤에서 들린다.' },
 { ...ELDER, come: '갓을 쓴 어른이 온다. 이번에는 헛기침도 없다.', peek: '아무 말 없이 서 있다.', lure: '', knock: [0, 1], stay: 2.4, gone: '한참 서 있다가 그냥 간다.' }];
 // nth는 그 밤에 온 귀신의 차례
-export const ghostOf = (day, place, nth = 0) => (place ? GHOSTS[place.id] || BASE : day === 3 ? LAST[Math.min(nth, 3)] : GHOSTS[day] || BASE);
+// 또 만나면 다른 말을 한다. met은 지금까지 그 귀신을 만난 횟수라, 다음에 다시 가도 이어진다
+const MORE = {
+  missi: [{ peek: '"표에 구멍이 없군요." 가위가 천 바로 앞에서 딸깍한다.', lure: '"이름만 말씀하십시오. 적어 드리지요."' },
+    { peek: '"모자를 맡아 두었습니다." 천 밑으로 밀짚모자 그림자가 들어온다.', lure: '', gone: '모자는 없다. 배표 한 장만 있다. 날짜가 오늘이다.' }],
+  nile: [{ lure: '내 목소리다. "아버지, 저예요. 열어 주세요."' }, { peek: '부르지 않는다. 내가 숨 쉬는 박자에 맞춰 밖에서도 숨을 쉰다.', lure: '' }],
+  amazon: [{ peek: '"이번엔 느린 곡이야." 발장단이 내 심장과 같다.' }], 0: [{ peek: '"아까도 계셨지요?" 두드리지 않는다.', lure: '"계시네. 숨소리가 들려요."' }],
+};
+export const keyOf = (day, place) => (place ? place.id : day);
+export const ghostOf = (day, place, nth = 0, met = 0) => {
+  const g = place ? GHOSTS[place.id] || BASE : day === 3 ? LAST[Math.min(nth, 3)] : GHOSTS[day] || BASE, more = MORE[keyOf(day,
+    place)], i = more ? met % (more.length + 1) : 0;
+  return i ? { ...g, ...more[i - 1] } : g;
+};
 // 무섭지 않은 손님: 귀신처럼 그림자가 없지만 해코지하지 않는다. 숨으면 선물을 두고 가고, 맞이하면 장난을 친다
 export const DOK = { come: '누가 콧노래를 부르며 온다. 그림자가 없는데, 메밀묵 냄새가 난다.', leave: '"어이쿠, 잠들었나?" 도깨비가 머리맡에 미끼를 한 줌 두고 갔다.', kg: 3,
   play: ['도깨비다! 방망이로 물을 톡 치자 물고기가 바구니로 뛰어든다. +3칸', '도깨비다! "씨름 한 판!" 내가 이겼다. 미끼를 한 줌 내놓고 간다.', '도깨비다! 미끼 통을 뒤섞어 놓고 배를 잡고 웃는다.'] };

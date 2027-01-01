@@ -132,10 +132,11 @@ export function makePanels() {
     });
   }
   function title(S) {
-    put('head', '밤낚시'); put('nick', lang() === 'ko' ? '' : '밤낚시'); put('line', '줄 끝에 있는 것이 물고기인지 아닌지, 끌어올리기 전에 알아내자.');
+    put('head', '밤낚시'); put('nick', lang() === 'ko' ? '' : '밤낚시'); put('line', !S.ask ? '줄 끝에 있는 것이 물고기인지 아닌지, 끌어올리기 전에 알아내자.'
+      : S.travels() ? '도장과 사전은 그대로 있다. 첫 호수의 네 밤을 다시 할까?' : '지금까지 한 날은 지워진다. 첫째 날부터 다시 할까?');
     put('ok', S.goOn()); see('again', S.canGoOn()); see('pair', true, 'flex');
     see('keys', !matchMedia('(pointer: coarse)').matches);
-    put('again', matchMedia('(pointer: coarse)').matches ? '처음부터' : '처음부터 (X)');
+    put('again', S.anew());
     put('keys', [...navigator.getGamepads()].some(Boolean) ? '십자키 걷기와 고르기 · A 줍기, 던지기, 챔질 · 왼쪽 스틱 당기기 · 오른쪽 스틱 돌려 감기 · X 끊기 · B 텐트 · Y 사전 · 보기 단추 화가 모드'
       : '← → 걷기와 미끼 고르기 · 스페이스 줍기, 던지기, 감기 · 싸울 때 ← 낚싯대 당기기 · X 끊기 · C 텐트 · B 사전 · P 화가 모드 · M 소리');
   }
@@ -156,7 +157,7 @@ export function makePanels() {
         : `${hourWord(M)}${artist() && ` · ${artist()}`}\n${M.place ? '조과' : '바구니'} ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${
           M.seats}/${SEATS_MAX}${S.bag.bell ? ' · 방울' : ''}`);
       document.body.classList.toggle('scenic', night && M.watching()); document.body.classList.toggle('sunk', deep && !trip);   // 그곳만의 장면을 볼 때는 글을 아래로 내린다
-      put('msg', night && !M.watching() ? M.msg : ''); put('cap', play && !store && S.cap ? S.cap.text : '');
+      put('msgText', night && !M.watching() ? M.msg : ''); put('cap', play && !store && S.cap ? S.cap.text : '');
       see('talk', talk, 'flex'); if (talk) { const l = M.talk.lines[M.talk.i], two = Array.isArray(l); put('who', two ? l[0] : M.talk.who);
         const far = two && l[3] && l[2], own = far && lang() !== 'ko' && l[3].startsWith(lang());   // 그곳 말이 내가 고른 말이면 한 번만 보여 준다
         put('said', own ? l[2] : two ? l[1] : l); see('local', far && !own); if (far && !own) { put('local', l[2]); $('local').lang = l[3]; }
@@ -191,7 +192,8 @@ export function makePanels() {
       see('bookBtn', S.phase === 'title' || (day && !talk && !store && !M.dough) || (idle && !M.visitor && !M.watching() && !M.calm));
       const p = S.panel;
       see('panel', !!p || S.phase === 'title', 'flex'); $('panel').classList.toggle('title', !p);
-      if (p) { put('head', p.head); put('nick', ''); put('line', p.line); put('ok', p.ok); see('again', false); see('keys', false); see('pair', false);
+      if (p) { put('head', p.head); put('nick', ''); put('line', p.line); put('ok', p.ok); see('again', !!p.map); if (p.map) put('again', '세계 지도로');
+        see('keys', false); see('pair', false);
         } else if (S.phase === 'title') title(S);
       const book = S.phase === 'book';
       see('book', book, 'flex');

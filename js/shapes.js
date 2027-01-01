@@ -14,7 +14,8 @@ export const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const ease = (t) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
 // 물에 비친 어두운 그림자: 끝이 물결에 일렁이고 아래로 갈수록 옅어진다
 export function mirror(g, x1, y, tall, time, k, rgb = '5,9,15') {
-  const l = g.createLinearGradient(0, y, 0, y + tall); [0.62, 0.34, 0.13, 0].forEach((a, i) => l.addColorStop(i / 3, `rgba(${rgb},${a})`));
+  const l = g.createLinearGradient(0, y, 0, y + tall); [[0, 0], [0.14, 0.44], [0.4, 0.28], [0.7, 0.1], [1, 0]].forEach(([at, a]) => l.addColorStop(at,
+    `rgba(${rgb},${a})`));
   g.fillStyle = l; g.beginPath(); g.moveTo(-20, y);
   for (let q = 0; q <= tall; q += 3 * k) { const p = q / tall, d = q / k;   // 물결에 접히는 가장자리. 아래로 갈수록 크게 흔들린다
     g.lineTo(x1 - p * 30 * k
@@ -59,7 +60,7 @@ export function stroke(g, pts, wideness, c, edge = '#0b0a0d') {
 const INK = '#0d1626';
 const LONG = { juin: 5.2, dalbit: 3.1 };
 // 머리 크기에 견준 몸길이: 그림의 실제 비율에서 얻는다. 가늘고 긴 물고기일수록 길게 그려 몸집이 비슷해 보인다
-const long = (id) => LONG[id] || Math.max(2.5, Math.min(6.2, Math.sqrt(wide(id) * 5.2)));
+export const long = (id) => LONG[id] || Math.max(2.5, Math.min(6.2, Math.sqrt(wide(id) * 5.2)));
 // 왼쪽을 본다. r은 머리 크기, x는 머리 가운데쯤, dark면 그림자만
 export function fish(g, id, x, y, r, dark, wag = 0) {
   const w = r * long(id);

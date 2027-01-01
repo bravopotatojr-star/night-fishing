@@ -1,4 +1,5 @@
 // 여행지마다 하나씩인 그곳의 낚시(world.js의 trick). 손님이 물어도 똑같이 흉내 내므로 이것만으로는 가려낼 수 없다. 화면을 모른다
+import { heft } from './pull.js';
 export const TRICK = {
   lull: [2.5, 1.8, 0.9, 1.6],   // 센 물살 초, 바위 뒤 초, 센 물살에서 감는 힘, 바위 뒤에서 감는 힘
   steal: [2.2, 0.6],              // 몇 초 뒤, 한 밤에 한 번 일어날 확률
@@ -41,7 +42,7 @@ export function makeTrick({ place, M, io, rand }) {
       done = true;
       if (rand() < TRICK.steal[1]) {
         stolen = true; const f = place.fish.find((q) => q.big), b = M.bite;
-        b.fish = f; b.stole = k.fish[0]; b.amp = f.amp; b.dur = f.dur; b.rest = f.rest; b.i = -1; b.s = null; M.dist = Math.min(0.85, M.dist + 0.2);
+        b.fish = f; b.stole = k.fish[0]; heft(b, f, rand()); b.rest = f.rest; b.i = -1; b.s = null; M.dist = Math.min(0.85, M.dist + 0.2);
         shout(0, 'low'); io.feel('rise'); io.fx('tug', { amp: 1.2 });
       }
     }
@@ -67,7 +68,8 @@ export function makeTrick({ place, M, io, rand }) {
       idle = power > 0.1 || M.pull > 0.1 ? 0 : idle + dt; T.gauge = [`깊이 ${Math.max(0, Math.round(M.dist * 90))}m`, 1 - idle / TRICK.keep[0]];
       if (idle > TRICK.keep[0]) { idle = 0; M.dist += TRICK.keep[1]; shout(0, 'no'); io.feel('no'); }
     }
-    if (is('mother') && !done && M.dist < TRICK.mother[0]) { done = true; if (rand() < TRICK.mother[1]) { M.bite.mother = true; shout(0, 'talk'); } }
+    if (is('mother') && !done && M.dist < TRICK.mother[0]) { done = true; if (rand() < TRICK.mother[1]) { M.bite.mother = true;
+      heft(M.bite, M.bite.fish, rand()); shout(0, 'talk'); } }
     return out;
   };
   T.revives = (f) => k?.kind === 'revive' && k.fish.includes(f.id);

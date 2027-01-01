@@ -5,29 +5,31 @@ import { box, collar, curl, fade, seedy } from './shapes.js';
 import { nightLake, nightSky } from './scene.js';
 
 // n 먼 풍경, fx 좁은 화면에서 남길 곳(0 왼쪽~1 오른쪽), moon [가로, 세로(먼 풍경 높이 몫), 크기], way 달이 지나는 [왼쪽, 오른쪽, 낮은 세로], zoom 물결의 크기
+// flow 물살(점/초), wave 물결의 높이, fog 안개의 짙기
 // sky 하늘 끝의 빛, top과 low 물 위쪽과 아래쪽의 색, deep 물을 덮는 정도
 const VIEW = {
   tumen: { n: 'tm_far', fx: 0.9, moon: [0.66, 0.34, 0.8], way: [0.6, 0.84, 0.42], zoom: 1.3, sky: '66,86,110', top: '20,52,80', low: '6,16,32',
-    deep: 0.5 },
+    deep: 0.5, flow: 46, wave: 0.5, fog: 0.35 },
   ness: { n: 'ns_far', fx: 0.75, moon: [0.62, 0.27, 0.9], way: [0.6, 0.74, 0.38], zoom: 1.06, sky: '84,100,112', top: '18,26,32', low: '3,6,9',
-    deep: 0.8 },
+    deep: 0.8, fog: 1 },
   medi: { n: 'md_far', fx: 0.3, moon: [0.68, 0.34, 1], way: [0.66, 0.8, 0.42], zoom: 1.15, sky: '98,84,130', top: '28,62,120', low: '10,20,56',
-    deep: 0.62 },
+    deep: 0.62, wave: 0.7, fog: 0.25 },
   nile: { n: 'nl_far', fx: 0.5, moon: [0.78, 0.36, 1.1], way: [0.6, 0.86, 0.44], zoom: 1.5, sky: '170,104,70', top: '84,66,62', low: '24,18,32',
-    deep: 0.6 },
+    deep: 0.6, flow: 14, fog: 0.4 },
   amazon: { n: 'am_far', fx: 0.3, moon: [0.79, 0.34, 0.62], way: [0.77, 0.84, 0.42], zoom: 1.6, sky: '58,100,84', top: '34,46,30', low: '8,16,10',
-    deep: 0.74 },
+    deep: 0.74, flow: 9, fog: 0.75 },
   mekong: { n: 'mk_far', fx: 0.15, moon: [0.58, 0.44, 0.8], way: [0.57, 0.7, 0.46], zoom: 1.25, sky: '150,84,86', top: '104,72,48', low: '40,26,20',
-    deep: 0.74 },
+    deep: 0.74, flow: 20, fog: 0.45 },
   titicaca: { n: 'tc_far', fx: 0.85, moon: [0.34, 0.3, 0.72], way: [0.22, 0.42, 0.36], zoom: 1.06, sky: '70,84,140', top: '18,42,100',
-    low: '6,14,50', deep: 0.6 },
+    low: '6,14,50', deep: 0.6, fog: 0.3 },
   coral: { n: 'cr_far', fx: 0.25, moon: [0.52, 0.36, 0.95], way: [0.36, 0.55, 0.42], zoom: 1.2, sky: '60,150,160', top: '16,120,134', low: '6,50,84',
-    deep: 0.66 },
+    deep: 0.66, wave: 0.6, fog: 0.15, bloom: 0.2 },
   missi: { n: 'ms_far', fx: 0.85, moon: [0.7, 0.3, 1], way: [0.58, 0.82, 0.42], zoom: 1.4, sky: '110,114,112', top: '46,54,46', low: '12,16,14',
-    deep: 0.68 },
-  baikal: { n: 'bk_far', fx: 0.25, moon: [0.6, 0.3, 0.7], way: [0.56, 0.74, 0.34], sky: '120,170,190', top: '90,150,170', low: '16,44,66', deep: 0.2 },
+    deep: 0.68, flow: 7, fog: 0.95 },
+  baikal: { n: 'bk_far', fx: 0.25, moon: [0.6, 0.3, 0.7], way: [0.56, 0.74, 0.34], sky: '120,170,190', top: '90,150,170', low: '16,44,66', deep: 0.2,
+    fog: 0.3, bloom: 0.16 },
   bering: { n: 'br_far', fx: 0.3, moon: [0.72, 0.3, 0.6], way: [0.58, 0.82, 0.42], zoom: 1.6, sky: '60,96,104', top: '18,52,68', low: '4,16,28',
-    deep: 0.66 },
+    deep: 0.66, wave: 1.6, fog: 0.5 },
 };
 // 지도와 물건 단추에 쓰는 그곳의 표
 export const MARK = { tumen: 'pine', ness: 'castle', medi: 'olive', nile: 'felucca', amazon: 'boto', mekong: 'longboat', titicaca: 'totora',
@@ -42,7 +44,7 @@ export function afar(g, P) {
 // 물. lx는 등불이 비치는 자리
 export function waters(g, P, lx = P.lamp[0]) {
   const v = view(P.place), { w, h, wy, k, time, dim } = P;
-  nightLake(g, w, h, wy, k, time, dim, lx, v); if (painted()) return;   // 화가의 그림에 먼 풍경과 물빛이 다 있다
+  if (nightLake(g, w, h, wy, k, time, dim, lx, v) || painted()) return;   // 화가의 그림에 먼 풍경과 물빛이 다 있다
   fade(g, -20, wy, w + 40, h - wy + 20, `rgba(${v.top},${v.deep})`, `rgba(${v.top},${v.deep * 0.6})`, `rgba(${v.low},${v.deep})`);
   fade(g, -20, wy - 1, w + 40, 9 * k, 'rgba(3,6,14,.6)', 'rgba(3,6,14,0)');
 }

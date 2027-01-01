@@ -9,7 +9,8 @@ import { lantern } from './stage.js';
 const shade = (g, { w, h, dim }) => { if (dim < 1) box(g, -20, 0, w + 40, h + 20, `rgba(2,4,12,${(1 - dim) * 0.45})`); };
 // 밤마다의 하늘과 물. tint는 물에 도는 색
 function scene(g, P, v, tint) {
-  const { w, h, wy, k, time, dim } = P; nightSky(g, w, h, wy, k, time, dim, 0, v); nightLake(g, w, h, wy, k, time, dim, P.lamp[0], v);
+  const { w, h, wy, k, time, dim } = P; nightSky(g, w, h, wy, k, time, dim, 0, v);
+  if (nightLake(g, w, h, wy, k, time, dim, P.lamp[0], { ...v, top: tint, low: '5,11,24' })) return;
   fade(g, -20, wy, w + 40, h - wy + 20, `rgba(${tint},.5)`, `rgba(${tint},.2)`, `rgba(${tint},.6)`);
     fade(g, -20, wy - 1, w + 40, 9 * k, 'rgba(3,6,14,.5)', 'rgba(3,6,14,0)');
 }

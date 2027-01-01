@@ -23,7 +23,7 @@ export function makeWater({ place, M, io, rand }) {
       out.power = power * (left < 0.2 ? 0.45 : 1);
     }
     if (q === 'gnaw' && M.time > 2) {
-      left = Math.max(0, left - dt / 12); W.limit = 0.72 + 0.28 * left;
+      left = Math.max(0, left - dt / 12); W.limit = 0.8 + 0.2 * left;
       if (left < 0.5 && !called) { called = true; io.say('피라냐가 줄을 갉는다! 세게 당기면 터진다.'); io.sfx('creak', 0.8); }
     }
     if (q === 'snag') {

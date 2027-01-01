@@ -16,16 +16,22 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     odd: saved.odd || {},
     trap: false, set: null, suit: false, follow: false, earned: 0, story: {} };
   const last = DAYS.length - 1, KEEP = ['helped', 'asked', 'bell', 'money', 'bottles', 'rod', 'haul', 'trap', 'set', 'suit', 'earned', 'story', 'cake'];
-  const due = () => (saved.day > 0 && saved.day <= last ? saved.day : 0);   // 이어 할 날
+  // 여행을 떠난 뒤에 네 밤을 다시 하면 그 날과 가방은 따로 적는다(again). 도장과 여행 가방은 그대로 남는다
+  if (saved.world && saved.day > 0 && saved.day <= last) { saved.again = { day: saved.day, bag: saved.bag }; saved.day = 'end'; }
+  const mid = (d) => (d > 0 && d <= last ? d : 0), due = () => mid(saved.day), redo = () => mid(saved.again?.day);   // 이어 할 날
   const S = { phase: 'title', at: null, day: 0, M: null, panel: null, cap: null, fails: 0, shake: 0, lock: 0, tries: 0, seed, bag,
-    stories: saved.stories || {}, log: [], fx: [], freeze: 0, scroll: 0 };
+    stories: saved.stories || {}, log: [], fx: [], freeze: 0, scroll: 0, ask: false };
   const inp = { a: false, b: false, c: false, dir: 0, aHit: false, bHit: false, cHit: false }, held = { left: false, right: false };
-  let clock = 0, baits = null, bell = false, back = null, place = null;   // place: 세계 여행에서 낚시하는 곳
+  let clock = 0, baits = null, bell = false, back = null, place = null, twice = false;   // place: 세계 여행에서 낚시하는 곳
   const note = (type, o) => { if (S.log.length < 5000) S.log.push({ type, t: Math.round(clock * 1000), ...o }); };
   const keep = (where) => {
-    if (where != null) saved.day = where;
+    const pack = () => JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, bag[k]]))));
     Object.assign(saved, { fish: bag.fish, stories: S.stories, tips: bag.tips, odd: bag.odd });
-    if (where != null) saved.bag = JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, bag[k]]))));
+    if (where != null && twice && where !== 'end') saved.again = { day: where, bag: pack() };
+    else if (where != null) {
+      if (twice) { bag.money += saved.bag?.money || 0; bag.rod = { ...saved.bag?.rod, ...bag.rod }; saved.again = null; }   // 다시 번 돈은 여행 가방에 보탠다
+      saved.day = where; saved.bag = pack();
+    }
     store.set(saved);
   };
   const io = {
@@ -46,7 +52,8 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     last() { place = null; S.fx.length = 0; S.M = makeLast({ io, lord: saved.world.lord }); S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK;
       clear(); note('start', { at: S.at }); },
     finale(head, line) { saved.world.last = true; keep(); show('end', head, line, '다시 물가로'); },
-    depart(p) { place = p; baits = [...TRIP.baits]; bell = true; S.tries = 0; night(); note('start', { at: S.at }); },
+    depart(p) { place = p; saved.nights = (saved.nights || 0) + 1; keep(); baits = [...TRIP.baits]; bell = true; S.tries = 0; night();
+      note('start', { at: S.at }); },
     dive(day) { S.fx.length = 0; S.M = makeDive({ rand: rng(seed * 53 + S.day * 11), io, day: S.day }); S.M.from = day; clear(); },
     learn(n) { S.stories.village = Math.max(S.stories.village || 0, n); keep(); },   // 마을의 비밀: 1 들었다, 2 밝혔다
     risen() { bag.story.met = true; io.learn(1); end('clear', '물가에서 눈을 떴다. 바구니는 그대로 있다.'); },
@@ -56,7 +63,8 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   function hush(by) { if (S.cap) note('text', { text: S.cap.text, ms: S.cap.shown * 1000, by }); S.cap = null; }
   function clear() { inp.a = inp.b = inp.c = inp.aHit = inp.bHit = inp.cHit = false; }
   function show(phase, head, line, ok) { hush('user'); S.phase = phase; S.panel = { head, line, ok }; S.lock = PANEL_LOCK; clear(); }
-  const dice = () => rng(seed * 31 + S.day * 7 + S.tries * 977);
+  // 같은 곳에 다시 가도 다른 밤이 되게, 곳과 몇 번째 여행인지를 함께 섞는다
+  const dice = () => rng(seed * 31 + S.day * 7 + S.tries * 977 + (place ? (PLACES.indexOf(place) + 1) * 7919 + saved.nights * 104729 : 0));
   function begin(i) {
     place = null; S.day = i; S.at = STARTS.filter((s) => s.day <= i).at(-1).id; S.tries = 0;
     S.fx.length = 0;
@@ -69,7 +77,8 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     if (place) bag.feed = { mix: [...TRIP.mix], n: TRIP.lumps };
     bag.bell = bell;   // 다시 할 때 쓴 방울도 돌려준다
     S.fx.length = 0;
-    S.M = makeNight({ rand: dice(), io, day: S.day, bag, baits, dark: dark(), place, seen: !!(place && saved.world?.done[place.id]) });
+    S.M = makeNight({ rand: dice(), io, day: S.day, bag, baits, dark: dark(), place, seen: !!(place && saved.world?.done[place.id]), tries: S.tries,
+      stamps: Object.keys(saved.world?.done || {}).length });
     S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear();
   }
   function end(how, line) {
@@ -77,7 +86,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     if (how === 'over') {
       const short = NIGHT.retryBaits - baits.reduce((a, b) => a + b, 0);
       if (short > 0) baits[0] += short;   // 미끼가 모자라 못 깨는 일은 없게 한다
-      show('over', '밤을 넘기지 못했다', line + (short > 0 ? ' 지렁이를 조금 더 챙겼다.' : ''), '이 밤 다시'); return;
+      show('over', '밤을 넘기지 못했다', line + (short > 0 ? ' 지렁이를 조금 더 챙겼다.' : ''), '이 밤 다시'); S.panel.map = !!place; return;
     }
     if (place) { stamp(line); return; }
     if (S.day === STORY.drag && !bag.story.met) { S.fx.length = 0; S.M = makeDeep({ io, day: S.day, haul: S.M.haul }); clear(); return; }
@@ -102,20 +111,23 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     done[place.id] = Math.max(done[place.id] || 0, S.M.kg); keep();
     show('clear', `${place.name} 도장을 찍었다`, line, '세계 지도로');
   }
-  function title() { hush('user'); S.phase = 'title'; S.at = null; S.M = null; place = null; S.panel = null; S.lock = PANEL_LOCK; }
+  function title() { hush('user'); S.phase = 'title'; S.at = null; S.M = null; place = null; S.panel = null; S.ask = false; S.lock = PANEL_LOCK; }
   function fresh(from) {
-    const b = from && saved.bag ? JSON.parse(JSON.stringify(saved.bag)) : {};
+    twice = roam(); const old = twice ? saved.again?.bag : saved.bag, b = from && old ? JSON.parse(JSON.stringify(old)) : {}; S.ask = false;
     Object.assign(bag, { helped: {}, asked: {}, bell: false, money: SHOP.start, bottles: 0, rod: {}, haul: [], trap: false, set: null, suit: false,
       earned: 0, follow: false, story: {}, cake: 0 }, b); baits = null;
     begin(from);
   }
   S.canGoOn = () => due() > 0 || roam();
   S.goOn = () => (due() ? `이어 하기 (${DAYS[due()]})` : roam() ? '낚시 여행' : '시작');
+  S.anew = () => (S.ask ? '그래, 처음부터' : !roam() ? '처음부터' : redo() ? `첫 호수 이어 하기 (${DAYS[redo()]})` : '첫 호수의 네 밤 다시');
+  S.travels = roam;
   S.world = () => saved.world || { done: {} };
   function confirm() {
     if (S.lock > 0) return;
     io.sfx('tick');
-    if (S.phase === 'title' && !due() && roam()) { Object.assign(bag, JSON.parse(JSON.stringify(saved.bag || {}))); travel(); }
+    S.ask = false;
+    if (S.phase === 'title' && !due() && roam()) { twice = false; Object.assign(bag, JSON.parse(JSON.stringify(saved.bag || {}))); travel(); }
     else if (S.phase === 'title') fresh(due());
     else if (S.phase === 'over') { S.tries++; night(); note('start', { at: S.at }); }
     else if (S.phase === 'clear') { if (place) travel(); else begin(S.day + 1); }
@@ -148,8 +160,10 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
       return;
     }
     if (!down) return;
-    if (k === 'b' && S.canGoOn()) k = 'again';
-    if (k === 'again' && S.phase === 'title' && S.lock <= 0) { io.sfx('tick'); fresh(0); return; }
+    if (k === 'b' && (S.canGoOn() || S.panel?.map)) k = 'again';
+    if (k === 'again' && S.phase === 'over' && S.panel.map && S.lock <= 0) { io.sfx('page'); travel(); return; }
+    if (k === 'again' && S.phase === 'title' && S.lock <= 0) {   // 지금까지 한 것을 덮을 때는 한 번 묻는다
+      io.sfx('tick'); if (roam() && redo()) fresh(redo()); else if (S.ask || !S.canGoOn()) fresh(0); else { S.ask = true; S.lock = PANEL_LOCK; } return; }
     if (k === 'ok' || k === 'a') confirm();
   }
   // 패드: 오른쪽 스틱으로 릴을 돌리고, 왼쪽 스틱으로 낚싯대를 당긴다

@@ -1,12 +1,12 @@
 // 밤에 다가오는 구경꾼: 사람이면 이야기를 나누고, 귀신이면 텐트에 숨어 지나가기를 기다린다
 import { BAITS, MOON, VISIT as V } from './rules.js';
-import { DOK, WARM, ghostOf } from './ghosts.js';
+import { DOK, WARM, ghostOf, keyOf } from './ghosts.js';
 
 const eul = (w) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '을' : '를');
-export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tongue = null, place = null, day = 0, mood = {} }) {
+export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tongue = null, place = null, day = 0, mood = {}, met = {} }) {
   const between = ([a, b]) => a + (b - a) * rand();
   let wait = 0, count = 0, lied = false, forced = '', kind = '', dok = !!mood.dok, warm = !!mood.warm;
-  let W = ghostOf(day, place), nth = 0, greetAs = '';   // greetAs: 불려 온 까닭이 있는 귀신은 그 말을 한다
+  const key = keyOf(day, place); let W = ghostOf(day, place), nth = 0, greetAs = '';   // greetAs: 불려 온 까닭이 있는 귀신은 그 말을 한다
   function come() {
     if (kind || (!forced && count === (dok && !place ? 2 : 1) && (dok || warm))) {   // 우스운 밤의 도깨비, 편안한 밤의 따뜻한 손님
       const sort = kind || (dok ? 'dok' : 'warm'); dok = warm = false; kind = ''; count++;
@@ -17,8 +17,10 @@ export function makeVisitors({ rand, io, M, sit, both, dark, ghosts = true, tong
     const sure = forced || (ghosts && !boto && count === first), luck = ghosts && !boto && count > first;
     const ghost = sure || (luck && rand() < MOON.ghost[0] + (MOON.ghost[1] - MOON.ghost[0]) * dark), only = rand() < 0.5;
       // 처음은 사람, 다음은 귀신
-    const word = forced; count++; forced = ''; W = ghostOf(day, place, nth); if (ghost) nth++;   // 사람도 같은 차림으로 온다. 가르는 것은 발과 그림자뿐이다
-    M.visitor = { ghost, boto, look: 'vis_' + W.id, feet: !ghost || (!both && only), shadow: !ghost || (!both && !only), x: 0, mode: 'come', t: 0, step: 0 };
+    const word = forced; count++; forced = ''; W = ghostOf(day, place, nth, met[key] || 0); if (ghost) { nth++; met[key] = (met[key] || 0) + 1;
+      }   // 사람도 같은 차림으로 온다. 가르는 것은 발과 그림자뿐이다
+    M.visitor = { ghost, boto, look: 'vis_' + W.id, feet: !ghost || (!both && only), shadow: !ghost || (!both && !only),
+      x: 0, mode: 'come', t: 0, step: 0, nth: count };
     if (word) { io.say(word); return; }
     if (count === 1) io.say(ghosts ? place?.coming || W.come || '누가 온다. 발과 그림자를 잘 보자.' : '누가 낚시 구경을 온다.');
     if (count > 1 && ghosts) io.say(!place && W.come ? W.come : count === 2 ? '또 누가 온다. 발이나 그림자가 없으면 텐트에 숨자.' : '누가 온다. 발과 그림자를 잘 보자.');

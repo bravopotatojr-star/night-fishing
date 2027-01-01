@@ -1,0 +1,70 @@
+// 물 쉐이더: 방금 그린 하늘과 먼 산과 달을 물에 비추고, 물살과 물결과 불빛을 한 점씩 셈한다. 못 쓰는 기기에서는 null
+import { build, quality } from './shade.js';
+
+const FRAG = `
+uniform sampler2D sky; uniform vec2 res; uniform float time, k, flow, wave, shade, warm, dawn; uniform vec3 top, low, rim, lampc;
+uniform vec2 moon, lamp; uniform vec4 rip[6]; uniform vec3 tug; uniform float body; uniform vec2 snap;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float sea(vec2 q) {   // 결이 다른 물결 셋. 크기와 빠르기와 방향이 서로 달라 되풀이가 안 보인다
+  float a = noise(q * vec2(.9, 1.) + vec2(time * .22, time * .55)), b = noise(q * vec2(1.9, 2.3) + vec2(-time * .34, time * .8) + a * 1.4);
+  return a * .62 + b * .38 + wave * .16 * sin(q.y * .55 + time * 1.3 + a * 3.); }
+void main() {
+  vec2 p = vec2(uv.x * res.x, (1. - uv.y) * res.y); float d = p.y / res.y, z = 1. / (d * .76 + .24), near = smoothstep(0., .1, d);
+  vec2 q = vec2(((p.x - res.x * .5) * z - flow * time) / (74. * k), z * 24. * res.y / (360. * k));
+  float ring = 0.;   // 줄 끝과 떨어진 것에서 퍼지는 둥근 물결
+  for (int i = 0; i < 6; i++) { vec4 r = rip[i]; if (r.w <= 0.) continue;
+    float l = length((p - r.xy) * vec2(1., 3.4)) / k, e = l - r.z * 74.; ring += sin(e * .34) * exp(-abs(e) / 15.) * exp(-r.z * 1.7) * r.w; }
+  if (tug.z > 0.) { float l = length((p - tug.xy) * vec2(1., 3.2)) / k; ring += sin(l * .3 - time * 9.) * exp(-l / (16. + 46. * tug.z)) * (.35 + tug.z); }
+  float dark = 0.;   // 올라오는 검은 것. 물고기든 손님이든 똑같은 모습이라 단서가 되지 않는다
+  if (body > 0.) { vec2 b = (p - tug.xy) / k - vec2(0., 9.); b.y = b.y * 2.3 + sin(b.x * .045 - time * (2. + tug.z * 3.)) * (4. + 9. * body);
+    float r = 20. + 62. * body;
+    dark = smoothstep(1.15, .55, length(b / vec2(r * 1.55, r * (.62 - .2 * smoothstep(0., 2.4, abs(b.x) / r))))) * (.25 + .7 * body);
+    ring += smoothstep(1.6, .9, length(b / vec2(r * 1.7, r * .9))) * body * body * .5; }
+  float c = sea(q) + ring * .3, e = .05, nx = (sea(q + vec2(e, 0)) + ring * .3 - c) / e, ny = (sea(q + vec2(0, e)) + ring * .3 - c) / e;
+  vec2 n = vec2(nx, ny) * near + vec2(ring * 1.4, ring);
+  vec2 s = vec2(p.x + n.x * (3. + 26. * d) * k, p.y * .92 + abs(n.y) * (1.5 + 20. * d) * k);   // 비치는 자리. 가까울수록 크게 일그러진다
+  vec3 mir = texture2D(sky, vec2(s.x / res.x, clamp(s.y / snap.y, 0., .985))).rgb; float far = 1. - smoothstep(.6, 1., s.y / snap.y);
+  vec3 base = mix(top, low, pow(d, .62)); base *= .86 + .3 * c;
+  vec3 col = mix(base, mir * (.72 + .3 * top), (.62 - .42 * sqrt(d)) * (.35 + .65 * far));
+  float crest = smoothstep(.6, .63, c) * (1. - smoothstep(.655, .7, c)), dip = smoothstep(.37, .33, c);   // 먹으로 그린 듯한 물마루와 골
+  col = mix(col, col * .58, dip * .55 * near); col += crest * near * (.05 + .12 * d) * (rim + .3);
+  col += max(0., ring) * (.1 + .3 * tug.z) * (rim + .25);
+  float chip = noise(q * vec2(2.5, 1.7) + vec2(time * .5, time * 1.1)) * .55 + c * .45;   // 빛 조각
+  float mw = (15. + 120. * d) * k, mm = exp(-pow((p.x - moon.x + n.x * 9. * k) / mw, 2.)) * moon.y;
+  float mg = smoothstep(.66 - .24 * mm, .7 - .24 * mm, chip) * mm; col += mg * vec3(.66, .78, .98) * (.95 - .45 * d) + mm * vec3(.07, .1, .16);
+  float lw = (20. + 66. * d) * k, lm = exp(-pow((p.x - lamp.x + n.x * 9. * k) / lw, 2.)) * lamp.y * (1. - smoothstep(.5, 1.05, d));
+  float lg = smoothstep(.66 - .24 * lm, .71 - .24 * lm, 1. - chip + .12) * lm; col += (lg * .8 + lm * .2) * lampc;
+  float pool = body * exp(-length((p - tug.xy) * vec2(1., 2.2)) / (k * 120.)); col += lampc * pool * (.42 + .8 * smoothstep(.45, .7, chip));   // 등불이 물에 고인다
+  col = mix(col, vec3(.004, .01, .02), dark);
+  col += vec3(.5, .3, .22) * dawn * (1. - d) * .4;
+  col = mix(rim * .62 + mir * .3, col, smoothstep(0., .07, d) * .75 + .25); col *= shade;
+  gl_FragColor = vec4(col, 1.); }`;
+
+let G = null, tried = false, mirror = null, body = 0, wakes = [], tugs = [0, 0, 0], clock = 0;
+const tone = (s) => s.split(',').map((v) => v / 255);
+// 물에 무언가 떨어졌다: 둥근 물결이 한 번 퍼진다
+// 쉐이더가 그리지 못하면 true: 그때는 타원을 대신 그린다
+export function stir(x, y, power = 1) { wakes.push({ x, y, at: clock, power }); if (wakes.length > 6) wakes.shift(); return !wet(); }
+export function tug(x, y, power) { tugs = [x, y, power]; }   // 줄 끝에서 이어지는 물결. 그릴 때마다 알린다
+export const wet = () => quality() > 0 && (G || !tried);
+export const loom = (v) => { body = v; };   // 마지막 순간에 얼마나 다가왔나 (0~1)
+// 그렸으면 true. o: moon [x, 세기], lamp [x, 세기], top, low, rim 물빛, flow 물살(px/초), wave 물결의 높이
+export function water(g, w, h, wy, k, time, o) {
+  if (!quality()) return false;
+  if (!tried) { tried = true; G = build(FRAG); mirror = document.createElement('canvas'); }
+  if (!G || G.lost) return false;
+  const W = w + 40, H = h - wy + 20, fine = quality() > 1 ? 1 : 0.6, m = Math.min(1, 720 / W), tall = Math.min(wy,
+    H * 1.05), T = g.getTransform(), cv = g.canvas;
+  if (time < clock) wakes = []; clock = time; wakes = wakes.filter((r) => time - r.at < 3);
+  mirror.width = Math.round(W * m); mirror.height = Math.round(tall * m);   // 물 위의 것을 뒤집어 담는다
+  const q = mirror.getContext('2d'); q.setTransform(1, 0, 0, -1, 0, mirror.height);
+  q.drawImage(cv, T.e - 20 * T.a, T.f + (wy - tall) * T.d, W * T.a, tall * T.d, 0, 0, mirror.width, mirror.height);
+  G.size(Math.round(W * fine), Math.round(H * fine)); G.picture('sky', mirror);
+  G.set({ res: [W, H], time: time % 1000, k, flow: o.flow || 0, wave: o.wave || 0, shade: o.shade ?? 1, dawn: o.dawn || 0, top: tone(o.top), low: tone(o.low),
+    rim: tone(o.rim), lampc: tone(o.lampc || '255,170,80'), moon: [o.moon[0] + 20, o.moon[1]], lamp: [o.lamp[0] + 20, o.lamp[1]], snap: [W, tall],
+    body, tug: [tugs[0] + 20, tugs[1] - wy, tugs[2]] });
+  G.list('rip', Array.from({ length: 6 }, (_, i) => { const r = wakes[i]; return r ? [r.x + 20, r.y - wy, time - r.at, r.power] : [0, 0, 0, 0]; }).flat(), 4);
+  G.draw(); g.drawImage(G.canvas, -20, wy, W, H); tugs[2] *= 0.9; return true;
+}

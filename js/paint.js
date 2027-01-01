@@ -33,7 +33,8 @@ export const artist = () => (painted() ? ROOM[now][0] : '');
 // 그림의 물높이를 화면의 물높이에 맞춘다. 화면이 길면 물만 조금 늘인다
 function fit(w, h, wy) {
   const im = pics.get(now), [, hz, [wide, tall]] = ROOM[now], focus = h > w ? tall : wide, up = im.height * hz, low = im.height - up,
-    s = Math.max((w + 40) / im.width, wy / up, (h + 20 - wy) / low / 1.5), x = Math.max(w + 20 - im.width * s, Math.min(-20, w * 0.74 - im.width * s * focus));
+    s = Math.max((w + 40) / im.width, wy / up, (h + 20 - wy) / low / 1.5), x = Math.max(w + 20 - im.width * s,
+      Math.min(-20, w * 0.74 - im.width * s * focus));
   return { im, s, x, up, low, deep: Math.max(s, (h + 20 - wy) / low) };
 }
 export function paintSky(g, w, h, wy) {

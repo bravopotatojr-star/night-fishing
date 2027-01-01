@@ -7,6 +7,7 @@ export function makeTrip({ io, world, first, wet, seen }) {
   const M = { kind: 'trip', sub: '', t: 0, talk: null, shop: null, to: null, stab: null, seen, hum: () => null };
   const stamps = () => Object.keys(world.done).length, open = (i) => i < stamps() + TRIP.open, all = () => stamps() === PLACES.length;
   const word = () => {
+    if (all() && world.last) return '모두 다녀왔다. 그래도 물은 밤마다 다르다.';
     if (all()) return '찍은 적 없는 점이 하나 젖어 있다. 처음 그 호수다.';
     if (BAG[stamps()]) return BAG[stamps()][world.lord || 'none'];
     return stamps() ? '다음은 어느 물로 갈까?' : '호수 셋, 강 다섯, 바다 셋. 어디부터 갈까?';

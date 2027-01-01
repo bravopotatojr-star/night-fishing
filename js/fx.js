@@ -1,6 +1,15 @@
 // 손맛의 그림: 튀는 물방울, 떠오르는 글자, 낚싯대의 휨, 건져 올린 물고기의 포물선. 규칙에는 손대지 않는다
+import { stir } from './shade_water.js';
 import { box, circ, text } from './shapes.js';
 
+// 물방울: 날아가는 쪽으로 늘어나고, 먹선을 두르고, 한쪽이 반짝인다
+function drop(g, x, y, b, k) {
+  const v = Math.hypot(b.vx, b.vy), grow = Math.min(1, 0.25 + b.t * 7), r = b.r * k * 0.62 * grow, l = r * (1 + Math.min(1.3, v / 170)); g.save();
+    g.translate(x, y); g.rotate(Math.atan2(b.vy, b.vx));
+  g.beginPath(); g.ellipse(0, 0, l + k * 0.9, r + k * 0.9, 0, 0, 7); g.fillStyle = 'rgba(6,10,20,.3)'; g.fill();
+  g.beginPath(); g.ellipse(0, 0, l, r, 0, 0, 7); g.fillStyle = b.c; g.fill();
+  g.beginPath(); g.ellipse(l * 0.35, -r * 0.25, l * 0.3, r * 0.3, 0, 0, 7); g.fillStyle = 'rgba(255,255,255,.9)'; g.fill(); g.restore();
+}
 const any = (a, b) => a + (b - a) * Math.random(); // rng-ok
 export function makeFx() {
   let bits = [], words = [], v = 0;
@@ -12,7 +21,7 @@ export function makeFx() {
         life), c, square });
     }
   };
-  F.ring = (x, y, r, c = 'rgba(200,228,255,') => bits.push({ x, y, ring: r, t: 0, life: 0.7, c });
+  F.ring = (x, y, r, c = 'rgba(200,228,255,') => stir(x, y, r / 40) && bits.push({ x, y, ring: r, t: 0, life: 0.7, c });
   F.word = (x, y, s, c = '#fff0b8', size = 20) => words.push({ x, y, s, c, size, t: 0 });
   F.kick = (p) => { v += p * 9; };
   F.step = (dt, pull) => {
@@ -33,7 +42,7 @@ export function makeFx() {
         g.ellipse(X(b.x), Y(b.y), b.ring * k * (0.3 + p), b.ring * k * (0.3 + p) * 0.26, 0, 0, 7); g.stroke(); continue;
       }
       g.globalAlpha = Math.min(1, (1 - p) * 2);
-      if (b.square) box(g, X(b.x) - b.r * k, Y(b.y) - b.r * k, b.r * 2 * k, b.r * 2 * k, b.c); else circ(g, X(b.x), Y(b.y), b.r * k, b.c);
+      if (b.square) box(g, X(b.x) - b.r * k, Y(b.y) - b.r * k, b.r * 2 * k, b.r * 2 * k, b.c); else drop(g, X(b.x), Y(b.y), b, k);
     }
     for (const w of words) {
       g.globalAlpha = Math.min(1, (1.1 - w.t) * 2.5);

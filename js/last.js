@@ -28,7 +28,8 @@ export function makeLast({ io, lord }) {
   M.progress = () => 330 + M.seats * 2 + (M.freed ? 7 : 0);
   M.print = () => 'last' + fate;
   function pass() {
-    M.freed = 0.01; M.young = fate === 'free'; io.sfx('rise'); io.sfx('bell'); io.feel('land'); go('pass', T.pass, fate === 'took' ? '줄이 가벼워졌다.' : COME[fate]);
+    M.freed = 0.01; M.young = fate === 'free'; io.sfx('rise'); io.sfx('bell'); io.feel('land');
+      go('pass', T.pass, fate === 'took' ? '줄이 가벼워졌다.' : COME[fate]);
   }
   M.tick = (dt, inp) => {
     M.time += dt; if (M.freed) M.freed += dt;

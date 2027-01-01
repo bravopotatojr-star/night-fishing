@@ -17,6 +17,7 @@ export function drawNight(g, S, w, h, time, fx) {
   const M = S.M, P = stageOf(M, w, h, time), { k, c, wy, gy, home, tip, tx, set } = P, hide = ease(M.hide), me = home + (tx - home) * hide;
   const out = P.out = S.phase === 'over' || (M.over && M.over[0] === 'over'), pet = M.place?.beast,
     sit = pet || M.calm ? 0 : M.seats; P.dim = out ? 0.25 : 1 - sit * 0.16;   // 마지막 밤과 괴담 없는 곳에서는 등불이 어두워지지 않는다
+  fx.water = P.water; fx.look ||= [P.near[0], P.near[1]];
   clock(M, time); crowd(M); set.back(g, P, M); meteors(g, M.meteor, w, h); hands(g, w, h, P.water, k, time, out && !pet ? 9 : sit * 2, P.down);
     set.trees?.(g, P, M);
   if (sky.dawn > 0.01) { g.globalCompositeOperation = 'screen'; box(g, -20, 0, w + 40, h, `rgba(150,96,84,${sky.dawn * 0.34 * P.dim})`);
@@ -30,10 +31,14 @@ export function drawNight(g, S, w, h, time, fx) {
   if (fx.knock > 0) fx.knock -= 1 / 60;
   set.hut(g, P, fx.knock > 0 ? Math.sin(time * 70) * 3 * k : 0, hide > 0.5 ? 0.5 : 0);
   if (S.bag.set) buoy(g, w * 0.3, wy + 40 * k, k * 1.1, time, false);
+  if (M.sub === 'fight' && M.bite.fish.id === 'juin' && M.bite.kind === 'fish') {   // 이 물의 주인: 물 밑의 커다란 그림자가 줄을 따라온다
+    const [x, y] = P.splash(Math.max(0, M.dist)), s = (40 + 16 * (1 - M.dist)) * k; g.save(); g.beginPath(); g.rect(-20, wy + 6 * k, w + 40, h); g.clip();
+    g.globalAlpha = Math.min(0.8, M.time * 0.4); glow(g, x + s, y + s * 0.7, s * 3.2, '255,196,90', 0.16 + 0.1 * Math.sin(time * 1.6));
+    fish(g, 'juin', x + s * 0.4, y + s * 0.75, s, true, time * (1.4 + M.pull * 4)); g.restore(); }
   if (M.freed > 0 && M.freed < 7) {   // 보내 준 주인이 선착장 밑을 지나간다
     g.save(); g.beginPath(); g.rect(-20, wy + 24 * k, w + 40, h); g.clip(); g.globalAlpha = Math.min(0.9, M.freed, 7 - M.freed);
     fish(g, 'juin', w * 1.1 - M.freed / 7 * (w * 1.15 + 330 * k), wy + 124 * k, 52 * k, false, time * 3);
-    if (M.young) fish(g, 'juin', w * 1.1 + 110 * k - M.freed / 7 * (w * 1.15 + 330 * k), wy + 92 * k, 20 * k, false, time * 4); g.restore();
+    if (M.young) fish(g, 'juin', w * 1.1 - 100 * k - M.freed / 7 * (w * 1.15 + 330 * k), wy + 112 * k, 20 * k, false, time * 4); g.restore();
   }
   for (let i = 0; i < (M.lights || 0); i++) { const x = w * (0.5 + i * 0.045), y = wy - (3 + (i % 3) * 3) * k; glow(g, x, y, 16 * k, '255,214,130',
     0.7); circ(g, x, y, 2 * k, '#fff0c0'); }   // 물속 마을에 하나씩 켜지는 불
@@ -68,7 +73,9 @@ export function drawNight(g, S, w, h, time, fx) {
   if (M.visitor?.dark && hide > 0.3) { box(g, -20, 0, w + 40, h, `rgba(2,3,12,${0.78 * hide})`); glow(g, w * 0.5, h * 0.4, 70 * k, '90,150,255',
     0.25 + 0.1 * Math.sin(time * 5)); }
   vignette(g, w, h, Math.min(1, 0.5 + sit * 0.12 + (M.sub === 'fight' ? Math.max(0, M.tension - 0.6) * 0.8 : 0)));
-  if (!M.calm && !(out && !pet && M.seats >= 3) && (hide < 0.3 || M.sub === 'fight') && !P.show) trace(g, M, S, w, h, P.trace);
+  if (!M.calm && !(out && !pet && M.seats >= 3) && (hide < 0.3 || M.sub === 'fight') && !P.show && !(M.freed > 0 && M.freed < 7)) { g.save(); fx.flat?.();
+    trace(g, M, S, w, h, P.trace);
+    g.restore(); }
   lunge(g, fx, w, h); still(); crowd(null);
   return me;
 }
@@ -109,7 +116,11 @@ function trace(g, M, S, w, h, at) {
   const bad = M.sub === 'after' && M.last?.kind === 'guest';
   slab(g, sx - 10, sy - sh * 1.12, sw + 20, sh * 1.12 + 26, 12, 'rgba(4,10,22,.5)'); box(g, sx, sy, sw, 2, '#3a4f75');
   g.fillStyle = bad ? '#ff9a8a' : '#8fd0ff';
-  for (const [t, p] of M.trace) if (t >= from && p > 0.02) g.fillRect(sx + (t - from) / span * sw, sy - p * sh, Math.max(1.5, sw / span / 22), p * sh);
+  const top = new Path2D(), X = (t) => sx + (t - from) / span * sw; let up = false;   // 매끈한 산 모양
+  for (const [t, p] of M.trace) { if (t < from) continue; if (p > 0.02) { if (!up) top.moveTo(X(t), sy); top.lineTo(X(t) + 1, sy - p * sh);
+    } else if (up) top.lineTo(X(t), sy); up = p > 0.02; }
+  if (up) top.lineTo(X(now) + 1, sy);
+  g.globalAlpha = 0.75; g.fill(top); g.globalAlpha = 1; g.lineWidth = 2; g.lineJoin = 'round'; g.strokeStyle = bad ? '#ffd0c4' : '#d8f0ff'; g.stroke(top);
   if (S.bag.rod.tip && M.mark > 0.1) for (let x = 0; x < sw; x += 14) box(g, sx + x, sy - M.mark * sh, 8, 2, '#ffe08a');   // 예민한 초릿대: 첫 힘의 높이
   const o = M.gauge(); if (o) { const x = sx + sw - 90; box(g, x, sy + 10, 90, 7, '#26324a'); box(g, x, sy + 10, 90 * o[1], 7,
     o[1] < 0.3 ? '#ff9a8a' : '#9fe3c0');

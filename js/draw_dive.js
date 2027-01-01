@@ -39,8 +39,8 @@ export function drawDive(g, S, w, h, time, fx) {
   fx.draw(g, X, Y, k);
   night(g, w, h, px + M.dir * 26 * k, py, V.lamp * k, Math.min(0.95, 0.3 + deep * 0.75), time, M);
   for (const o of M.ones) if (o.f.id === 'agwi' && !(o.guest && o.wait > 0.7)) {   // 아귀의 등불은 어둠 속에서도 보인다. 손님도 흉내 낸다
-    const r = o.f.size * SIZE * k, lx = X(o.x) + o.dir * r * 0.72, ly = Y(o.y) - r * 0.85;
-    glow(g, lx, ly, r * 2, '170,255,225', 0.45); circ(g, lx, ly, r * 0.18, '#e4fff4');
+    const r = o.f.size * SIZE * k, lx = X(o.x) + o.dir * r * 0.95, ly = Y(o.y);
+    glow(g, lx, ly, r * 2, '170,255,225', 0.45); circ(g, lx, ly, r * 0.12, '#e4fff4');
   }
   for (const o of M.ones) if (o.guest && !o.gone && o.wait > 0.7) {   // 다가오는 눈은 어둠 속에서도 보인다
     const d = Math.hypot(o.x - M.x, o.y - M.y); if (d < V.sense) for (const s of [-8, 4]) box(g, X(o.x) + s * k, Y(o.y) - 8 * k, 6 * k, 6 * k,
@@ -80,7 +80,8 @@ const HOMES = [[0, 'house2', 60, 104, false], [1, 'house1', 262, 196, false], [2
 export function house(g, n, x, y, h, time, lit, who = false, a = 1, flip = false) {
   put(g, n, x, y, h, { a, flip });
   if (!lit) return;
-  const [wx, wy, s] = n === 'house1' ? [0, 0.35, 0.19] : n === 'house2' ? [0, 0.34, 0.25] : n === 'house3' ? [flip ? 0.03 : -0.03, 0.27, 0.24] : [0, 0.4, 0.2];
+  const [wx, wy, s] = n === 'house1' ? [0, 0.35, 0.19] : n === 'house2' ? [0, 0.34, 0.25] : n === 'house3' ? [flip ? 0.03 : -0.03,
+    0.27, 0.24] : [0, 0.4, 0.2];
   if (n !== 'spring') { box(g, x + wx * h - s * h * 0.6, y - wy * h - s * h * 0.42, s * h * 1.2, s * h * 0.84, `rgba(232,176,86,${0.85 * lit})`);
     box(g, x + wx * h - 1.5, y - wy * h - s * h * 0.42, 3, s * h * 0.84, '#1a1410'); }
   glow(g, x + wx * h, y - wy * h, h * 0.5, '255,180,90', 0.4 * lit);

@@ -3,6 +3,7 @@ import { FIGHT as F } from './rules.js';
 
 export const PULL = {
   nudge: [0.3, 0.1],            // 달리기 전에 초릿대가 까딱이는 시간과 힘
+  big: [0.92, 0.14, 0.75, 0.6, 0.05],   // 크기에 따라: 힘의 바탕과 더하기, 당기는 시간의 바탕과 더하기, 지침
   tire: [1, 0.5],               // 한 번 달릴 때마다 지치는 만큼: 그냥, 세우고 버티면 더. 1보다 작으면 안 지치는 손님과 헷갈린다
   brace: 0.5,                   // 끝까지 세우고 버티면 끌려가는 거리가 이만큼 준다
   last: [0.3, 0.4, 12],         // 이만큼 가까워지면 마지막으로 날뛴다, 남는 지침, 이 크기부터
@@ -13,6 +14,11 @@ export const PULL = {
 // 왼쪽 스틱, 손가락, 글쇠를 한 가지로. 패드에서는 스틱만 본다
 export const raise = (inp) => Math.max(inp.lift || 0, !inp.pad && inp.dir < 0 ? 1 : 0);
 
+// 크기 q(0~1)는 물 때 정해진다. 큰 놈일수록 세게, 오래 당기고 더디 지친다
+export function heft(b, f, q, tire = b.tire) {
+  b.q = q; b.amp = f.amp * (PULL.big[0] + PULL.big[1] * q); b.dur = f.dur * (PULL.big[2] + PULL.big[3] * q);
+  b.tire = tire + PULL.big[4] * (q - 0.4); return b;
+}
 export function makePull({ M, io, rand, late }) {
   const between = ([a, b]) => a + (b - a) * rand();
   let top = 0, gain = 0, held = 0, hopAt = 0, told = {};

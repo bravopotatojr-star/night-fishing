@@ -10,12 +10,17 @@ import { makeFx } from './fx.js';
 import { hands, nightLake, nightSky, mist, reeds, vignette } from './scene.js';
 import { doll } from './doll.js';
 import { brush, painted } from './paint.js';
+import { pace } from './shade.js';
+import { loom } from './shade_water.js';
+import { finish } from './shade_glow.js';
+import { view } from './draw_world.js';
 import { ease, glow, guest, put, tent } from './shapes.js';
 
 export function makeView() {
   const cv = document.getElementById('view'), g = cv.getContext('2d');
   const fx = makeFx();
-  let time = 0, meX = 0;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let time = 0, meX = 0, near = 0, close = 1, eye = [0, 0, 1];
   // 첫 화면: 가로로 넓으면 글은 왼쪽, 주인공은 오른쪽에 크게. 세로로 길면 글 아래에 선다
   function title(w, h) {
     const tall = w < h * 1.1, wy = Math.round(h * (tall ? 0.8 : 0.74)), c = Math.max(1.5, Math.min(w / (tall ? 190 : 350), h / (tall ? 330 : 190))),
@@ -36,7 +41,7 @@ export function makeView() {
     reeds(g, w, h, tall ? k * 0.7 : k, time); vignette(g, w, h, 0.55);
   }
   function draw(S, dt) {
-    time += dt;
+    time += dt; pace(dt);
     const w = innerWidth, h = innerHeight, q = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)) {
       cv.width = Math.round(w * q); cv.height = Math.round(h * q); cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -45,13 +50,37 @@ export function makeView() {
     if (S.M !== fx.scene) { fx.scene = S.M; fx.clear(); }
     if (S.phase === 'play' && S.freeze <= 0) document.body.classList.toggle('aghast', fx.scare > 0), fx.step(dt,
       S.M.kind !== 'night' ? 0 : S.M.tension || (S.M.sub === 'after' && fx.fly && !fx.fly.lay ? 0.12 + fx.fly.size / 70 : 0));   // 매달린 무게만큼 대 끝이 휜다
-    const z = 1 + Math.min(1, fx.punch) * 0.022;   // 맞는 순간 화면이 살짝 다가온다
-    g.setTransform(q * z, 0, 0, q * z, (Math.sin(time * 90) * 14 * S.shake - (z - 1) * w / 2) * q, -(z - 1) * h / 2 * q);
+    closeUp(S, dt); const z = (1 + Math.min(1, fx.punch) * 0.022) * (1 + near * (w > h ? 0.3 : 0.14) * close),   // 맞는 순간 살짝, 다 끌려온 순간에는 크게 다가온다
+      // 다가가도 화면 밖이 드러나지 않게 옮김을 묶는다
+      aim = (at, size) => Math.max(size - z * size, Math.min(0, size / 2 - z * at)), [lx, ly] = fx.look || [w / 2, h / 2],
+      cx = near > 0 ? aim(w / 2 + (lx * 0.6 + meX * 0.4 - w / 2) * near, w) : -(z - 1) * w / 2, cy = near > 0 ? aim(h / 2 + (ly - 20 - h / 2) * near,
+        h) : -(z - 1) * h / 2;
+    eye = [cx, cy, z]; fx.flat = () => g.setTransform(q, 0, 0, q, 0, 0);
+    g.setTransform(q * z, 0, 0, q * z, (Math.sin(time * 90) * 14 * S.shake + cx) * q, cy * q);
     brush(!S.M ? 'home' : S.M.kind === 'night' ? S.M.place?.id || 'home' : null);
     if (!S.M) title(w, h);
     else meX = S.M.kind === 'trip' ? drawTrip(g, S, w, h, time) : S.M.kind === 'deep' ? drawDeep(g, S, w, h, time,
       fx) : S.M.kind === 'dive' ? drawDive(g, S, w, h, time,
       fx) : S.M.kind === 'day' ? drawDay(g, S, w, h, time, fx) : drawNight(g, S, w, h, time, fx);
+    finish(cv, w, h, time, light(S, w, h, dt));
+  }
+  // 곳과 순간마다 다른 빛: 번짐, 안개, 물속, 마지막 순간의 어둠
+  // 다 끌려온 마지막 순간. 그 밤의 넷째 줄부터는 반만 다가가 물리지 않게 한다. 물고기인지는 보지 않는다
+  function closeUp(S, dt) {
+    const M = S.M, on = S.phase === 'play' && M?.kind === 'night' && M.hide === 0, goal = !on ? 0 : M.sub === 'fight' ? ease(1 - M.dist / 0.35)
+      : M.sub === 'climb' || M.sub === 'stare' ? 0.7 : 0;
+    near = Math.max(0, near + Math.max(-dt * 4, Math.min(dt * 2.5, goal - near))); close = calm ? 0 : M?.n > 3 ? 0.5 : 1; loom(on ? near : 0);
+      if (window.__game) window.__near = near;
+  }
+  function light(S, w, h, dt) {
+    const M = S.M; if (!M) return { bloom: 0.5, fog: 0.5, fogy: h * 0.72 };
+    if (M.kind === 'dive' || M.kind === 'deep') return { bloom: 0.55,
+      under: M.kind === 'dive' ? Math.max(0.3, 1 - (M.y || 0) / 1100) : M.sub === 'drag' ? 1 : 0 };   // 깊이 내려갈수록 빛이 준다
+    if (M.kind !== 'night') return { bloom: 0.16, cut: 0.72 };
+    const V = M.place ? view(M.place) : null; return { bloom: V?.bloom ?? 0.5, cut: V?.bloom ? 0.7 : 0.52,
+      fog: V?.fog ?? 0.5, fogy: (fx.water || h * 0.5) * eye[2] + eye[1],
+      near, look: fx.look && [fx.look[0] * eye[2] + eye[0], fx.look[1] * eye[2] + eye[1]],
+      split: Math.max(0, M.tension - 0.75) * 3 + (fx.scare > 0 ? 2 : 0) };
   }
   return { draw, meX: () => meX };
 }

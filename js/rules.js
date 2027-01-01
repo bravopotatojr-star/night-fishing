@@ -10,8 +10,8 @@ export const MIN_TEXT_MS = 1800;
 export const BAITS = [
   { id: 'worm', name: '지렁이', line: '무엇이든 잘 문다', guest: 0.5 },
   { id: 'berry', name: '산딸기', line: '작은 물고기. 손님은 싫어한다', guest: 0.35 },
-  { id: 'fly', name: '반딧불이', line: '메기와 쏘가리. 손님도 좋아한다', guest: 0.6 },
-  { id: 'bean', name: '팥알', line: '손님이 아주 싫어한다. 작은 물고기가 문다', guest: 0.12, eats: ['berry', 'worm'] },   // 상점에서만 판다
+  { id: 'fly', name: '반딧불이', line: '큰 놈이 온다. 손님도 좋아한다', guest: 0.6, size: 1 },
+  { id: 'bean', name: '팥알', line: '손님이 아주 싫어한다. 작은 물고기가 문다', guest: 0.12, eats: ['berry', 'worm'], size: -1 },   // 상점에서만 판다
 ];
 // kg은 바구니 바구니에서 차지하는 칸, worth는 상점 값(냥), amp는 당기는 힘, dur은 당기는 시간, rest는 쉬는 시간, day는 나오기 시작하는 날(0부터)
 export const FISH = [
@@ -52,11 +52,13 @@ export const TELLS = {
 };
 
 export const FIGHT = {
-  wait: [1.0, 2.0], air: 0.55, nibble: [0, 1, 2], nibbleGap: [0.45, 0.9], early: 0.8, earlyAll: 2, window: 0.8, quick: 0.08, late: 0.06, startDist: 0.78,
+  wait: [1.0, 2.0], air: 0.55, nibble: [0, 1, 2], nibbleGap: [0.45, 0.9], early: 0.8, earlyAll: 2, window: 1.1, quick: 0.08, late: 0.06, startDist: 0.78,
     reel: 0.115, run: 0.17, drift: 0.012, creep: 0.05,
   // 낚싯대 당기기: 세우는 데 raise초, 눕히는 데 lower초. 한 번 세우면 pump만큼 끌려오고, 눕힐 때 감지 않으면 도로 간다
   raise: 0.45, lower: 0.5, pump: 0.11, liftHold: 0.1, liftPull: 0.3, jerk: 0.16, bow: 0.14,
-  rate: 6, hold: 0.28, holdPull: 0.95, free: 0.08, freePull: 0.3,
+  grand: 0.8,   // 크기가 이보다 크면 "큰 놈"이라 한 칸 더
+  // 줄이 팽팽해지는 빠르기 [첫 밤, 맨 끝], 풀리는 빠르기, 끝까지 팽팽한 채 버티는 초, 다시 할 때마다 너그러워지는 만큼과 그 끝
+  rise: [3.3, 4.6], fall: 7, grace: [0.27, 0.15], kind: [0.15, 0.6], hold: 0.28, holdPull: 0.95, pile: [0.18, 0.5], free: 0.08, freePull: 0.3,
   tire: [0.86, 0.91], noise: 0.05, gap: [0.5, 1.75], thing: 0.42, echoWait: 0.3, echoRest: 0.7,
 };
 export const NIGHTS = [
