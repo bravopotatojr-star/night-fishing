@@ -12,24 +12,28 @@ import { doll } from './doll.js';
 import { shown, waiting } from './art.js';
 import { brush, painted } from './paint.js';
 import { pace } from './shade.js';
-import { loom } from './shade_water.js';
+import { late, loom } from './shade_water.js';
 import { finish } from './shade_glow.js';
 import { view } from './draw_world.js';
+import { orb } from './keep.js';
 import { box, ease, glow, guest, put, tent } from './shapes.js';
 
 export function makeView() {
   const cv = document.getElementById('view'), g = cv.getContext('2d');
   const fx = makeFx();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let time = 0, meX = 0, near = 0, gloom = 0, close = 1, eye = [0, 0, 1], where = '', veil = 0, since = 0;
+  let time = 0, flow = 0, meX = 0, near = 0, gloom = 0, close = 1, eye = [0, 0, 1], where = '', veil = 0, since = 0;
   // 첫 화면: 가로로 넓으면 글은 왼쪽, 주인공은 오른쪽에 크게. 세로로 길면 글 아래에 선다
   function title(w, h) {
-    const tall = w < h * 1.1, wy = Math.round(h * (tall ? 0.8 : 0.74)), c = Math.max(1.5, Math.min(w / (tall ? 190 : 350), h / (tall ? 330 : 190))),
-      x = w * (tall ? 0.5 : 0.71), k = Math.max(1, Math.min(1.6, h / 560)), tip = x + 58 * c;
-    nightSky(g, w, h, wy, k, time, 1, tall ? h * 0.56 : 0); nightLake(g, w, h, wy, k, time, 1, tip); hands(g, w, h, wy, k * 1.2, time, 5);
+    const tall = w < h * 1.1, wy = Math.round(h * (tall ? 0.8 : 0.645)), c = Math.max(1.5, Math.min(w / (tall ? 190 : 424), h / (tall ? 330 : 214))),
+      x = tall ? w * 0.5 : Math.min(w * 0.658, w - 126 * c), k = Math.max(1, Math.min(1.6, h / 560)), tip = x + 58 * c;
+    nightSky(g, w, h, wy, k, time, 1, tall ? h * 0.56 : 0); 
+    if (!tall && !painted()) orb(g, w * 0.21, h * 0.3, w * 0.27, h * 0.34, '34,58,92', 0.62);   // 제목 뒤의 나뭇가지는 안개에 옅어진다
+    nightLake(g, w, h, wy, k, time, 1, tall ? tip : tip + 50 * c); hands(g, w, h, wy, k * 1.2, time, 5);
     mist(g, w, wy, k, time, 0.13);
     glow(g, tip, wy - 20 * c, Math.min(w, h) * 0.62 * (1 + Math.sin(time * 7) * 0.015), '255,170,80', 0.5);
-    pier(g, w, h, wy, c, tip, -20, time); lantern(g, tip, wy, c, false, time);
+    pier(g, w, h, wy, c, tip, -20, time, tall ? 1 : 0.62);   // 넓은 화면에서는 발판을 얇게 해서 물을 보인다
+    lantern(g, tip, wy, c, false, time);
     tent(g, x - 84 * c, wy + 2 * c, 84 * c, 0.2);
     const see = ease(Math.sin(time * 0.5) * 2.4);   // 뒤의 것은 가끔 눈을 감고 어둠에 묻힌다
     guest(g, x - 42 * c, wy - 20 * c + Math.sin(time * 1.1) * c, 21 * c, see);
@@ -39,10 +43,11 @@ export function makeView() {
     rod(g, pts, c, false); fist(g, x + 16 * c, wy - 18 * c, c);
     g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,248,225,.8)'; g.beginPath(); g.moveTo(x + 84 * c, wy - 74 * c);
     g.quadraticCurveTo(x + 88 * c, wy - 20 * c, x + 92 * c, wy + 20 * c); g.stroke();
-    reeds(g, w, h, tall ? k * 0.7 : k, time); vignette(g, w, h, 0.55);
+    reeds(g, w, h, tall ? k * 0.7 : k, time, tall ? 0.78 : 0.42); vignette(g, w, h, 0.55);
   }
   function draw(S, dt) {
-    time += dt; pace(dt);
+    // 물과 안개의 시계. 놓친 놈을 기다리는 동안(lull)에는 거의 멎었다가, 물면 한꺼번에 도로 흐른다. 빠르기만 바꾸므로 튀지 않는다
+    time += dt; flow += dt * (1 - 0.93 * (S.M?.lull || 0)); fx.flow = flow; late(time - flow); pace(dt);
     const w = innerWidth, h = innerHeight, q = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)) {
       cv.width = Math.round(w * q); cv.height = Math.round(h * q); cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -68,7 +73,7 @@ export function makeView() {
     if (S.M?.kind === 'day' && S.M.dusk()) shown('hm2_hill');   // 해가 기울면 밤 그림을 미리 푼다
     if (veil > 0) { since += dt; if (since > 0.12 && (since > 1.6 || !waiting())) veil -= dt / 0.6;
       g.setTransform(q, 0, 0, q, 0, 0); box(g, 0, 0, w, h, `rgba(5,7,13,${ease(veil)})`); }
-    finish(cv, w, h, time, light(S, w, h, dt));
+    finish(cv, w, h, flow, light(S, w, h, dt));
   }
   // 곳과 순간마다 다른 빛: 번짐, 안개, 물속, 마지막 순간의 어둠
   // 다 끌려온 마지막 순간. 그 밤의 넷째 줄부터는 반만 다가가 물리지 않게 한다. 물고기인지는 보지 않는다

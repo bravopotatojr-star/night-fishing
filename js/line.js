@@ -219,7 +219,7 @@ function cradle(g, f, { rx, ry, k, time, M, near, w, fx }) {
   const ex = Math.min(near[0] + 6 * k, w * 1.04 - L) + (flat ? L - r * 2.04 : r * 0.9), x = f.x + (ex - f.x) * p - down * 20 * k,
     y = near[1] + (6 + Math.sin(time * 1.7) * 1.5 + down * down * 46) * k - r * 0.34 * p * up;
   if (down > 1.6) return;
-  if (f.gold && !down) glow(g, x + L * 0.4, y, L * 0.62, '255,186,60', 0.7 * p);
+  if (f.gold && !down) glow(g, x + L * 0.4, y, L * 0.62, '255,186,60', 0.7 * f.gold * p);
   const wl = near[1] + 9 * k, mid = flat ? x + r * 2.04 - L / 2 : x + L / 2 - r * 0.9, tilt = (1 - up) * 0.5 * p;   // 물 위는 또렷하게, 물 아래는 흐리게 두 번 그린다
   for (const wet of [1, 0]) { g.save(); g.beginPath(); g.rect(x - L * 1.5, wet ? wl : wl - L, L * 3, L); g.clip();
     g.globalAlpha = Math.max(0, 1 - down * 0.65) * (wet ? 0.5 : 1) * Math.min(1, f.t * 6); g.translate(x, y); g.rotate(tilt + (flat ? Math.PI : 0));
@@ -244,7 +244,7 @@ function mouthUp(g, f, { rx, ry, k, time, M, clear, near: [x, y], fx }) {
   if (f.t < 0.75) fx.look = [x, y - 30 * k];
   if (top > y) return;
   if (!down) { g.lineWidth = 1.4 * k; g.strokeStyle = 'rgba(255,250,235,.9)'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(x, top); g.stroke(); }
-  if (f.gold && !down) glow(g, x, top + r * 0.9, r * 4.4, '255,186,60', 0.7 * p);
+  if (f.gold && !down) glow(g, x, top + r * 0.9, r * 4.4, '255,186,60', 0.7 * f.gold * p);
   for (const wet of clear ? [1, 0] : [0]) {   // 물이 맑으면 물속의 몸도 비친다
     g.save(); g.beginPath(); g.rect(x - r * 4, wet ? y : y - r * 4, r * 8, wet ? r * 8 : r * 4); g.clip(); g.globalAlpha = wet ? 0.55 : 1;
     g.translate(x, top + r * 0.9); g.rotate(a); caught(g, f.id, 0, 0, r, { wag: time * 5, time, live: 0.6 }); g.restore(); }
@@ -282,7 +282,7 @@ function catchOf(g, f, { rx, ry, wy, k, time, fx, lamp }) {
   g.lineWidth = 1.4 * k; g.strokeStyle = 'rgba(255,250,235,.9)'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(x - (live ? Math.cos(turn) * r * 1.4 : 0),
     t < 0.5 ? Math.min(f.y + 2 * k, y - (live ? Math.sin(turn) : 1) * r * 1.4) : y - (live ? Math.sin(turn) : 1) * r * 1.4); g.stroke();
   const shine = Math.max(0, 1 - Math.abs(t - 0.42) / 0.2);   // 꼭대기에서 등불이 몸을 한 번 훑는다
-  if (f.gold) glow(g, x, y, r * 4.2, '255,186,60', 0.75 * Math.min(1, t * 3));
+  if (f.gold) glow(g, x, y, r * 4.2, '255,186,60', 0.75 * f.gold * Math.min(1, t * 3));
   glow(g, x, y, r * (2.6 + shine * 1.6), lamp || '255,226,150', 0.3 * Math.min(1, calm) + shine * 0.5);
   g.save(); if (t < 0.5) { g.beginPath(); g.rect(x - r * 9, y - r * 30, r * 18, f.y + 2 * k - y + r * 30); g.clip(); } g.translate(x, y); g.rotate(turn);
       // 물 밑의 몸은 아직 안 보인다
@@ -318,16 +318,20 @@ function events(S, fx, { x, y, k, rx, ry, wy, R, w, h, at }) {
     else if (e.name === 'land') {
       const big = e.cm >= 100 ? 2 : e.cm >= 30 || !e.cm ? 1 : 0; R.jolt = [0.14, 0.24, 0.34][big];   // 크기에 따라 물기둥과 젖힘이 다르다
       fx.burst(x, y, [16, 30, 46][big], { up: [330, 480, 560][big] * k, wide: [46, 70, 130][big] * k, r: [3.4, 4.6, 5.6][big] * k, life: 0.95 });
-      if (e.gold) { fx.burst(x, y, 40, { c: '#ffc24a', up: 560 * k, wide: 210 * k, r: 4.6 * k, life: 1.5 }); fx.ring(x, y, 190); }
+      if (e.newGold) { fx.burst(x, y, 40, { c: '#ffc24a', up: 560 * k, wide: 210 * k, r: 4.6 * k, life: 1.5 }); fx.ring(x, y, 190); }
       wet([8, 14, 24][big], 190, [120, 190, 300][big], 3.4); fx.ring(x, y, [70, 110, 160][big]); fx.kick(-0.5); fx.punch = 1;
         fx.fly = { t: 0, x, y, big, id: e.id, size: e.size,
-        cm: e.cm || 0, lay: e.lay, freed: e.freed, gold: e.gold };
-      const side = [Math.min(rx + 84 * k, w - 52), Math.max(wy - 60 * k, h > w ? 290 : h > 480 ? 214 : h * 0.43)];   // 물고기를 가리지 않는 옆자리
-      if (e.kg) fx.word(...side, e.gold ? `금빛! +${e.kg}칸` : `+${e.kg}칸`, e.gold ? '#ffc24a' : '#ffe27a', e.gold ? 26 : 22, e.gold ? 0.3 : 0.8);
+        cm: e.cm || 0, lay: e.lay, freed: e.freed, gold: e.newGold ? 1 : e.gold ? 0.5 : 0 };
+      const side = [e.newGold ? Math.min(rx + 170 * k, w - 84) : Math.min(rx + 84 * k, w - 52), Math.max(wy - 60 * k,
+        h > w ? 290 : h > 480 ? 214 : h * 0.43)];
+          // 물고기를 가리지 않는 옆자리
+      if (e.kg && e.id !== 'juin') fx.word(...side, e.newGold ? `금빛! +${e.kg}칸` : `+${e.kg}칸`, e.gold ? '#ffc24a' : '#ffe27a', e.newGold ? 26 : 22,
+        e.newGold ? 0.3 : 0.8);
     } else if (e.name === 'rise') { fx.burst(x, y, 30, { c: '#5b7ba3', up: 260 * k, wide: 120 * k, r: 4 * k }); fx.ring(x, y, 120); fx.kick(-1);
       fx.punch = 0.8; }
     else if (e.name === 'cut' || e.name === 'snap') {
       R.whip = 0; R.wx = x; R.wy = y; R.wob = 0;
+      if (e.gold) { fx.burst(rx, ry, 26, { c: '#ffc24a', up: 260 * k, wide: 240 * k, r: 3.4 * k, life: 1.2 }); fx.ring(x, y, 130); }   // 일찍 알아보고 끊은 줄도 금빛이다
       fx.kick(-2.6); wet(14, 220, 110); fx.burst(rx, ry, 10, { c: '#fff2d8', up: 160 * k, wide: 160 * k, r: 2 * k, square: true });
         if (e.name === 'snap') { fx.punch = 1; fx.mute(); fx.word(rx, low(ry - 18 * k), '뚝!', '#ff9a8a', 30); }
     } else if (e.name === 'trapped') { fx.burst(rx - 60 * k, wy + 24 * k, 26, { up: 300 * k, wide: 110 * k, r: 3.4 * k }); fx.ring(rx - 60 * k,

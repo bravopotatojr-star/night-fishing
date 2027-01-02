@@ -149,9 +149,9 @@ export function mist(g, w, wy, k, time, thick) {
   }
 }
 // 화면 앞쪽의 갈대
-export function reeds(g, w, h, k, time) {
+export function reeds(g, w, h, k, time, right = 0.78) {
   const s = Math.min(h * 0.36, 240 * k);
-  for (const [n, x, z, f, i] of [['reeds', 0.01, 1, false, 0], ['reeds2', 0.1, 0.5, false, 1], ['reeds2', 0.97, 0.78, true, 2]]) put(g, n, w * x,
+  for (const [n, x, z, f, i] of [['reeds', 0.01, 1, false, 0], ['reeds2', 0.1, 0.5, false, 1], ['reeds2', 0.97, right, true, 2]]) put(g, n, w * x,
     h + s * 0.08, s * z, { flip: f, rot: Math.sin(time * 0.8 + i * 1.7) * 0.03, a: 0.96 });   // 왼쪽은 높고 오른쪽은 낮게
 }
 export function shadowy(g, x, y, r, a = 0.4) { oval(g, x, y, r, r * 0.2, `rgba(0,0,0,${a})`); }

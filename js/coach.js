@@ -8,7 +8,7 @@ const HOW = {
 };
 const day = (S) => S.M.kind === 'day' && !S.M.talk && !S.M.shop && !S.M.dough, night = (S) => S.M.kind === 'night' && !S.M.over,
   d0 = (S) => day(S) && S.day === 0,
-  n0 = (S) => night(S) && S.day === 0 && !S.M.place, idle = (S) => night(S) && ['ready', 'after'].includes(S.M.sub) && !S.M.visitor;
+  n0 = (S) => night(S) && S.day === 0 && (!S.M.place || S.M.duo), idle = (S) => night(S) && ['ready', 'after'].includes(S.M.sub) && !S.M.visitor;
 /* id, key 누를 것, at 빛낼 단추, say 할 말, when 말할 때, done 해냈을 때, sec 이만큼 보이면 배운 것으로 친다, hold 해낼 때까지 시간을 세워 둘 장면 */
 const LESSONS = [
   { id: 'walk', key: 'walk', at: 'walk', say: '걸어 보자.', when: d0, done: (S, o) => Math.abs(S.M.x - o.x) > 130, hold: 'day' },
@@ -78,7 +78,8 @@ export function makeCoach() {
       && seen[now.id] > now.sec) { taught.push(now.id); keep(); } now = null; }
       if (!now) { now = LESSONS.find((l) => !taught.includes(l.id) && l.when(S)) || null; if (now) o = { t: 0, x: S.M.x, seats: S.M.seats };
         if (now?.line) { S.M.shop.line = now.say; taught.push(now.id); keep(); now = null; } }   // 상점에서는 상점의 글판에 적는다
-      if (!now || S.M.dig || S.M.drops?.length) { paint('', ''); light(null); return; }   // 찌르고 받는 동안에는 눈앞을 비운다
+      if (!now || S.M.dig || S.M.drops?.length) { if (now?.sec && seen[now.id] > 2.5) { taught.push(now.id); keep(); now = null; }   // 읽을 만큼 보인 안내는 되풀이하지 않는다
+        paint('', ''); light(null); return; }   // 찌르고 받는 동안에는 눈앞을 비운다
       const by = { pad: 1, touch: 2 }[document.body.dataset.by] || 0; S.hold = now.hold || '';
         light(by === 2 ? (typeof now.at === 'function' ? now.at(S) : now.at) || null : null);
       paint(typeof now.say === 'function' ? now.say(S) : now.say, now.key ? HOW[now.key][by] : '', !!now.hush);

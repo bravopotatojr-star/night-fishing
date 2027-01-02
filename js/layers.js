@@ -15,13 +15,17 @@ export function gaze(M, side, time) {
 }
 const boxOf = (n, x, y, w, h, fx) => { const s = SPOTS[n], k = Math.max(w / s[2], h / s[3]), W = s[2] * k, H = s[3] * k;
   return [W, H, x - (W - w) * fx, y + h - H, x, w]; };
-function one(g, [m, cx, by, l, deep], [W, H, x0, y0, x, w]) {
+// 겹 하나가 지금 놓인 자리: [왼쪽, 위, 너비, 높이]
+function place([m, cx, by, l, deep], [W, H, x0, y0, x, w]) {
   const q = SPOTS[m], ww = W * l * (deep && l >= 1 ? 1.08 : 1), hh = deep ? ww * q[3] / q[2] : H;
   const L = x0 + W * cx - ww / 2; let s = -pan.by * deep * W;
   if (L <= x + 1 && L + s > x) s = Math.max(0, x - L); if (L + ww >= x + w - 1 && L + ww + s < x + w) s = Math.min(0, x + w - L - ww);
       // 화면 끝에 닿은 겹은 끝이 드러나기 전에 멈춘다
-  g.drawImage(page(q[7]), q[0] + 0.5, q[1] + 0.5, q[2] - 1, q[3] - 1, L + s, y0 + H * by - hh, ww, hh);
+  return [L + s, y0 + H * by - hh, ww, hh];
 }
+function one(g, a, box) { const q = SPOTS[a[0]]; g.drawImage(page(q[7]), q[0] + 0.5, q[1] + 0.5, q[2] - 1, q[3] - 1, ...place(a, box)); }
+// 먼 풍경 그림 속의 한 점(u, v)이 화면의 어디인지. 집의 창에 불을 켤 때 쓴다
+export function spotOn(n, i, u, v, w, h, fx) { const [x, y, W, H] = place(LAYERS[n][i], boxOf(n, -20, 0, w + 40, h, fx)); return [x + u * W, y + v * H, W]; }
 export function skyOf(g, n, x, y, w, h, fx) {
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); one(g, LAYERS[n][0], boxOf(n, x, y, w, h, fx)); g.restore();
 }

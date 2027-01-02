@@ -252,6 +252,8 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   #panel.title p{font-size:15px;line-height:1.3}html:not(:lang(ko)) #panel.title #line{font-size:14px}#panel.title #nick{font-size:16px}
   #panel.title #ok{height:44px}#panel.title #pair{gap:6px}#panel.title #pair button{padding:0 8px;font-size:14px}}
 /* 끝 화면의 글은 찢어진 종이 가장자리에 닿지 않게 */
+/* 첫 화면의 문장에서 한 낱말만 떨어지지 않게 */
+@media (min-height:481px),(max-width:700px){#panel.title #line{text-wrap:balance}}
 #panel:not(.title) #line,#next{max-width:430px;text-wrap:balance}#panel #next{color:#1f4f78;margin:0}#next:empty{display:none}
   /* 다음 밤이 궁금해지는 한마디는 따로 떼어 물빛으로 */
 #fitNote{grid-column:1/3;margin:0;font-size:16px;line-height:1.35;color:#ffe3b8;text-wrap:balance}#fitNote:empty{display:none}

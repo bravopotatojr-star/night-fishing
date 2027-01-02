@@ -156,8 +156,8 @@ export function makePanels() {
       put('hud', !play || store || deep || M.calm || M.taste ? '' : dive ? under() : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
         S.bag.bottles}` : ''}${M.baits[3] ? ` · 팥알 ${M.baits[3]}` : ''}${S.bag.cake ? ` · 깻묵 ${
           S.bag.cake}` : ''}\n지렁이 ${M.baits[0]} 산딸기 ${M.baits[1]} 반딧불이 ${M.baits[2]}`
-        : `${hourWord(M)}${artist() && ` · ${artist()}`}\n바구니 ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${
-          M.seats}/${SEATS_MAX}${S.bag.bell ? ' · 방울' : ''}`);
+        : M.duo ? hourWord(M) : `${hourWord(M)}${artist() && ` · ${artist()}`}\n바구니 ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${
+          M.seats}/${SEATS_MAX}`);
       document.body.classList.toggle('scenic', night && M.watching()); document.body.classList.toggle('sunk', deep && !trip);   // 그곳만의 장면을 볼 때는 글을 아래로 내린다
       put('msgText', night && !M.watching() ? M.msg : ''); put('cap', play && !store && S.cap ? S.cap.text : '');
       see('talk', talk, 'flex'); if (talk) { const l = M.talk.lines[M.talk.i], two = Array.isArray(l); put('who', two ? l[0] : M.talk.who);
@@ -177,7 +177,7 @@ export function makePanels() {
       const rope = day && !talk && !store && M.near?.type === 'trap' && M.ready();
       see('b', rope || M?.sub === 'part' || (fight && M.cutOpen() && M.hide === 0)); $('b').classList.toggle('mid', !!rope);
       const feed = night && M.canFeed() && !M.watching(); if (feed) see('b', true); $('b').classList.toggle('feed', feed); put('b',
-        feed ? `떡밥 ${M.feed.n}` : '끊기');
+        feed ? `떡밥 ${M.feed.n}` : M?.duo ? '놓아주기' : '끊기');
       see('trap', night && M.canTrap());
       const by = document.body.dataset.by, pulls = fight && !(M.hop > 0) && M.hide === 0 && (M.place || S.day > 0) && (S.bag.pulled || 0) < 6;   // 손에 익을 때까지만
       see('pull', pulls); if (pulls) put('pull', by === 'pad' ? '왼쪽 스틱: 낚싯대 당기기' : by === 'touch'
@@ -188,17 +188,21 @@ export function makePanels() {
       see('walk', rod || dive || (day && !talk && !store && !M.dough), 'flex'); $('walk').classList.toggle('rod', rod);
       see('baits', idle && !M.calm && !M.taste && !M.watching() && !M.visitor && M.hide === 0);
       if (idle) {
-        put('baitLine', M.water() || M.tease?.() || M.bait(M.pick).line); $('baitLine').classList.toggle('sign', !!M.water()); lureOn($('bait1'), M.place);
-        BAITS.forEach((b, i) => { put('bait' + i, `${M.bait(i).name}\n${M.baits[i]}개`); $('bait' + i).classList.toggle('pick', i === M.pick);
+        const say = M.water(), heard = say && S.cap?.left > 0 && S.cap.text.startsWith(say.split('.')[0]), wet = heard ? '' : say;
+            // 위에서 말하는 동안은 여기서 또 말하지 않는다
+        put('baitLine', wet || M.tease?.() || M.bait(M.pick).line); $('baitLine').classList.toggle('sign', !!wet); lureOn($('bait1'), M.place);
+        BAITS.forEach((b, i) => { put('bait' + i, M.duo ? M.bait(i).name : `${M.bait(i).name}\n${M.baits[i]}개`);
+          $('bait' + i).classList.toggle('pick', i === M.pick);
           $('bait' + i).disabled = !M.baits[i]; });
       }
       see('bookBtn', S.phase === 'title' || (day && !talk && !store && !M.dough) || (idle && !M.visitor && !M.watching() && !M.calm));
       const p = S.panel;
       see('panel', !!p || S.phase === 'title', 'flex'); $('panel').classList.toggle('title', !p);
-      if (p) { put('head', p.head); put('nick', ''); put('line', p.line); put('next', p.next || ''); put('ok', p.ok); see('again', !!p.map);
-        if (p.map) put('again', '세계 지도로');
+      if (p) { put('head', p.head); put('nick', ''); put('line', p.line); put('next', p.next || ''); put('ok', p.ok || '');
+        see('again', !!(p.map || p.no)); if (p.map || p.no) put('again', p.no || '세계 지도로');
         see('pair', false);
         } else if (S.phase === 'title') title(S);
+      see('ok', !p || !!p.ok, '');
       const book = S.phase === 'book';
       see('book', book, 'flex');
       if (book && !open) { fill(S); scroll = 0; $('cards').scrollTop = 0; }

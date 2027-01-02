@@ -12,7 +12,7 @@ export const PULL = {
   dive: 1.3, again: 0.25,       // 처박을 때 세우지 않으면 끌려가는 배, 이 밑으로 눕혀야 다음 당기기로 친다
   lift: 0.2,                    // 세우는 동안 감는 힘
   slow: 0.65,                   // 짧게 당기는 작은 물고기: 당김이 끝난 뒤라도 이 초 안에 떼면 읽은 것이다
-  back: [1.7, 0.2, 0.2, [0.32, 0.62]],   // 되돌아 달려오기: 초, 다가오는 거리, 늘어진 줄을 감아 들이는 빠르기, 이 사이의 거리에서
+  back: [1.7, 0.14, 0.15, [0.42, 0.72]],   // 되돌아 달려오기: 초, 다가오는 거리, 늘어진 줄을 감아 들이는 빠르기, 이 사이의 거리에서
 };
 // 한 번 달릴 때의 모양. 줄의 떨림만 보고도 누구인지 알게: 뛰는 놈은 봉우리 둘, 처박는 놈은 대번에 솟아 천천히 주는 비탈,
 // 머리를 흔드는 놈은 톱니, 작은 놈은 뾰족한 산, 큰 놈은 서서히 부풀어 끝에서 가장 세다, 나머지는 윗면이 편평한 산
@@ -72,12 +72,14 @@ export function makePull({ M, io, rand, late, first = false, turns = () => false
     if (x >= 1 && s.all && !s.read && (s.off || !slow)) {   // 당기는 동안 한 번 떼고 끝까지 다시 감지 않았으면 잘 읽은 것이다. 막 두드린 손은 아니다. 이어질수록 소리가 높아진다
       s.read = true; M.reads++; const good = s.off && !s.again && (s.on || 0) < Math.max(s.all * PULL.read, PULL.slow); M.flow = good ? M.flow + 1 : 0;
       if (!good && b.fish.dur <= 0.62 && b.i > 0 && nod()) say('nod', '초릿대가 까딱하면 곧 당긴다. 그때 손을 떼자.');   // 평생 한 번
-      if (good) { M.gold.push([M.time - s.dur, M.time]); io.sfx('read', M.flow); if (first) say('gold', '금빛이다! 당길 때 손을 잘 뗐다.'); }
+      if (good) { M.gold.push([M.time - s.dur, M.time]); io.sfx('read', M.flow); if (first) say('gold', '금빛이다! 당길 때마다 이렇게 떼면 다음 놈이 크다.'); }
     }
     if (b.fish.way === 'dive' && pull > 0.3) say('dive', '바닥으로 처박는다! 대를 세워 버티자.');
     hop(dt, b, s);
-    if (x >= 1 && !b.back && b.i > 0 && M.dist > PULL.back[3][0] && M.dist < PULL.back[3][1] && turns(b)) {   // 큰 놈은 싸움 가운데에서 한 번 이쪽으로 달려온다
-      b.back = 0.01; M.slack = 0.01; io.sfx('splash'); io.feel('land'); io.fx('tug', { amp: 1.2 }); say('back', '이쪽으로 달려온다! 줄이 늘어진다. 어서 감자!'); return 0; }
+    if (x > 0.45 && x < 1 && !b.back && b.i > 0 && M.dist > PULL.back[3][0] && M.dist < PULL.back[3][1]
+        && turns(b)) {   // 큰 놈은 싸움 가운데, 당기다 말고 한 번 이쪽으로 달려온다. 떼고 있던 손이 도로 감아야 한다
+      b.back = 0.01; M.slack = 0.01; s.read = true; b.from = M.time - s.t; io.sfx('splash'); io.feel('land'); io.fx('tug', { amp: 1.2 });
+        say('back', '이쪽으로 달려온다! 줄이 늘어진다. 어서 감자!'); return 0; }
     if (s.t >= s.dur + (b.tells.includes('echo') ? F.echoRest : s.rest)) { surge(b); b.held = 0; }
     return pull;
   };
@@ -87,7 +89,7 @@ export function makePull({ M, io, rand, late, first = false, turns = () => false
     b.loose = Math.max(0, (b.loose || 0) + far * dt / time - (reel ? take * dt : 0)); M.slack = Math.min(1, 0.25 + b.loose / far * 1.5);
     if (b.back < time) return 0;
     M.slack = 0; M.dist += b.loose; const good = b.loose < far * 0.4;
-    if (good) { M.reads++; M.flow++; b.wear += 0.5; io.sfx('read', M.flow); } else io.sfx('drag', 0.6);
+    if (good) { M.reads++; M.flow++; b.wear += 0.5; M.gold.push([b.from, M.time]); io.sfx('read', M.flow); } else io.sfx('drag', 0.6);
     surge(b); return 0;
   }
   // 물고기가 뛰면 대를 숙여 줄을 늦춘다. 세우고 있으면 바늘이 헐거워진다

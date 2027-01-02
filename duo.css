@@ -1,0 +1,64 @@
+/* 함께 하기의 단추와 말풍선. 집 안 서버가 내준 판에서만 duo_ui.js가 불러온다 */
+#panel #duoBtn{height:50px;min-width:190px;font-size:18px;color:#cfe9ff}
+#lamp{display:none;position:fixed;z-index:3;right:20px;bottom:calc(234px + env(safe-area-inset-bottom));width:82px;height:60px;padding:0;
+  font-size:17px;color:#ffe08a}
+#lamp::after{display:block;font-size:13px;font-weight:normal;opacity:.8}
+body[data-by=key] #lamp::after{content:attr(data-key)}body[data-by=pad] #lamp::after{content:attr(data-pad)}
+#signs{display:none;position:fixed;z-index:4;right:112px;bottom:calc(180px + env(safe-area-inset-bottom));grid-template-columns:repeat(2,142px);gap:7px;
+  padding:8px;border-radius:14px;background:rgba(10,12,20,.72)}
+#signs button{height:52px;padding:0 8px;font-size:16px;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:7px}
+#signs i{font-style:normal;font-size:14px;color:#ffd678}#signs i:empty{display:none}
+#signs button.pick{filter:brightness(1.6) drop-shadow(0 0 8px #ffc24a)}#signs button:disabled{opacity:.4}
+#farSay,#mySay{display:none;position:fixed;left:0;top:0;z-index:3;max-width:min(300px,70vw);width:max-content;box-sizing:border-box;padding:6px 13px;
+  border-radius:12px;
+  background:rgba(16,12,10,.86);box-shadow:inset 0 0 0 1px rgba(255,206,120,.55),0 2px 10px rgba(0,0,0,.5);color:#ffe9b8;font-size:17px;
+    font-weight:bold;line-height:1.35;
+  text-align:center;overflow-wrap:anywhere;pointer-events:none}
+#mySay{font-size:15px;color:#cfe3ea;box-shadow:inset 0 0 0 1px rgba(190,220,240,.35)}
+#write{display:none;position:fixed;z-index:20;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 12px;gap:8px;
+  justify-content:center;background:rgba(8,10,16,.88)}
+#ink{flex:1;max-width:460px;min-width:0;height:48px;box-sizing:border-box;padding:0 14px;border:2px solid #c79a5c;border-radius:10px;
+  background:#efe6cf;color:#2a1b12;
+  font:bold 17px sans-serif;font-family:inherit;touch-action:auto;user-select:text;-webkit-user-select:text}
+#write button{flex:none;min-width:76px;height:48px;font-size:16px}
+.lefty #lamp{right:auto;left:20px}.lefty #signs{right:auto;left:112px}
+@media (max-height:480px){#panel #duoBtn{position:fixed;top:calc(8px + env(safe-area-inset-top));right:92px;height:46px;min-width:120px;
+  padding:0 14px;font-size:16px}#lamp{right:112px;bottom:calc(20px + env(safe-area-inset-bottom));width:78px;height:54px}
+  #signs{right:16px;bottom:calc(112px + env(safe-area-inset-bottom));grid-template-columns:repeat(2,132px)}#signs button{height:46px;font-size:15px}
+  .lefty #lamp{right:auto;left:112px}.lefty #signs{right:auto;left:16px}}
+@media (orientation:portrait) and (max-width:780px){#lamp{bottom:calc(236px + env(safe-area-inset-bottom))}
+  #signs{right:12px;left:12px;bottom:calc(304px + env(safe-area-inset-bottom));grid-template-columns:repeat(2,minmax(0,1fr))}.lefty #signs{left:12px;
+    right:12px}}
+/* 배우는 쪽지가 물 건너의 친구를 가리지 않게 */
+.duo.learning #msg{visibility:hidden}
+@media (min-width:481px){.duo #coach{left:50%;right:auto;transform:translateX(-50%);top:calc(100px + env(safe-area-inset-top))}}
+@media (min-width:481px) and (max-height:480px){.duo #coach{left:calc(50% + 78px);top:42px;width:min(340px,calc(100% - 410px));padding:3px 10px;
+  font-size:15px}}
+/* 끝 화면에서는 판을 가리지 않게 구석으로 */
+@media (max-width:780px),(max-height:480px){.duoend #lamp,.duoend.lefty #lamp{left:auto;right:16px;bottom:calc(20px + env(safe-area-inset-bottom))}
+  .duoend #signs{bottom:calc(92px + env(safe-area-inset-bottom))}}
+/* 끊는 것이 아니라 보내 주는 것이다. 팥알은 쓸 일이 없다 */
+.duo #b{font-size:16px;color:#cfe9ff}.duo #bait3{display:none}
+/* 동틀 녘의 한 장: 물고기마다 둘이 마주 본다 */
+#caught{display:none;justify-content:center;gap:6px;width:100%}
+#caught figure{margin:0;flex:0 1 180px;min-width:0;text-align:center}
+#caught canvas{display:block;position:static;width:100%;height:auto}
+#caught figcaption{display:flex;flex-wrap:wrap;font-size:14px;line-height:1.3;color:#4a3626;font-weight:bold}#caught span{flex:1;padding:0 4px;
+  text-align:center}#caught b{flex:none;width:100%;font-size:16px;color:#1f4f78}
+.duoend #panel #line{margin:0}
+@media (orientation:portrait) and (max-width:780px){#caught{flex-direction:column;gap:2px;align-items:center}
+  #caught figure{display:flex;align-items:center;gap:8px;flex:none;width:100%}#caught canvas{flex:none;width:136px}#caught figcaption{flex:1;
+    text-align:left}#caught span{text-align:left;padding:0}}
+/* 기다리는 화면: 친구가 그대로 칠 주소 */
+#addr{display:none;padding:8px 20px;border-radius:10px;background:#2a1b12;color:#ffe08a;font-size:clamp(24px,6.4vw,40px);letter-spacing:.04em;
+  user-select:text;-webkit-user-select:text;touch-action:auto}
+/* 방 고르기 */
+#rooms{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+#panel #rooms button{min-width:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;min-height:74px;padding:6px 4px;line-height:1.15}
+#rooms b{font-size:19px}#rooms span{font-size:14px;color:#b9c4c4}
+#rooms [data-n='1'] span{color:#ffd678;font-weight:bold}#rooms [data-n='1']{box-shadow:0 0 0 3px #ffcf66,0 0 16px rgba(255,190,80,.7)}
+#rooms [data-n='2']{opacity:.6}#rooms button.pick{filter:brightness(1.35);outline:3px solid #ffe08a}
+.duorooms #panel h1{font-size:clamp(22px,4vw,34px)}.duorooms #panel #line{margin:0}
+@media (max-height:480px){#rooms button{min-height:60px}.duorooms #sheet{gap:6px}}
+@media (orientation:portrait) and (max-width:780px){#rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}

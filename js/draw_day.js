@@ -3,7 +3,7 @@ import { orb } from './keep.js';
 import { DAY, GATHER } from './rules.js';
 import { pier } from './stage.js';
 import { bowl, kneading } from './draw_dough.js';
-import { box, buoy, circ, glow, oval, put, seedy, slab, tent, text } from './shapes.js';
+import { box, buoy, circ, ease, glow, oval, put, seedy, slab, tent, text } from './shapes.js';
 import { doll } from './doll.js';
 import { dayGround, dusk, mist, vignette } from './scene.js';
 import { dyed, front, haze, shore } from './draw_shore.js';
@@ -22,7 +22,6 @@ export function drawDay(g, S, w, h, time, fx) {
   shore(g, w, h, gy, k, t, cam, time); fx.haze = haze(h, k, gy, t);
   mist(g, w, gy - 62 * k, k, time, 0.05 + t * 0.07);
   for (const [x, n, s] of TREES) if (seen(X(x), 220)) {
-    // 주인공 뒤로 고이는 빛
     if (HERO.includes(n)) orb(g, X(x), foot - s * 0.56 * k, 205 * k, 164 * k, t < 0.6 ? '244,234,196' : '214,190,196', 0.42 * (1 - t * 0.6));   // 주인공 뒤로 고이는 빛
     oval(g, X(x), foot - 6 * k, 62 * k, 8 * k, 'rgba(0,0,0,.28)');
     put(g, n, X(x), foot, s * k, { rot: Math.sin(time * 0.6 + x) * 0.008, flip: x % 3 === 1 }); }
@@ -34,11 +33,6 @@ export function drawDay(g, S, w, h, time, fx) {
   events(S, fx);
   for (const o of M.things) { const x = X(o.x); if ((o.left || o.shook || o.type === 'clue' || o.type === 'bowl') && seen(x)) thing(g, o, x, foot, k,
     time, M, S); }
-  if (M.near && !M.talk && M.near.type !== 'npc') {
-    const n = M.near, trap = !S.bag.set ? '통발 던지기' : M.ready() ? '통발 건지기' : '아직 이르다', y = gy - (LIFT[n.type] || 96) * k,
-      s = n.type === 'fly' ? (M.lit(n) ? '지금!' : '빛날 때까지…') : n.type === 'trap' ? trap : NAMES[n.type];
-    tag(g, s, X(n.x), y, n.type === 'fly' && !M.lit(n) ? '#c9d2dc' : '#fff3cf');
-  }
   for (const d of M.drops) if (d.wait <= 0) {
     oval(g, X(d.to), Y(19), GATHER.berry.catch * 0.6 * k, 5 * k, 'rgba(255,214,150,.4)'); oval(g, X(d.to), Y(19), GATHER.berry.catch * 0.3 * k,
       2.5 * k, 'rgba(60,10,14,.5)');
@@ -46,7 +40,9 @@ export function drawDay(g, S, w, h, time, fx) {
   }
   if (M.mate != null) doll(g, 'keeper', X(M.mate), foot, tall * 1.03, {
     walk: M.mateGo ? { beat: 0.36, pace: DAY.speed * k, sum: time, hold: 0.12 } : null, dir: M.x < M.mate ? -1 : 1, breathe: time });
-  doll(g, 'hero', X(M.x), foot + 3 * k, tall, { walk: M.moving ? { beat: 0.36, pace: DAY.speed * k, sum: M.walk } : null, dir: M.dir, breathe: time });
+  const me = () => doll(g, 'hero', X(M.x), foot + 3 * k, tall, { walk: M.moving ? { beat: 0.36, pace: DAY.speed * k, sum: M.walk } : null, dir: M.dir,
+    breathe: time });
+  me();
   if (M.drops.length) put(g, 'basket', X(M.x), Y(4), 34 * k);
   if (M.swing > 0) net(g, X(M.x) + M.dir * 12 * k, Y(-16), k, M.swing / 0.25, M.dir);
   for (let i = 0; i < 17; i++) {   // 발 앞의 풀: 몇 포기씩 모이고, 사이는 비어 있다
@@ -56,6 +52,13 @@ export function drawDay(g, S, w, h, time, fx) {
   }
   front(g, w, h, gy, k, cam, time);
   dusk(g, w, h, t);
+  const late = ease((t - 0.62) / 0.2); if (late > 0) {
+    g.globalAlpha = late; for (const o of M.things) if (SIGNS[o.type] && seen(X(o.x))) {
+      // 팻말도 등불을 받아 또렷하다
+      orb(g, X(o.x), foot - (o.type === 'dock' ? 56 : 14) * k, 66 * k, 40 * k, '255,190,110', 0.4 * late);
+      SIGNS[o.type](g, X(o.x), foot, k); }
+    g.globalAlpha = 1; carry(g, X(M.x), foot, k, M, late, time, me);
+  }
   for (const o of M.things) if (o.type === 'fly' && o.left && M.dusk() && seen(X(o.x))) firefly(g, X(o.x), Y(-52 - Math.sin(o.wave * 2) * 10), k,
     M.lit(o), o.wave);
   if (t > 0.62 && seen(X(DAY.shop))) glow(g, X(DAY.shop) + 30 * k, Y(-72), 150 * k, '255,186,96', (t - 0.62) * 1.5);
@@ -63,12 +66,32 @@ export function drawDay(g, S, w, h, time, fx) {
   if (M.dough) kneading(g, M, w, X(M.x), Y(-132), k, time);
   if (M.dig) gauge(g, X(M.dig.o.x), Y(-98), k, M.dig.p);
   vignette(g, w, h, 0.34 + t * 0.3);
+  // 말 거는 글은 어둠보다 위에 그린다. 해가 져도 낮처럼 또렷하다
+  if (M.near && !M.talk && M.near.type !== 'npc') {
+    const n = M.near, trap = !S.bag.set ? '통발 던지기' : M.ready() ? '통발 건지기' : '아직 이르다', y = gy - (LIFT[n.type] || 96) * k,
+      s = n.type === 'fly' ? (M.lit(n) ? '지금!' : '빛날 때까지…') : n.type === 'trap' ? trap : NAMES[n.type];
+    tag(g, s, X(n.x), y, n.type === 'fly' && !M.lit(n) ? '#c9d2dc' : '#fff3cf');
+  }
   const bw = Math.min(220, w * 0.4), on = Math.max(8, bw * (1 - t));   // 해 지기까지 남은 시간
   if (M.shop) return X(M.x);
   slab(g, 12, 68, bw + 4, 13, 7, 'rgba(8,7,10,.8)'); slab(g, 14, 70, on, 9, 5, t > 0.85 ? '#e0654a' : '#e0b04e'); slab(g, 17, 71.5, Math.max(2,
     on - 6), 2.5, 1,
     'rgba(255,255,255,.4)');
   return X(M.x);
+}
+const SIGNS = {   // 글이 적힌 팻말 둘. 어두워지면 어둠 위에 한 번 더 그린다
+  dock(g, x, y, k) { put(g, 'plank', x, y - 44 * k, 36 * k); text(g, '밤낚시', x, y - 54 * k, 16 * k, '#ffe2a2'); },
+  shop(g, x, y, k) { put(g, 'plank', x, y - 2.7 * k, 34 * k); text(g, '상점', x, y - 12.5 * k, 17 * k, '#ffe2a2'); },
+};
+// 해가 기울면 등불을 하나 든다: 둘레가 따뜻해지고, 나는 푸른 어둠에서 도로 떠오른다
+function carry(g, x, foot, k, M, late, time, me) {
+  const f = 1 + Math.sin(time * 9) * 0.03 + Math.sin(time * 23) * 0.015, side = x + M.dir * 27 * k, y = foot - 17 * k;
+  orb(g, x, foot - 36 * k, 118 * k * f, 104 * k * f, '255,186,104', 0.6 * late);
+    orb(g, x + M.dir * 8 * k, foot - 1 * k, 92 * k * f, 13 * k, '255,200,120', 0.5 * late);
+  g.globalAlpha = 0.95 * late; me(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.16 * late; me();
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  put(g, 'lantern', side, y + 12 * k, 25 * k, { a: late, rot: Math.sin(time * 3 + x / 30) * 0.06 });
+    orb(g, side, y + 1 * k, 24 * k * f, 24 * k * f, '255,214,130', 0.75 * late);
 }
 function events(S, fx) {   // 규칙이 알려 준 일을 튀는 조각으로 바꾼다. 자리는 걸음 단위, 위가 음수
   for (const e of S.fx.splice(0)) {
@@ -142,7 +165,7 @@ function thing(g, o, x, y, k, time, M, S) {   // y는 땅
   if (o.type === 'shop') stall(g, x, y, k, time, S, M);
   if (o.type === 'dock') {   // 배 타는 곳의 팻말
     g.fillStyle = '#2a1a10'; g.fillRect(x - 4 * k, y - 62 * k, 8 * k, 64 * k); g.fillStyle = '#6b4a2c'; g.fillRect(x - 2 * k, y - 62 * k, 4 * k, 62 * k);
-    put(g, 'plank', x, y - 44 * k, 36 * k); text(g, '밤낚시', x, y - 54 * k, 16 * k, '#ffe2a2');
+    SIGNS.dock(g, x, y, k);
   }
   if (o.type === 'npc') {
     const child = o.ask === 'shoe', s = (child ? 60 : 86) * k, fy = y - 4 * k + Math.sin(time * 1.6) * 4 * k;   // 발이 없이 떠 있다
@@ -163,7 +186,7 @@ function stall(g, x, y, k, time, S, M) {   // 상점: 계산대 뒤에 아저씨
   if (M.mate == null) doll(g, 'keeper', x + 4 * k, base - s * 0.3, 62 * k, { dir: M.x < DAY.shop ? -1 : 1, shadow: false, breathe: time });
   put(g, 'stall', x, base, s, { part: [0, 0.655, 1, 0.345] });
   for (const [d, n, q] of [[-50, 'berry', 15], [-36, 'berry', 13], [44, 'bottle', 24]]) put(g, n, x + d * k, base - s * 0.335, q * k);
-  put(g, 'plank', x, base - s * 0.06, 34 * k); text(g, '상점', x, base - s * 0.115, 17 * k, '#ffe2a2');
+  SIGNS.shop(g, x, y, k);
   glow(g, x + s * 0.27, base - s * 0.56, 34 * k, '255,200,110', 0.35 + Math.sin(time * 6) * 0.04);
   if (S.bag.haul.length || S.bag.bottles || (M.day === 3 && S.bag.story.met && !S.bag.story.joined)) mark(g, x, base - s - 4 * k, time);
 }

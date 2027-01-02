@@ -57,13 +57,14 @@ export function put(g, n, x, y, h, { ax = 0.5, ay = 1, flip = false, rot = 0, a 
   }
   g.restore();
 }
-// 한 가지 색으로 칠한 조각. 만들어 두고 다시 쓴다
+// 한 가지 색으로 칠한 조각. 만들어 두고 다시 쓴다. tone이 함수면 점마다의 색을 바꿔 칠한다
 function shadowOf(n, tone) {
-  const key = `${n}|${tone}`;
+  const key = `${n}|${tone.name || tone}`;
   if (!tones.has(key)) {
     const s = SPOTS[n], c = document.createElement('canvas'), q = c.getContext('2d');
     c.width = s[2]; c.height = s[3]; q.drawImage(page(s[7]), s[0], s[1], s[2], s[3], 0, 0, s[2], s[3]);
-    q.globalCompositeOperation = 'source-in'; q.fillStyle = tone; q.fillRect(0, 0, s[2], s[3]); tones.set(key, c);
+    if (tone.call) { const d = q.getImageData(0, 0, s[2], s[3]); tone(d.data); q.putImageData(d, 0, 0); }
+    else { q.globalCompositeOperation = 'source-in'; q.fillStyle = tone; q.fillRect(0, 0, s[2], s[3]); } tones.set(key, c);
   }
   return tones.get(key);
 }

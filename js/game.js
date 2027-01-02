@@ -26,6 +26,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   const S = { phase: 'title', at: null, day: 0, M: null, panel: null, cap: null, fails: 0, shake: 0, lock: 0, tries: 0, seed, bag,
     stories: saved.stories || {}, log: [], fx: [], freeze: 0, scroll: 0, ask: false };
   const inp = { a: false, b: false, c: false, dir: 0, aHit: false, bHit: false, cHit: false }, held = { left: false, right: false };
+  let two = null;   // 함께 하는 동안 판의 단추를 받는 쪽(duo_ui.js)
   let extra = 0, clock = 0, baits = null, bell = false, back = null, place = null, twice = false;   // place: 세계 여행에서 낚시하는 곳
   const note = (type, o) => { if (S.log.length < 5000) S.log.push({ type, t: Math.round(clock * 1000), ...o }); };
   const keep = (where) => {
@@ -153,7 +154,21 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     done[place.id] = Math.max(done[place.id] || 0, S.M.kg); saved.world.was = place.id; const sold = sell(); keep();
     show('clear', `${place.name} 도장을 찍었다`, line + sold, '세계 지도로'); S.panel.next = missed(saved.world, place) || after(bag, place).trim();
   }
-  function title() { hush('user'); S.phase = 'title'; S.at = null; S.M = null; place = null; S.panel = null; S.ask = false; S.lock = PANEL_LOCK; }
+  function title() { hush('user'); two = null; S.bag = bag; S.phase = 'title'; S.at = null; S.M = null; place = null; S.panel = null; S.ask = false;
+    S.lock = PANEL_LOCK; }
+  // 함께 하는 밤의 문. 가방을 따로 써서 날과 돈은 그대로다. 사전만 함께 채운다
+  const pair = {
+    show(who, phase, head, line, ok, no) { two = who; show(phase, head, line, ok); S.panel.no = no; },
+    open(who, water, salt, tries) {   // who.io: 부드럽게 바꾼 소리와 떨림
+      two = who; who.bag ||= { signs: { nod: 1 }, fish: bag.fish, odd: bag.odd, back: bag.back, tips: bag.tips, money: 0, bottles: 0, haul: [] };
+      S.bag = Object.assign(who.bag, { helped: {}, asked: {}, bell: false, rod: {}, story: {}, feed: null, set: null }); place = null;
+      S.day = S.tries = 0; S.fx.length = 0; hush('user');
+      const at = who.io(io);
+      S.M = makeNight({ rand: rng(salt), io: at, day: 0, bag: S.bag, baits: [9, 9, 9, 0], dark: 0.5, place: water, tries });   // 달이 없는 날에도 찾아오는 이가 없다
+      S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear(); note('start', { at: S.at }); return at;
+    },
+    home: title,
+  };
   function fresh(from) {
     twice = roam(); const old = twice ? saved.again?.bag : saved.bag, b = from && old ? JSON.parse(JSON.stringify(old)) : {}; S.ask = false;
     Object.assign(bag, { helped: {}, asked: {}, bell: false, money: SHOP.start, bottles: 0, rod: {}, haul: [], trap: false, set: null, suit: false,
@@ -180,7 +195,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   function confirm() {
     if (S.lock > 0) return;
     io.sfx('tick');
-    S.ask = false;
+    S.ask = false; if (two && S.phase !== 'book') { two.ok(); return; }
     if (S.phase === 'title' && !due() && roam()) { twice = false; Object.assign(bag, JSON.parse(JSON.stringify(saved.bag || {}))); travel(true); }
     else if (S.phase === 'title') fresh(due());
     else if (S.phase === 'over') { S.tries++; night(); note('start', { at: S.at }); }
@@ -214,6 +229,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
       return;
     }
     if (!down) return;
+    if (two && S.phase !== 'book' && (k === 'b' || k === 'c' || k === 'again')) { if (S.lock <= 0) { io.sfx('tick'); two.no(); } return; }
     if (k === 'b' && (S.canGoOn() || S.panel?.map)) k = 'again';
     if (k === 'again' && S.phase === 'over' && S.panel.map && S.lock <= 0) { io.sfx('page'); travel(); return; }
     if (k === 'again' && S.phase === 'title' && S.lock <= 0) {   // 지금까지 한 것을 덮을 때는 한 번 묻는다
@@ -237,7 +253,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   const i = STARTS.findIndex((s) => s.id === at);
   if (i > 0) { bag.haul = SHOP.sample.map((h) => [...h]); bag.set = { day: STARTS[i].day - 1, guest: false }; bag.money += SHOP.suit.price; }
   if (at === 'w1') { (saved.world ||= { done: {} }).vowed = false; travel(); note('start', { at }); } else if (i >= 0) begin(STARTS[i].day);
-  return { S, inp, press, crank, letGo, tick, saved: () => (saved.day == null ? null : String(saved.day)) };
+  return { S, pair, inp, press, crank, letGo, tick, saved: () => (saved.day == null ? null : String(saved.day)) };
 }
 const KEY = 'night-fishing';
 export const browserStore = {

@@ -21,7 +21,7 @@ export function small(bag, place) {
   if (hintOf(bag, place)) return '';
   const f = place.fish.find((q) => !isGrand(q, bag.fish[q.id])), far = (q) => (bag.fish[q.id][1] - q.cm[0]) / (q.cm[1] - q.cm[0]);
   if (!f) {   // 모두 큰 놈까지 만났으면 금빛으로 못 낚은 하나(쉬운 큰 것부터), 그다음은 끝까지 가장 먼 기록 하나
-    const g = [...place.fish].sort((a, b) => b.size - a.size).find((q) => !bag.fish[q.id][2]); if (g) return `${g.name}, 아직 금빛으로는 못 낚았다.`;
+    const g = [...place.fish].sort((a, b) => b.size - a.size).find((q) => !bag.fish[q.id][2]); if (g) return `${g.name}, 금빛으로는 아직이다. 당길 때마다 손을 떼 보자.`;
     const q = [...place.fish].sort((a, b) => far(a) - far(b))[0]; return far(q) < 0.97 ? `${q.name} ${bag.fish[q.id][1]}cm. 이 물에는 ${q.cm[1]}cm까지 산다.` : ''; }
   return f ? `${f.name}, 아직 작은 것만 만났다. ${grandOf(f)}cm부터 큰 놈이다.` : ''; }
 // 오늘 밤의 물: 날마다 갈 수 있는 물 한 곳에서 물고기 하나가 크게 든다. 진짜 날짜로 정해져 누구에게나 같다
@@ -67,9 +67,9 @@ const WHY = {
   comes: '스스로 다가오는 줄에 속았다. 손을 떼도 오면 끊자.',
   echo: '따라 하는 줄에 속았다. 감지 말고 기다려 보자. 조용하면 끊자.',
   come: '발이나 그림자가 없는 이를 그냥 두었다. 이번에는 텐트에 숨자.',
-  snap: '줄이 자꾸 터졌다. 세게 당길 때는 감기를 멈추자.',
+  snap: '줄이 자꾸 터졌다. 초릿대가 까딱하면 손을 떼자.',
   fish: '물고기를 자꾸 끊어 보냈다. 당김이 낮아지면 믿고 감자.',
 };
 // full: 손님 셋이 앉아서 졌나. 아니면 미끼가 떨어져 졌으니 물고기를 놓친 까닭만 말한다
-export const whyOf = (fooled, full) => { const [k, n] = Object.entries(fooled).filter(([q]) => full !== (q === 'fish' || q === 'snap')).sort((a,
+export const whyOf = (fooled, full) => { const [k, n] = Object.entries(fooled).reverse().filter(([q]) => full !== (q === 'fish' || q === 'snap')).sort((a,
   b) => b[1] - a[1])[0] || []; return n && WHY[k] ? ' ' + WHY[k] : ''; };

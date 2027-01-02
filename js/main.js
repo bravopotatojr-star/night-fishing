@@ -29,9 +29,12 @@ document.getElementById('learn').addEventListener('click', () => { coach.again()
 const water = () => (S.phase === 'play' && S.M.kind === 'night' && !S.M.over ? S.M.sub : null),
   hand = makeEase({ press: game.press, sub: water, playing: () => S.phase === 'play',
     tryBuzz, test: test && q.get('rest') !== '1' });
+// 집 안 서버가 표시를 끼운 판에서만 함께 하기를 불러온다 (docs/multi/RESEARCH.md)
+let duo = null; if (document.querySelector('meta[name="duo"]')) import('./duo_ui.js').then((m) => { duo = m.makeTogether({ game }); });
 const poll = listen({
   paint: panels.turn, quiet: panels.hush,
-  water, press: hand.press, letGo: () => { hand.letGo(); game.letGo(); }, crank: game.crank, tilt, menu: () => S.phase === 'book' || !!S.M?.shop,
+  water, press: (k, on) => duo?.key(k, on) || hand.press(k, on), letGo: () => { hand.letGo(); game.letGo(); }, crank: game.crank, tilt,
+    menu: () => S.phase === 'book' || !!S.M?.shop,
   side: (x) => (S.phase === 'play' && S.M.kind !== 'night' && !S.M.talk ? (x < view.meX() ? 'left' : 'right') : 'a'),
 });
 const sat = (M) => (M.place?.beast || M.calm ? 0 : M.seats);   // 겁나는 손님만 센다
@@ -64,9 +67,10 @@ function frame(t) {
   const dt = Math.min(0.05, last ? (t - last) / 1000 : 0);
   last = t;
   poll();
-  if (!hand.rests(dt) && !resting()) { coach.step(S, dt); for (let i = 0; i < speed; i++) game.tick(dt); }
+  const rests = hand.rests(dt) || resting(); duo?.step(dt * speed, rests);
+  if (!rests && !duo?.writing()) { coach.step(S, dt); for (let i = 0; i < speed; i++) game.tick(dt); }
   view.draw(S, dt);
-  panels.show(S);
+  panels.show(S); duo?.show();
   if (S.phase === 'play' && S.M.hum) hum(S.M.hum());
   sound.mood(mood(), hush());
   const M = S.M, where = S.phase !== 'play' ? '' : M.kind === 'night' ? M.place?.id || 'night' : M.kind === 'day' ? 'day' : M.sub === 'arrive' ? M.to.id : '';

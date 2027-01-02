@@ -1,6 +1,6 @@
 // 여행지 사람들의 현지말. say는 world.js의 say와 짝이고, good은 구경꾼의 덕담, home은 텐트 앞에서 묻는 말. lang은 읽어 주는 기계를 위한 표시
 export const TONGUE = {
-  tumen: { lang: 'ko', say: ['강물이 차구 빠르꾸마. 가슬이무 연어가 바다서 돌아오꾸마.', '여울에서느 바우 뒤가 좋스꾸마. 열목어두 물살으 피해서 거기서 쉬꾸마.'], good: '마이 잡소!' },
+  tumen: { lang: 'ko', say: ['강물이 차구 빠르꾸마. 가슬이무 연어가 바다서 돌아오꾸마.', '저 건너느 못 가꾸마. 연어느 가꾸마. 여울에서느 바우 뒤가 좋스꾸마. 열목어두 물살으 피해서 거기서 쉬꾸마.'], good: '마이 잡소!' },
   ness: { lang: 'en', say: ['Black as ink, isn\'t it? That\'s the peat. Folk say Nessie lives in here. Bigger than a boat, wi\' a long neck.',
     'If the line pulls slow and heavy, dinnae cut it. Hold on, and she might show ye her face.'], good: 'Tight lines!' },
   medi: { lang: 'el', say: ['Όλη μέρα καίει ο ήλιος τη θάλασσα και το βράδυ είναι ακόμα χλιαρή. Τότε βγαίνουν οι τσιπούρες στα ρηχά.',
@@ -15,7 +15,7 @@ export const TONGUE = {
   titicaca: { lang: 'es', say: ['¿Kamisaraki? Aquí estamos más arriba que las nubes. Respira despacito nomás.',
     'Esa balsa es de totora. La totora tiene aire por dentro, por eso flota.',
     'La trucha la trajeron de lejos. El carachi y el mauri son de aquí.'], good: '¡Buena pesca!' },
-  coral: { lang: 'en-AU', say: ['A few nights after the November full moon, the coral spawns. Like a pink snowstorm, only goin\' up.',
+  coral: { lang: 'en-AU', say: ['The coral only spawns a few nights a year, y\'know. You\'re in luck. Water\'s got that smell tonight.',
     'Coral\'s rough, mate. Let your line go slack and it\'ll snag.'], good: 'Hope they\'re biting, mate!' },
   missi: { lang: 'en-US', say: ['Y\'hear that bell? That boat got lost in the old Raccourci bend, better\'n a hundred years back.',
     'Folks say on foggy nights her pilot\'s still cussin\', lookin\' for a way out. Don\'t you look at whoever steps off.'],
@@ -24,5 +24,5 @@ export const TONGUE = {
     'Голомянка почти прозрачная. Днём на глубине, ночью поднимается. На крючок — разве что случайно.'],
     good: 'Ни хвоста, ни чешуи!' },
   bering: { lang: 'en-US', say: ['Every third wave\'s a big one. Ease off the line when it comes.',
-    'Halibut lie flat on the bottom, both eyes on one side. Some are big as a barn door.'], good: 'Tight lines!' },
+    'Halibut lie flat on the bottom, both eyes on one side. Some are big as a barn door.'], good: 'Full pots to ya!' },
 };

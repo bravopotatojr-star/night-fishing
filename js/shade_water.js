@@ -48,11 +48,12 @@ void main() {
   col = mix(rim * .62 + mir * .3, col, smoothstep(0., .07, d) * .75 + .25); col *= shade;
   gl_FragColor = vec4(col, 1.); }`;
 
-let laid = null, docks = [], G = null, tried = false, mirror = null, body = 0, wakes = [], tugs = [0, 0, 0], clock = 0, beat = 0, held = false;
+let laid = null, docks = [], G = null, tried = false, mirror = null, body = 0, wakes = [], tugs = [0, 0, 0], clock = 0, lag = 0, beat = 0, held = false;
 const tone = (s) => s.split(',').map((v) => v / 255);
 // 물에 무언가 떨어졌다: 둥근 물결이 한 번 퍼진다
 // 쉐이더가 그리지 못하면 true: 그때는 타원을 대신 그린다
-export function stir(x, y, power = 1) { wakes.push({ x, y, at: clock, power }); if (wakes.length > 6) wakes.shift(); return !wet(); }
+export function stir(x, y, power = 1) { wakes.push({ x, y, at: clock + lag, power }); if (wakes.length > 6) wakes.shift(); return !wet(); }
+export const late = (v) => { lag = v; };   // 물의 시계가 진짜 시계보다 늦은 만큼. 물이 숨을 죽여도 막 퍼진 물결은 제 빠르기로 퍼진다
 export function tug(x, y, power) { tugs = [x, y, power]; }   // 줄 끝에서 이어지는 물결. 그릴 때마다 알린다
 // 방금 그린 물 그림과 놓인 자리. 파도가 다시 쓴다
 export const sheet = () => (wet() && laid ? laid : null);
@@ -67,7 +68,7 @@ export function water(g, w, h, wy, k, time, o) {
   if (!G || G.lost) return false;
   const W = w + 40, H = h - wy + 20, fine = quality() > 1 ? 1 : 0.6, m = Math.min(1, 720 / W), tall = Math.min(wy,
     H * 1.05), T = g.getTransform(), cv = g.canvas;
-  if (time < clock) wakes = []; clock = time; wakes = wakes.filter((r) => time - r.at < 3);
+  const now = time + lag; if (time < clock) wakes = []; clock = time; wakes = wakes.filter((r) => now - r.at < 3);
   const mw = Math.round(W * m), mh = Math.round(tall * m), same = o.back && held && mirror.width === mw && mirror.height === mh && ++beat % 3;
     G.size(Math.round(W * fine), Math.round(H * fine));
   if (!same) {   // 물 위의 것을 뒤집어 담는다. back이 있으면 화면을 떠 오지 않고 작게 다시 그려, 석 장에 한 번만 담는다
@@ -81,7 +82,7 @@ export function water(g, w, h, wy, k, time, o) {
   G.set({ res: [W, H], time: time % 1000, k, flow: o.flow || 0, wave: o.wave || 0, shade: o.shade ?? 1, dawn: o.dawn || 0, top: tone(o.top), low: tone(o.low),
     rim: tone(o.rim), lampc: tone(o.lampc || '255,170,80'), moon: [o.moon[0] + 20, o.moon[1]], lamp: [o.lamp[0] + 20, o.lamp[1]], snap: [W, tall],
     body: body, mass: o.rough ? 0 : 1, tug: [tugs[0] + 20, tugs[1] - wy, tugs[2]] });
-  G.list('rip', Array.from({ length: 6 }, (_, i) => { const r = wakes[i]; return r ? [r.x + 20, r.y - wy, time - r.at, r.power] : [0, 0, 0, 0]; }).flat(), 4);
+  G.list('rip', Array.from({ length: 6 }, (_, i) => { const r = wakes[i]; return r ? [r.x + 20, r.y - wy, now - r.at, r.power] : [0, 0, 0, 0]; }).flat(), 4);
   G.list('dock', [0, 1].flatMap((i) => (docks[i] ? [docks[i][0] + 20, docks[i][1] - wy, docks[i][2], docks[i][3]] : [0, 0, 1, 0])), 4); docks = [];
   G.draw(); g.drawImage(G.canvas, -20, wy, W, H); tugs[2] *= 0.9; laid = { cv: G.canvas, x: -20, y: wy, w: W, h: H, moon: o.moon[0], k, rim: tone(o.rim) };
     return true;

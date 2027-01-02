@@ -2,7 +2,7 @@
 import { haul, makeStick } from './stick.js';
 import { makeSlide } from './slide.js';
 import { ease, flat } from './ease.js';
-const KEYS = {
+export const KEYS = {
   Space: 'a', Enter: 'ok', KeyX: 'b', KeyC: 'c', ArrowDown: 'down', ArrowUp: 'up', ArrowLeft: 'left', ArrowRight: 'right', KeyA: 'left', KeyD: 'right',
   KeyB: 'book', Digit1: 'bait0', Digit2: 'bait1', Digit3: 'bait2',
   Digit4: 'bait3', Digit5: 'buy4', Digit6: 'buy5', Digit7: 'buy6', Digit8: 'buy7', Digit9: 'buy8', Digit0: 'buy9', Minus: 'buy10', KeyQ: 'buy10',
@@ -12,7 +12,7 @@ const BUTTONS = { a: 'a', b: 'b', c: 'c', left: 'left', right: 'right', ok: 'ok'
   bait1: 'bait1', bait2: 'bait2', bait3: 'bait3' };
 BUTTONS.trap = 'trap';
 for (let i = 0; i < 13; i++) BUTTONS['buy' + i] = 'buy' + i;
-const PAD = { 0: 'a', 2: 'b', 1: 'c', 3: 'book', 12: 'up', 13: 'down', 14: 'left', 15: 'right', 9: 'ok', 4: 'trap', 7: 'a' };
+export const PAD = { 0: 'a', 2: 'b', 1: 'c', 3: 'book', 12: 'up', 13: 'down', 14: 'left', 15: 'right', 9: 'ok', 4: 'trap', 7: 'a' };
     // 7은 오른쪽 방아쇠: 엄지는 스틱에 둔 채 챔질한다
 const SPIN = 9, EASE = 0.1;   // 오른쪽 스틱: 1초에 이만큼(라디안) 돌리면 온 힘으로 감는다. 멈추면 EASE초쯤에 힘이 빠진다
 const by = (how) => { if (document.body.dataset.by !== how) document.body.dataset.by = how; };   // 단추에 어떤 글쇠를 적을지

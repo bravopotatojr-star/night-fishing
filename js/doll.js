@@ -42,7 +42,8 @@ function gaitOf(n, walk, clock) {
 }
 // 발밑이 x, y다. walk가 있으면 걷는다: { beat 한 걸음(초), pace 화면에서의 빠르기, sum 걸은 시간 또는 at 이번 걸음에서 지난 시간, hold 멈춤을 늦게 알아챌 시간 }
 // feet가 없으면 발 없이 떠 있고, shadow가 없으면 발밑이 비어 있다. rot은 발을 둔 채 몸만 기울인다. tone을 주면 한 가지 색 그림자다. wear는 그곳의 차림을 한 몸 조각
-export function doll(g, n, x, y, h, { walk = null, dir = 1, feet = true, shadow = true, rot = 0, breathe = 0, tone = null, wear = null, garb = null } = {}) {
+export function doll(g, n, x, y, h, { walk = null, dir = 1, feet = true, shadow = true, rot = 0, breathe = 0, tone = null, wear = null, garb = null,
+  dye = null } = {}) {   // dye: 몸 빛깔만 바꿔 칠하는 함수와 그 다리 색(legs)
   const L = LOOK[n], G = gaitOf(n, feet ? walk : null, breathe), on = feet ? ease(G.on) : 0, far = 2 * G.beat * G.pace;
   // 걸음이 빠르면 두 발이 함께 뜨는 순간이 생긴다. 다리가 닿는 만큼만 딛는다
   const d = lim(0.58 * h / Math.max(1, far), 0.3, 0.56), span = Math.min(far * d, h * 0.8),
@@ -63,13 +64,14 @@ export function doll(g, n, x, y, h, { walk = null, dir = 1, feet = true, shadow 
       ay = f.y + h * (L.neck[0] * Math.sin(a) - L.neck[1] * Math.cos(a));
     const hx = h * mix(L.foot[i] + L.neck[0], (i ? 0.5 : -0.5) * L.hip, on), hy = -(L.low + 0.07) * h - up,
       px = hx * cs - hy * sn, py = hx * sn + hy * cs, bend = on * h * 0.05;
-    stroke(g, [px, py, (px + ax) / 2 + bend, (py + ay) / 2 - bend * 0.3, ax, ay], h * L.wide, tone || L.legs[i], tone || undefined);
+    stroke(g, [px, py, (px + ax) / 2 + bend, (py + ay) / 2 - bend * 0.3, ax, ay], h * L.wide, tone || (dye || L).legs[i], tone || undefined);
   };
-  const shoe = (i, f) => { const tall = PARTS[L.shoe][2] * h * L.big; put(g, L.shoe, f.x, f.y, tall, { rot: f.rot + L.tilt, tone });
+  const shoe = (i, f) => { const tall = PARTS[L.shoe][2] * h * L.big; put(g, L.shoe, f.x, f.y, tall, { rot: f.rot + L.tilt, tone: tone || dye });
     if (i && !tone) put(g, L.shoe, f.x, f.y, tall, { rot: f.rot + L.tilt, tone: '#07080d', a: 0.3 }); };   // 뒷발은 조금 어둡게
   const near = feet && foot(0), back = feet && foot(1);
   if (feet) { leg(1, back); shoe(1, back); leg(0, near); }
-  const part = (name, dx = 0, dy = 0, r = 0) => { const q = PARTS[name]; put(g, name, q[0] * h + dx, q[1] * h + dy, q[2] * h, { rot: r, tone }); };
+  const part = (name, dx = 0, dy = 0, r = 0) => { const q = PARTS[name]; put(g, name, q[0] * h + dx, q[1] * h + dy, q[2] * h, { rot: r, tone: tone ||
+    dye }); };
   g.save(); g.rotate(lean); g.translate(0, -up - air - L.low * h); g.scale(sx, sy); g.translate(0, L.low * h);
     part(wear && PARTS[wear] ? wear : L.body); if (garb) dress(g, garb, h, tone, breathe);
   if (L.hat && !(wear && PARTS[wear])) part(L.hat, 0, on * lim((bounce(v) - bounce(v - 0.25)) * high * 0.7, -h * 0.03, h * 0.02),

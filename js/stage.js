@@ -56,8 +56,8 @@ const PIER = {
   front(g, { w, h, k, time }) { reeds(g, w, h, k, time); },
 };
 // 기둥과 널빤지. 끝의 기둥이 널빤지의 잘린 자리를 덮는다
-export function pier(g, w, h, wy, c, tip, left = -20, time = 0) {
-  const t = 46 * c, l = t / (1 / wide('deck')), end = tip + 20 * c;
+export function pier(g, w, h, wy, c, tip, left = -20, time = 0, slim = 1) {
+  const t = 46 * c * slim, l = t / (1 / wide('deck')), end = tip + 20 * c;
   for (let x = end - 90 * c, i = 1; x > left - 20; x -= (72 + seedy(i * 7) * 46) * c, i++) {   // 기둥은 사이도 굵기도 기울기도 저마다 다르다
     put(g, 'post', x, wy + 66 * c, 66 * c, { sx: 0.82 + seedy(i + 3) * 0.3, rot: (seedy(i + 11) - 0.5) * 0.09, flip: seedy(i + 5) > 0.5 });
     put(g, 'post', x, wy + 64 * c, 40 * c, { ay: 0, sy: -1, a: 0.16 });

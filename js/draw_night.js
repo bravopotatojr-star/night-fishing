@@ -13,24 +13,28 @@ import { hands, mist, vignette } from './scene.js';
 import { view } from './draw_world.js';
 import { stageOf, wear } from './stage.js';
 import { gaze } from './layers.js';
+import { orb } from './keep.js';
 import { clock, sky, still } from './sky.js';
 
 export function drawNight(g, S, w, h, time, fx) {
-  const M = S.M, P = stageOf(M, w, h, time), { k, c, wy, gy, home, tip, tx, set } = P, hide = ease(M.hide), me = home + (tx - home) * hide;
+  // 놓친 놈을 기다리는 동안 물이 숨을 죽인다: slow는 거의 멎은 물의 시계, hush는 숨죽인 만큼
+  const M = S.M, slow = fx.flow ?? time, hush = ease(M.lull || 0), P = stageOf(M, w, h, slow), { k, c, wy, gy, home, tip, tx, set } = P, hide = ease(M.hide),
+    me = home + (tx - home) * hide;
   const out = P.out = S.phase === 'over' || (M.over && M.over[0] === 'over'), pet = M.place?.beast,
-    sit = pet || M.calm ? 0 : M.seats; P.dim = out ? 0.25 : 1 - sit * 0.16;   // 마지막 밤과 괴담 없는 곳에서는 등불이 어두워지지 않는다
+    sit = pet || M.calm ? 0 : M.seats; P.dim = out ? 0.25 : (1 - sit * 0.16) * (1 - 0.24 * hush);   // 마지막 밤과 괴담 없는 곳에서는 등불이 어두워지지 않는다
   fx.water = P.water; fx.surf = P.water; fx.fogy = P.fogy || 0; fx.pit = P.pit || (P.hole && [P.hole[0], 30 * k]); fx.hud = null;
     fx.look ||= [P.near[0], P.near[1]];
   clock(M, time); gaze(M, fx.side || 0, time); crowd(M); set.back(g, P, M); meteors(g, M.meteor, w, h);
-    hands(g, w, h, P.water, k, time, out && !pet ? 9 : sit * 2, P.down);
+    hands(g, w, h, P.water, k, slow, out && !pet ? 9 : sit * 2, P.down);
     set.trees?.(g, P, M);
   if (sky.dawn > 0.01) { g.globalCompositeOperation = 'screen'; box(g, -20, 0, w + 40, h, `rgba(150,96,84,${sky.dawn * 0.34 * P.dim})`);
     g.globalCompositeOperation = 'source-over'; }   // 새벽빛이 산과 물에도 든다
-  mist(g, w, wy, k, time, 0.1 + sit * 0.05);
+  mist(g, w, wy, k, slow, 0.1 + sit * 0.05);
   if (M.place?.nessie) below(g, M, P);
-  if (out) fx.outAt ??= time;
-  const near = M.sub === 'fight' && M.dist < 0.35, calm = M.visitor || near ? Math.sin(time * 23) * 0.05 : Math.sin(time * 7) * 0.012;
-  if (!out) glow(g, P.lamp[0], P.lamp[1], Math.min(w, h) * (P.lamp[2] - sit * 0.1) * (1 + calm), P.lamp[3] || '255,170,80', 0.5);
+  M.duo?.draw?.(g, P, M, time, fx);   // 함께 하는 밤: 물 건너의 친구
+  if (out) fx.outAt ??= time; else fx.outAt = null;
+  const near = M.sub === 'fight' && M.dist < 0.35, calm = M.visitor || near ? Math.sin(time * 23) * 0.05 : Math.sin(slow * 7) * 0.012;
+  if (!out) glow(g, P.lamp[0], P.lamp[1], Math.min(w, h) * (P.lamp[2] - sit * 0.1) * (1 + calm), P.lamp[3] || '255,170,80', 0.5 - 0.22 * hush);
   set.floor(g, P, M);
   if (fx.knock > 0) fx.knock -= 1 / 60;
   set.hut(g, P, fx.knock > 0 ? Math.sin(time * 70) * 3 * k : 0, hide > 0.5 ? 0.5 : 0);
@@ -46,7 +50,7 @@ export function drawNight(g, S, w, h, time, fx) {
   }
   for (let i = 0; i < (M.lights || 0); i++) { const x = w * (0.5 + i * 0.045), y = wy - (3 + (i % 3) * 3) * k; glow(g, x, y, 16 * k, '255,214,130',
     0.7); circ(g, x, y, 2 * k, '#fff0c0'); }   // 물속 마을에 하나씩 켜지는 불
-  set.light(g, P, M);
+  set.light(g, P, M); if (hush > 0.01) orb(g, P.lamp[0], P.lamp[1] + 6 * c, 44 * c, 40 * c, '6,9,20', 0.4 * hush);   // 불꽃도 반으로 잦아든다
   if (M.sat?.length > 3) { const seat = P.seat; P.seat = (i) => seat(i * 0.67); }   // 넷이 다 오는 마지막 밤에는 조금씩 붙어 앉는다
   if (pet) for (let i = 0; i < M.seats; i++) tangle(g, P.seat(i), gy, c);
   else for (let i = M.seats - 1, tight = Math.max(0, 1 - (P.seat(0) - P.seat(1)) / (30 * c)); i >= 0; i--) {   // 자리가 좁으면(tight) 뒤의 손님이 어깨너머로 눈을 내민다
@@ -67,7 +71,7 @@ export function drawNight(g, S, w, h, time, fx) {
     walk: hide > 0 ? { beat: 0.18, pace: (home - tx) / VISIT.hide, sum: time } : null,
     rot: -R.lean - R.sway });
   if (M.nes) greet(g, M, P);
-  if (!hung) drawLine(g, M, S, P, { me: at, hide, fx, R });
+  P.time = time; if (!hung) drawLine(g, M, S, P, { me: at, hide, fx, R });   // 줄과 찌는 제 빠르기 그대로다
   if (pet && (M.sub === 'climb' || M.sub === 'stare')) {
     const p = M.sub === 'climb' ? 1 - M.t / N.climb : 1 - M.t / N.stare;
     beast(g, pet[0], ...(P.hole || [P.near[0] + 24 * c, P.near[1] + 12 * c]), c * 1.1, time, ease(p / 0.16) * (1 - ease((p - 0.86) / 0.14)), !!P.hole);
@@ -75,7 +79,7 @@ export function drawNight(g, S, w, h, time, fx) {
   else if (M.sub === 'climb') climb(g, M, P);
   if (!pet && M.sub === 'stare') stare(g, M, P);
   if (out) box(g, -20, 0, w + 40, h, 'rgba(1,3,10,.42)');
-  set.front(g, P, M);
+  P.time = slow; set.front(g, P, M);
   fx.draw(g, undefined, undefined, k);
   if (out && !pet && M.seats >= 3) eyes(g, { w, h, wy: P.water, k, time, since: time - fx.outAt });
   if (hide > 0.3) inside(g, M, { w, h, k, time, a: Math.min(1, (hide - 0.3) * 1.6), fx });

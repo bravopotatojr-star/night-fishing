@@ -59,6 +59,7 @@ export const FIGHT = {
   raise: 0.45, lower: 0.5, pump: 0.11, liftHold: 0.1, liftPull: 0.3, jerk: 0.16, bow: 0.14,
   grand: 0.8,   // 크기가 이보다 크면 "큰 놈"이라 한 칸 더
   // 줄이 팽팽해지는 빠르기 [첫 밤, 맨 끝], 풀리는 빠르기, 끝까지 팽팽한 채 버티는 초, 다시 할 때마다 너그러워지는 만큼과 그 끝
+  mercy: [0.13, 0.5, 4],   // 첫 밤에 줄이 터질 때마다: 느려지는 팽팽함, 늘어나는 버팀, 많아야 몇 번까지
   rise: [3.3, 4.6], fall: 7, grace: [0.27, 0.15], kind: [0.15, 0.6], hold: 0.28, holdPull: 0.95, pile: [0.18, 0.5], free: 0.08, freePull: 0.3,
   tire: [0.86, 0.91], noise: 0.05, gap: [0.5, 1.75], thing: 0.42, echoWait: 0.3, echoRest: 0.7,
 };

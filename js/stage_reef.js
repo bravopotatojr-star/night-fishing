@@ -18,7 +18,7 @@ export const SAND = {
       P.far = [Math.max(x + 8 * c, w * (tall ? 0.8 : 0.78)), tall ? Math.min(h * 0.66, h - 346) : h * 0.8]; P.sway = 26 * c;
       P.lamp = [P.tip - 4 * c, P.gy - 18 * c, 0.5, '190,255,170'];
     if (P.far[1] < P.near[1] + 60 * c) P.far[1] = P.near[1] + 60 * c;
-    P.pit = [x + w * (tall ? 0.1 : 0.13), w * (tall ? 0.2 : 0.12)];   // 달빛 기둥이 내려오는 자리
+    P.pit = [x + w * (tall ? 0.1 : 0.13), w * (tall ? 0.17 : 0.095)];   // 달빛 기둥이 내려오는 자리
   },
   back(g, P) {
     const { w, h, wy, k, c, time, show: t } = P, deep = h - wy + 20, real = !painted(), reef = shown('cr_reef') && real; afar(g, P); if (real) moonlit(g, P);
@@ -95,10 +95,10 @@ function depth({ w, h, wy, pit, tall }) {
   const nx = 160, ny = 96, W = w + 40; murk ||= document.createElement('canvas'); murk.width = nx; murk.height = ny;
   const g = murk.getContext('2d'), d = g.createImageData(nx, ny), x0 = (pit[0] + 20) / W, s = tall ? 1.7 : 1, set = (i, v) => { d.data[i] = v; };
   for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const v = y / ny, u = (x + 0.5) / nx, i = (y * nx + x) * 4,
-    e = (u - x0 - v * 0.07) / ((0.1 + v * 0.13) * s),
-    beam = Math.exp(-(Math.abs(e) ** 2.2)) * (1 - 0.5 * v), side = Math.min(1, Math.abs(u - x0) * 1.3), a = Math.min(0.9, 0.5 + 0.26 * v + 0.2 * side),
+    e = (u - x0 - v * 0.07) / ((0.085 + v * 0.1) * s),
+    beam = Math.exp(-(Math.abs(e) ** 2.2)) * (1 - 0.5 * v), side = Math.min(1, Math.abs(u - x0) * 1.3), a = Math.min(0.93, 0.64 + 0.24 * v + 0.2 * side),
     c = [3 + 2 * v, 44 - 30 * v, 74 - 32 * v], b = [96, 208, 214];
-    for (let j = 0; j < 3; j++) set(i + j, c[j] + (b[j] - c[j]) * beam * 0.8); set(i + 3, 255 * (a + (0.2 - a) * beam)); }
+    for (let j = 0; j < 3; j++) set(i + j, c[j] + (b[j] - c[j]) * beam * 0.7); set(i + 3, 255 * (a + (0.3 - a) * beam)); }
   g.putImageData(d, 0, 0); return murk;
 }
 // 산호가 내는 빛: 산호 그림에서 보랏빛 부분만 뽑아 두고, 천천히 숨 쉬듯 더한다
