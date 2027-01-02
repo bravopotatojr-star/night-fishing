@@ -108,7 +108,10 @@ export function makePanels() {
       } const h = Math.min(168, 168 / wide(n)); paint(g, n, 88, 88, h, { ay: 0.5 });
   }
   // 세계 지도: 단추는 지도 위의 핀 자리에 보이지 않게 놓이고, 고른 곳은 아래 쪽지에 적힌다
-  let charted = false;
+  let charted = false, door = null;
+  // 나가기는 물건 칸에서 빼어 창 오른쪽 위에 따로 둔다
+  const exit = (e) => { if (door === e) return; if (door) { door.className = ''; for (let i = 0; i < 13; i++) $('goods').append($('buy' + i)); }
+    door = e; if (e) $('shopTop').append(e); };
   function pins(W) {
     const list = W.items(), n = list.length - 1, L = layout(innerWidth, innerHeight, W.sel, n > PLACES.length);
     put('shopName', W.name); put('purse', W.purse()); put('shopLine', W.line);
@@ -121,18 +124,19 @@ export function makePanels() {
       else if (e.style.left) e.style.left = e.style.top = ''; }
   }
   function shop(M, bag) {
-    const far = M.sub === 'map'; if ($('shop').classList.toggle('chart', far) !== charted) { charted = far; for (let i = 0; i < 13; i++) {
+    const far = M.sub === 'map'; if ($('shop').classList.toggle('chart', far) !== charted) { charted = far; exit(null); for (let i = 0; i < 13; i++) {
       const e = $('buy' + i); e.dataset.s = e.style.left = e.style.top = ''; e.className = ''; e.removeAttribute('aria-label'); } }
     if (far) { pins(M.shop); return; }
     M.shop.cols = innerHeight <= 480 ? 5 : innerWidth > 780 ? 4 : 3;
     const list = M.shop.items(); put('shopName', M.shop.name); for (let i = 0; i < 13; i++) see('buy' + i, i < list.length, '');
     put('purse', M.shop.purse ? M.shop.purse() : `${bag.money}냥`); put('shopLine', M.shop.line);
+    exit($('buy' + (list.length - 1)));
     list.forEach((o, i) => {
       const e = $('buy' + i), s = `${o.name}\n${o.state ? o.state : o.done ? '샀다' : o.price ? o.price + '냥' : o.kind === 'tip' ? '공짜' : ''}\n${o.line}`;
       if (e.dataset.s !== s + lang()) { e.dataset.s = s + lang(); const [a, b, c] = s.split('\n'); e.replaceChildren(...[['b', a], ['i', b], ['span',
         c]].filter((q) => q[1]).map(([t, v]) => { const d = document.createElement(t); d.textContent = tr(v); return d; }));
       e.prepend(icon(o.kind === 'bait' || o.kind === 'mix' ? BAIT[o.i] : GOODS[o.id === 'tip' ? 'tip1' : o.id || o.kind])); }
-      e.classList.toggle('pick', i === M.shop.sel); e.classList.toggle('in', !!o.on);
+      e.classList.toggle('leave', e === door); e.classList.toggle('pick', i === M.shop.sel); e.classList.toggle('in', !!o.on);
       e.classList.toggle('dim', !!(o.done || o.off || o.price > bag.money));
     });
   }
@@ -154,7 +158,7 @@ export function makePanels() {
         still = night && (M.sub === 'climb' || M.sub === 'stare');
       const under = () => `잡은 물고기 ${M.got.length} · 깊이 ${Math.round(M.y / 40)}m`;
       put('hud', !play || store || deep || M.calm || M.taste ? '' : dive ? under() : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
-        S.bag.bottles}` : ''}${M.baits[3] ? ` · 팥알 ${M.baits[3]}` : ''}${S.bag.cake ? ` · 깻묵 ${
+        S.bag.bottles}` : ''}${M.baits[3] ? ` · 팥알 ${M.baits[3]}` : ''}${S.bag.feed ? ` · 떡밥 ${S.bag.feed.n}` : ''}${S.bag.cake ? ` · 깻묵 ${
           S.bag.cake}` : ''}\n지렁이 ${M.baits[0]} 산딸기 ${M.baits[1]} 반딧불이 ${M.baits[2]}`
         : M.duo ? hourWord(M) : `${hourWord(M)}${artist() && ` · ${artist()}`}\n바구니 ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${
           M.seats}/${SEATS_MAX}`);

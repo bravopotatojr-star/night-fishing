@@ -21,13 +21,13 @@ export function makeDay({ rand, io, day, bag }) {
   things.push({ id: 'dock', type: 'dock', x: D.dock, left: 1 }, { id: 'shop', type: 'shop', x: D.shop, left: 1 }, { id: 'trap', type: 'trap',
     x: D.trap, left: 1 },
     { id: 'dive', type: 'dive', x: D.dive, left: 1 }, { id: 'bowl', type: 'bowl', x: DOUGH.x, left: 1 });
-  bag.feed = null;   // 떡밥은 하루가 지나면 쉰다
   const story = bag.story ||= {}, search = day === STORY.search && !!story.met;
   if (search) CLUES.forEach((c, i) => things.push({ id: 'clue' + i, type: 'clue', clue: i, x: c.x, left: 1 }));
   const M = { kind: 'day', day, t: 0, mate: null, len: (day ? D.len : D.first) + (search ? STORY.more : 0), x: D.start, dir: 1, walk: 0, moving: false,
     things,
     baits: [...D.base], talk: null, busy: 0,
     picked: 0, near: null, shoe: false, tries: 0, swing: 0, shop: null, shopped: false, tipped: false, dived: false };
+  M.baits[3] += bag.beans || 0;   // 팥알과 떡밥은 하루가 지나도 남는다 (D-242)
   const gift = !!bag.gift;
   if (gift) { M.baits[0] += 3; bag.gift = false; }   // 첫 줄을 끊어 준 답례
   M.ready = () => !!bag.set && bag.set.day < day;   // 어제 던진 통발

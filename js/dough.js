@@ -1,5 +1,6 @@
 // 떡밥: 반죽대에서 재료를 다섯까지 섞고, 꾹 눌러 물을 붓고, 박자에 맞춰 주무른다. 밤에 던지면 재료마다의 효과가 난다. 화면을 모른다
 import { DOUGH as D } from './rules.js';
+import { step } from './shop.js';
 
 // 반죽대의 재료 고르기. 상점과 같은 창, 같은 글쇠를 쓴다
 export function makeBench({ M, bag, io, start }) {
@@ -25,8 +26,8 @@ export function makeBench({ M, bag, io, start }) {
   }
   W.key = (k) => {
     if (lock > 0) return;
-    const n = W.items().length, go = { left: -1, right: 1, up: -W.cols, down: W.cols }[k];
-    if (go) { W.sel = (W.sel + go + n) % n; io.sfx('tick'); io.feel('nibble'); } else if (k === 'a' || k === 'ok') pick(W.sel);
+    const n = W.items().length, to = step(k, W.sel, n, W.cols);
+    if (to >= 0) { W.sel = to; io.sfx('tick'); io.feel('nibble'); } else if (k === 'a' || k === 'ok') pick(W.sel);
       else if (k === 'b' || k === 'c') pick(n - 1);
     else if (k.startsWith('bait') || k.startsWith('buy')) { const i = +k.replace(/\D/g, ''); if (i < n) pick(i); }
   };
@@ -63,7 +64,8 @@ export function makeDough({ M, bag, io, mix, done }) {
     if (Q.n < Q.beats) return;
     const good = Q.water * 0.2 + Q.hit / Q.beats * 0.6, top = D.balls[kinds], fine = good > 0.78, balls = fine ? top : good > 0.42 ? Math.max(1, top - 1) : 1;
     mix.forEach((on, i) => { if (!on) return; if (i < 4) M.baits[i]--; else bag.cake--; });
-    bag.feed = { mix: [...mix], n: balls };
+    const same = (l) => l.mix.join() === mix.join(), lots = lotsOf(bag.feed), old = lots.find(same);   // 남은 떡밥은 새것 다음에 쓴다
+    bag.feed = packed([{ mix: [...mix], n: balls + (old?.n || 0) }, ...lots.filter((l) => l !== old)]);
     io.sfx(fine ? 'sold' : 'pick'); io.feel('berryAll');
     io.say(`떡밥 ${balls}덩이! ${fine ? '찰지게 잘 되었다.' : good > 0.42 ? '쓸 만하다.' : '조금 부스러졌다.'} 밤에 던지자.`);
     done();
@@ -71,15 +73,20 @@ export function makeDough({ M, bag, io, mix, done }) {
   Q.tick = (dt, inp) => { if (Q.phase === 'pour') pour(dt, inp.a, inp.aHit); else knead(dt, inp.aHit); };
   return Q;
 }
+// 떡밥 그릇: 섞은 것이 다르면 따로 담고 앞의 것부터 쓴다. n은 모두, mix는 지금 쓸 것
+export const lotsOf = (f) => (!f?.n ? [] : f.lots || [f]).map((l) => ({ mix: [...l.mix], n: l.n }));
+export const packed = (lots) => (lots.length ? { mix: lots[0].mix, n: lots.reduce((a, l) => a + l.n, 0), lots } : null);
 // 밤에 떡밥을 던진다. 던지면 두 번 동안 물고기가 모인다
 export function makeFeed({ M, bag, io }) {
-  const own = bag.feed ? { ...bag.feed } : { mix: [], n: 0 };   // 이 밤을 다시 하면 떡밥도 다시 있다
-  const sum = Object.assign({}, ...D.items.filter((_, i) => own.mix[i]).map((o) => o.does));
+  const own = packed(lotsOf(bag.feed)) || { mix: [], n: 0, lots: [] };   // 이 밤을 다시 하면 떡밥도 다시 있다
+  let sum = null;
   M.feed = own; M.fed = 0;
   return {
     open: () => own.n > 0 && !M.fed && (M.sub === 'ready' || M.sub === 'after') && !M.over && !M.visitor && M.hide === 0,
     toss() {
-      own.n--; M.fed = D.casts; io.sfx('cast'); io.feel('cast'); io.fx('feed', { mix: own.mix });
+      sum = Object.assign({}, ...D.items.filter((_, i) => own.mix[i]).map((o) => o.does)); const mix = own.mix;
+      if (!--own.lots[0].n) own.lots.shift(); own.n--; own.mix = own.lots[0]?.mix || mix; M.fed = D.casts; io.sfx('cast'); io.feel('cast');
+        io.fx('feed', { mix });
       M.msg = `떡밥을 던졌다! ${sum.big && sum.rare ? '크고 귀한 물고기가' : sum.big ? '큰 물고기가' : sum.rare ? '귀한 물고기가' : '물고기가'} 모인다. 두 번뿐이다.`;
     },
     now: () => (M.fed ? sum : null),

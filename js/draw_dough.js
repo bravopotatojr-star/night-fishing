@@ -21,7 +21,7 @@ function tub(g, x, y, w, inside) {
   inside(); put(g, 'tub', x, y - h * 0.38, h, { ay: 0, part: [0, 0.58, 1, 0.42] });
 }
 export function bowl(g, x, y, k, bag) {   // 상점 옆의 나무 그릇
-  const w = 78 * k, cy = y - 27 * k, n = bag.feed ? bag.feed.n : 0;
+  const w = 78 * k, cy = y - 27 * k, n = Math.min(5, bag.feed?.n || 0);
   oval(g, x, y + 1 * k, w * 0.5, 6 * k, 'rgba(0,0,0,.42)');
   tub(g, x, cy, w, () => {
     if (!n) { oval(g, x, cy + 3 * k, w * 0.25, 5.5 * k, '#b9a67e'); oval(g, x - 3 * k, cy + 1.5 * k, w * 0.17, 3.5 * k, '#d9c9a2'); }

@@ -8,6 +8,13 @@ export function worth([id, cm]) {
   return Math.max(1, Math.round(f.worth * (SHOP.small + (SHOP.big - SHOP.small) * size)));
 }
 
+// 글쇠로 옮겨 다니기. 맨 끝의 나가기는 창 오른쪽 위에 있어, 첫 줄에서 위로 가면 닿고 아래로 가면 물건으로 돌아온다
+export function step(k, at, n, cols) {
+  const out = n - 1, go = { left: -1, right: 1 }[k]; if (go) return (at + go + n) % n;
+  if (k === 'down') return at === out ? 0 : at + cols < out ? at + cols : Math.floor(at / cols) < Math.floor((out - 1) / cols) ? out - 1 : out;
+  return k !== 'up' ? -1 : at === out ? out - 1 : at < cols ? out : at - cols;
+}
+
 export function makeShop({ M, bag, io }) {
   let lock = SHOP.lock;
   const W = { name: '상점 아저씨', sel: 0, line: '어서 오게. 빈 병을 주워 오면 내가 사 주지.' };
@@ -26,12 +33,12 @@ export function makeShop({ M, bag, io }) {
       price: SHOP.trap.price, done: bag.trap || !!bag.set, off: M.day < SHOP.trap.day },
     { kind: 'suit', name: '잠수복', line: M.day < SHOP.suit.day ? `${DAYS[SHOP.suit.day]}부터 판다` : '물속의 비싼 물고기를 잡는다',
       price: SHOP.suit.price, done: bag.suit, off: M.day < SHOP.suit.day },
-    { kind: 'leave', name: '나가기', line: '물가로 돌아간다', price: 0 },
     ...SHOP.rods.map((r) => ({ kind: 'rod', id: r.id, name: r.name, line: r.line, price: r.price, done: !!bag.rod[r.id] })),
     ...SHOP.baits.map((b) => ({ kind: 'bait', i: b.i, n: b.n, name: `${BAITS[b.i].name} ${b.n}개`,
       line: b.i === 3 ? `귀신이 싫어하는 미끼. ${M.baits[3]}개 있다` : `지금 ${M.baits[b.i]}개 있다`, price: b.price })),
     { kind: 'cake', name: '깻묵', line: M.day < SHOP.cake.day ? `${DAYS[SHOP.cake.day]}부터 판다` : `떡밥 재료. ${bag.cake || 0}개 있다`, price: SHOP.cake.price,
       off: M.day < SHOP.cake.day },
+    { kind: 'leave', name: '나가기', line: '물가로 돌아간다', price: 0 },
   ];
   function tip() {
     let i = TIPS.findIndex((_, n) => !bag.tips.includes(n));
@@ -67,8 +74,8 @@ export function makeShop({ M, bag, io }) {
   W.cols = 3;
   W.key = (k) => {
     if (lock > 0) return;
-    const n = W.items().length, go = { left: -1, right: 1, up: -W.cols, down: W.cols }[k];
-    if (go) { W.sel = (W.sel + go + n) % n; io.sfx('tick'); io.feel('nibble'); } else if (k === 'a' || k === 'ok') buy(W.sel);
+    const n = W.items().length, to = step(k, W.sel, n, W.cols);
+    if (to >= 0) { W.sel = to; io.sfx('tick'); io.feel('nibble'); } else if (k === 'a' || k === 'ok') buy(W.sel);
     else if (k === 'b' || k === 'c') buy(W.items().findIndex((o) => o.kind === 'leave'));
     else if (k.startsWith('bait') || k.startsWith('buy')) { const i = +k.replace(/\D/g, ''); if (i < n) buy(i); }
   };

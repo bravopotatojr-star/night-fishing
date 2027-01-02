@@ -276,3 +276,18 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   color:#2b2118;background:#efe6cf;border:2px solid #17110c;border-radius:9px}
 @media (max-height:480px){#panel #duoBtn{position:fixed;top:calc(8px + env(safe-area-inset-top));right:92px;height:46px;min-width:120px;
   padding:0 14px;font-size:16px}}
+/* 상점과 반죽대의 나가기: 물건과 섞이지 않게 창 오른쪽 위에, 등불 빛으로 */
+#shop:not(.chart) #shopTop{position:relative;box-sizing:border-box;min-height:50px;align-items:center;padding-right:146px}
+#shopTop .leave,.drawn #shopTop .leave{position:absolute;right:0;top:0;width:132px;height:50px;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:0 8px;font-size:18px;color:#fff3d6;text-shadow:0 1px 3px #3a1204,0 0 2px #3a1204;border:2px solid #2a120a;border-radius:12px;
+  background:linear-gradient(rgba(240,122,56,.8),rgba(172,66,26,.86)),var(--plank) center/112% 124%;
+  box-shadow:inset 0 2px 0 rgba(255,214,150,.55),0 0 14px rgba(255,150,70,.45),0 2px 5px rgba(0,0,0,.6)}
+#shopTop .leave.pick,.drawn #shopTop .leave.pick{box-shadow:inset 0 2px 0 rgba(255,214,150,.55),0 0 0 3px #ffcf66,0 0 18px rgba(255,190,80,.7)}
+#shopTop .leave canvas{position:static;width:30px;height:30px}#shopTop .leave span{display:none}
+body[data-by=key] #shopTop .leave::after,body[data-by=pad] #shopTop .leave::after{content:'C';
+  padding:1px 7px;border-radius:6px;background:rgba(30,10,4,.6);font-size:14px}
+body[data-by=pad] #shopTop .leave::after{content:'B'}
+@media (max-height:480px){   /* 눕힌 휴대폰: 제목 줄과 말 줄의 오른쪽 끝을 함께 쓴다 */
+  #shop:not(.chart) #shopTop{width:min(830px,100%);min-height:24px;padding-right:130px}
+  #shop:not(.chart) #shopLine{width:calc(min(830px,100%) - 130px);position:relative;left:-65px}.drawn #shop:not(.chart) #shopLine{padding-right:26px}
+  #shopTop .leave,.drawn #shopTop .leave{width:120px;height:74px;flex-wrap:wrap;gap:0 6px}}
