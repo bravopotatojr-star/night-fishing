@@ -4,7 +4,7 @@ import { nightNo } from './moon.js';
 import { FRIEND, friendOf } from './ghosts.js';
 import { FEAST, feast, soon } from './almanac.js';
 import { after, hintOf, mineOf, missed, owing, tideLine, tideOf } from './next.js';
-import { ASKS, DAYS, FEEL, FIRST, FISH, MIN_TEXT_MS, MS_PER_CHAR, NIGHT, PANEL_LOCK, SHAKE_SEC, SHOP, STARTS } from './rules.js';
+import { ASKS, DAYS, FEEL, FIRST, FISH, freed, MIN_TEXT_MS, MS_PER_CHAR, NIGHT, PANEL_LOCK, SHAKE_SEC, SHOP, STARTS } from './rules.js';
 import { rng } from './rng.js';
 import { makeDay } from './day.js';
 import { makeNight } from './night.js';
@@ -148,7 +148,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5, dra
     if (place) { stamp(line); return; }
     if (S.M.baits) { bag.beans = S.M.baits[3]; bag.feed = packed(lotsOf(S.M.feed)); }   // 쓰고 남은 팥알과 떡밥은 챙긴다
     if (S.day === STORY.drag && !bag.story.met) { S.fx.length = 0; S.M = makeDeep({ io, day: S.day, haul: S.M.haul }); clear(); return; }
-    baits = null; bag.haul.push(...S.M.haul); bag.follow = false;
+    baits = null; bag.haul.push(...S.M.haul.filter(([id]) => !freed(id))); bag.follow = false;
     if (S.day < last) { keep(S.day + 1); show('clear', '아침이 왔다',
       line + (S.day || !S.M.baits.some((n) => n > 0) ? '' : bag.beans || bag.feed ? ' 지렁이와 열매는 물고기에게 주고, 팥알과 떡밥은 챙겼다.' : ' 남은 미끼는 물고기에게 뿌려 주었다.'),
         `${DAYS[S.day + 1]}로`);

@@ -88,7 +88,7 @@ export function makeDay({ rand, io, day, bag }) {
     if (!full) { io.say('아직 비어 있다. 하룻밤은 두어야 한다.'); return; }
     M.picked++;
     if (s.guest) { bag.follow = true; io.fail(); io.shake(); io.sfx('climb'); io.feel('seat'); io.say('통발 안에 손님이 웅크리고 있었다! 물고기는 없고, 그것이 밤까지 따라온다.'); return; }
-    const list = FISH.filter((f) => f.day <= day && f.bait !== 'deep' && !f.big && !f.rare),
+    const list = FISH.filter((f) => f.day <= day && f.bait !== 'deep' && !f.big && !f.rare && !f.free),
       n = TRAP.count[0] + Math.floor(rand() * (TRAP.count[1] - TRAP.count[0] + 1)),
       names = [];
     for (let i = 0; i < n; i++) {

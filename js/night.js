@@ -169,7 +169,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
   }
   // 떡밥을 던진 동안에만 무는 크고 귀한 물고기
   function special(now) {
-    if (place) return (now.big || now.rare) && rand() < TRIP.big ? place.fish.find((f) => f.big) : null;
+    if (place) return (now.big || now.rare) && rand() < TRIP.big ? choose(place.fish.filter((f) => f.big), rand()) : null;
     const open = (f) => (f.rod ?? f.day) <= day && f.id !== 'juin' && f.amp;
     if (now.big && rand() < now.big) return choose(FISH.filter((f) => f.big && open(f)), rand());
     if (now.rare && rand() < now.rare) return choose(FISH.filter((f) => f.rare && open(f)), rand());
@@ -477,7 +477,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
       M.t -= dt; if (M.watching() && !place.hold && M.scene > 2.5 && inp.aHit) M.t = 0;   // 다 보았으면 눌러서 넘긴다
       else if (inp.aHit && stow.skip()) { /* 들어 보이던 것을 바로 담거나 보낸다 */ }
       else if (inp.aHit && M.t <= 0 && free) { if (!place && day === 1 && M.n >= HOOKED.at && !(bag.odd?.me && bag.odd?.hook) && !M.over
-      && !up.came && !M.visitor) up.start(); else cast(); }
+      && !up.came && !M.visitor) up.start(); else if (M.pick >= 0) cast(); }   // 미끼 없이 손님을 기다리는 동안에는 던지지 못한다
     }
   };
   M.holds = () => (M.sub === 'after' ? stow.on : 0); M.tease = () => sign.tease(); M.see = () => Math.min(N.see[M.seats], water?.see ?? 99);

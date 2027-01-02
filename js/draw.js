@@ -10,7 +10,7 @@ import { drawTrip } from './draw_trip.js';
 import { makeFx } from './fx.js';
 import { hands, nightLake, nightSky, mist, reeds, vignette } from './scene.js';
 import { doll } from './doll.js';
-import { shown, waiting } from './art.js';
+import { near as stock, shown, waiting } from './art.js';
 import { pace } from './shade.js';
 import { late, loom } from './shade_water.js';
 import { finish, lit } from './shade_glow.js';
@@ -70,6 +70,7 @@ export function makeView() {
       fx) : S.M.kind === 'day' ? drawDay(g, S, w, h, time, fx) : drawNight(g, S, w, h, time, fx);
     // 낮에서 밤으로, 다른 물로 넘어갈 때는 한 숨 어두웠다가 걷힌다. 그곳의 그림이 다 풀릴 때까지 기다린다
     const at = S.M ? S.M.kind + (S.M.place?.id || '') : ''; if (at !== where) { veil = where && /^(night|day)/.test(at) ? 1 : 0; where = at; since = 0; }
+    if (/night|dive/.test(S.M?.kind)) stock(S.M.place?.id || 'home');   // 그곳의 물고기를 미리 받는다
     if (S.M?.kind === 'day' && S.M.dusk()) shown('hm2_hill');   // 해가 기울면 밤 그림을 미리 푼다
     if (veil > 0) { since += dt; if (since > 0.12 && (since > 1.6 || !waiting())) veil -= dt / 0.6;
       g.setTransform(q, 0, 0, q, 0, 0); box(g, 0, 0, w, h, `rgba(5,7,13,${ease(veil)})`); }

@@ -1,4 +1,5 @@
 // 규칙의 숫자와 글은 모두 여기에만 둔다. 거리와 힘은 0~1, 시간은 초, 낮의 자리는 걸음 단위
+import { HOME } from './fish_more.js';
 export const DAYS = ['첫째 날', '둘째 날', '셋째 날', '넷째 날'];
 export const STARTS = [{ id: 'd1', title: '첫째 날', day: 0 }, { id: 'd3', title: '셋째 날', day: 2 }, { id: 'w1', title: '세계 여행', day: 4 }];   // 시험이 바로 들어가는 자리
 export const SEATS_MAX = 3;      // 손님이 이만큼 앉으면 등불이 꺼진다
@@ -43,6 +44,9 @@ export const FISH = [
   { id: 'agwi', name: '아귀', bait: 'deep', kg: 5, worth: 12, cm: [50, 110], size: 18, day: 2, deep: [820, 1000], flee: 104, school: 2 },
   { id: 'cheolgap', name: '철갑상어', bait: 'deep', kg: 9, worth: 15, cm: [90, 160], size: 21, day: 2, deep: [760, 980], flee: 134, school: 2 },
 ];
+FISH.push(...HOME); const late = (f) => (f.bait === 'deep' ? 2 : f.big || f.rare ? 1 : 0);   // 사전의 차례: 작은 것, 떡밥에만 무는 것, 깊은 것
+FISH.sort((a, b) => late(a) - late(b));
+export const freed = (id) => !!FISH.find((f) => f.id === id)?.free;   // 집 호수에서 놓아주는 물고기
 export const LORD = { at: 15, again: 3 };   // 이 물의 주인이 오는 바구니 무게(근), 놓치면 몇 번 뒤에 다시 오는지
 export const TELLS = {
   same: '매번 똑같은 힘으로 당겼다. 지치지 않았다.',

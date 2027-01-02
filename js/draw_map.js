@@ -162,8 +162,8 @@ export function drawMap(g, M, world, w, h, time) {
   fade(g, -20, room - 20, w + 40, 34, 'rgba(14,10,9,0)', 'rgba(14,10,9,.94)'); box(g, -20, room + 13, w + 40, h, 'rgba(14,10,9,.94)'); vignette(g, w, h, 0.4);
   const p = list[sel]; if (p?.fish && loaded()) shown(`${LOCAL(p)}_town`);   // 고르는 동안 그곳 그림을 미리 푼다
   const row = document.getElementById('shopTop').getBoundingClientRect(), f = Math.min(26, row.height + 6);
-  if (p?.fish && shown('pine')) p.fish.forEach((o, i) => {   // 그곳의 물고기 셋. 아직 못 잡은 것은 그림자다
-    const c = Math.min(74, row.width * 0.15), x = row.left + row.width / 2 + (i - 1) * c, got = M.seen?.(o.id);
+  if (p?.fish && shown('pine')) p.fish.forEach((o, i) => {   // 그곳의 물고기들. 아직 못 잡은 것은 그림자다
+    const n = p.fish.length, c = Math.min(74, row.width * 0.6 / n), x = row.left + row.width / 2 + (i - (n - 1) / 2) * c, got = M.seen?.(o.id);
       if (isGrand(o, got)) glow(g, x, row.top + row.height / 2, c * 0.62, '255,204,92', 0.6); swim(g, o.id, x, row.top + row.height / 2,
       Math.min(c * 0.86, f * 2.6), time * 4 + i, { tone: got ? null : '#6f685c' }); });
 }

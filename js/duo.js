@@ -53,7 +53,8 @@ export const softIo = (io, end) => Object.create(io, { end: { value: end }, shak
 // sea: 함께 나눠 가진 물의 씨앗. send(말, 받을 자리): 자리가 없으면 모두에게 간다.
 // told: 한 번 말한 것은 다시 말하지 않는다. was: 이어받는 것 { t 시각(0.1초), v 본 풍경의 수, mine 내가 만난 물고기 }
 export function pairUp({ M, io, seed, sea = 0, send, round, was = {}, told = {} }) {
-  const rand = rng(seed), tick = M.tick, place = M.place, small = place.fish.filter((f) => !f.big), whale = place.fish.find((f) => f.big);
+  const rand = rng(seed), tick = M.tick, place = M.place, small = place.fish.filter((f) => !f.big),
+    bigs = place.fish.filter((f) => f.big), whale = bigs[sea % bigs.length];   // 큰 놈은 밤마다 다르다. 물의 씨앗은 모두 같아서 모두에게 같은 놈이다
   const say = (k, always) => { if (always || !told[k]) { told[k] = true; io.say(SAY[k]); } };
   // mine 내가 만난 물고기 [이름, 길이, 선물인가], hauls 자리마다 친구가 만난 것, crew 물 건너에 있는 친구들(오는 이와 가는 이까지), wide 여럿이 서 있는 정도(0~1)
   // lines: 어장이 알려 준 저마다의 줄 끝 { 자리: [번호, 귀신인가] }. 내 것은 화면에 쓰지 않는다

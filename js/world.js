@@ -1,5 +1,6 @@
 // 강태공의 세계 여행: 호수 셋, 강 다섯, 바다 셋과 그곳의 물고기, 글. 괴담은 네 곳에만 있다. 나머지 일곱 곳에서는 줄 끝의 이상한 것이 그곳 짐승(beast)이다
 // sure 그 짐승이 밤마다 꼭 한 번은 온다, ghosts 귀신이 찾아온다, nessie 네시가 산다, scene 밤마다 한 번 나오는 장면
+import { MORE } from './fish_more.js';
 export const TRIP = { baits: [7, 5, 4, 3], mix: [false, false, true, false, true], lumps: 2, more: [12, 2], hold: [6, 4], open: 3, big: 0.5, likes: 0.4,
   show: 6, soon: 2.2, beast: 1.3,
   stab: [0.17, 1] };
@@ -143,6 +144,7 @@ export const PLACES = [
       F('chamegi', '채널메기', 'worm', 4, 9, [40, 90], 0.96, 0.9, 1.15, 16, ['#8a8f86', '#5f655c', 5, 3]),
       F('gar', '앨리게이터가', 'berry', 8, 17, [150, 260], 1.08, 0.9, 1.15, 25, ['#7d7a50', '#55522f', 6, 6], { way: 'shake', big: true })] },
 ];
+for (const p of PLACES) p.fish.push(...(MORE[p.id] || []));   // 나중에 늘어난 셋은 뒤에 붙는다
 // 네스호의 네시: 밤마다 at번째에 줄을 문다. 끊지 않고 버티면 얼굴을 보여 준다. twin: 다녀간 뒤 몇 번째에 네시와 똑같이 무거운 손님이 무나
 export const NESSIE = { id: 'nessie', name: '네시', amp: 0.95, dur: 1.5, rest: 1.7, tire: 0.93, size: 26, cm: [0, 0], at: 2, again: 2, twin: 1, gift: 'ferox' };
 export const WILD = PLACES.flatMap((p) => p.fish.map((f) => ({ ...f, place: p.name })));

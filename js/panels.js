@@ -12,7 +12,7 @@ import * as sound from './sound.js';
 import { fetchVoice, utter } from './voice.js';
 import { TONGUE } from './tongue.js';
 import { ASKS, BAITS, DAYS, FISH, SEATS_MAX, TIPS } from './rules.js';
-import { has, hear, shown, swim, wide } from './art.js';
+import { has, hear, missed, shown, swim, wide } from './art.js';
 import { wear } from './stage.js';
 import './logo.js';
 import { put as paint } from './shapes.js';
@@ -46,7 +46,9 @@ export function makePanels() {
   onLang(() => { sweep(); label(); speech(); open = false; document.title = t('밤낚시'); }); speech();
   function pic(draw, n = 1) {
     const c = document.createElement('canvas'); c.width = 264 * n; c.height = 140 * n;
-    const g = c.getContext('2d'); g.scale(2 * n, 2 * n); g.imageSmoothingQuality = 'high'; draw(g); return c;
+    const g = c.getContext('2d'), go = () => {   // 그림 장이 아직 안 와서 비었으면, 장이 하나 풀릴 때마다 그 칸만 다시 그린다
+      const was = missed(); g.setTransform(2 * n, 0, 0, 2 * n, 0, 0); g.clearRect(0, 0, 132, 70); g.imageSmoothingQuality = 'high'; draw(g);
+      c.late = missed() > was ? go : null; }; go(); return c;
   }
   function card(got, name, line, draw, big, gold, n = 1) {
     const d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
@@ -169,7 +171,8 @@ export function makePanels() {
     put('again', S.anew());
   }
   // 그림이 늦게 오면 사전과 얼굴과 물건을 다시 채운다
-  hear((n) => { face = ''; if (n && n !== 'far') return; open = false; for (let i = 0; i < 13; i++) $('buy' + i).dataset.s = ''; });
+  hear((n) => { face = ''; for (const c of document.querySelectorAll('#cards canvas')) c.late?.(); if (n && n !== 'far') return; open = false;
+    for (let i = 0; i < 13; i++) $('buy' + i).dataset.s = ''; });
   return {
     hush,
     show(S) {

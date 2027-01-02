@@ -2,6 +2,7 @@
 import { page } from './art.js';
 import { SPOTS } from './atlas.js';
 import { FINS } from './fins.js';
+import { PACKS } from './atlas_fish.js';
 import { quality } from './shade.js';
 import { fish, glow, long } from './shapes.js';
 
@@ -115,7 +116,10 @@ function rig() {
   return G;
 }
 // 입질이 오면 한 장면에 한 걸음씩 미리 잘라 둔다. 지금 들고 있는 물고기가 있으면 건드리지 않는다
+let more = null;   // 나중에 늘어난 물고기의 지느러미 자리는 처음 쓸 때 받는다
+const fetchFins = () => { more ||= import('./fins_more.js').then((m) => Object.assign(FINS, m.FINS)).catch(() => { more = null; }); };
 export function ready(id) {
+  if (!FINS[id] && PACKS[SPOTS[id]?.[7]]) fetchFins();
   if (!rig() || !FINS[id] || now?.id === id || performance.now() - shown < 400) return;
   if (job?.id !== id) job = { id, run: carve(id) }; step();
 }

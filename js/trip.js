@@ -20,7 +20,7 @@ export function makeTrip({ io, world, first, wet, seen, bag, tide, dark = 0.5, f
     if (BAG[stamps()]) return BAG[stamps()][world.lord || 'none'];
     return stamps() ? (tonight || '다음은 어느 물로 갈까?') : '호수 셋, 강 다섯, 바다 셋. 어디부터 갈까?';
   };
-  // 그곳에서 만난 물고기. 셋을 다 만나면 핀이 금빛이 된다
+  // 그곳에서 만난 물고기. 모두 만나면 핀이 금빛이 된다
   const met = (p) => p.fish.filter((f) => seen(f.id)), full = (p) => met(p).length === p.fish.length;
   const note = (p) => {
     const own = !bag.quiet && Object.keys(GIVE).find((k) => GIVE[k].at === p.id && bag.odd?.[GIVE[k].item] && !bag.back?.[k]);

@@ -1,15 +1,17 @@
 // 묶음 그림(assets/art.webp)에서 조각을 꺼내 그린다. 파일 하나에 여러 장(AVIF)이 이어져 있다: 첫 장은 늘 쓰는 것, 뒤는 세계의 물고기와 곳마다의 장
 // 첫 장과 물고기 장이 오면 시작하고(그때까지는 #load가 덮는다), 뒤의 장은 처음 그리려 할 때 푼다. 아직 없는 조각은 그리지 않는다
 import { SHEETS, SPOTS } from './atlas.js';
+import { PACKS } from './atlas_fish.js';
 
 const pages = new Map(), used = new Map(), asked = new Set(), tones = new Map(), FILE = 'assets/art.webp', KEEP = 4;
 const ears = []; let bytes = null, got = 0;
 export const share = () => Math.min(1, got / (SHEETS.far[0] + SHEETS.far[1]));   // 시작하는 데 필요한 그림이 얼마나 왔나
 export const hear = (fn) => ears.push(fn);   // 장이 하나 풀릴 때마다 그 이름을 알린다
-async function unfold(n) {   // n번째 장을 푼다
-  const [from, size] = SHEETS[n], b = new Blob([bytes.subarray(from, from + size)], { type: 'image/avif' });
+async function unfold(n) {   // n번째 장을 푼다. 곳마다의 물고기(PACKS)는 그곳에 갈 때 따로 받는 작은 파일이다
+  const [from, size] = SHEETS[n] || [], r = PACKS[n] && await fetch(`assets/${n}.webp`); if (r && !r.ok) throw new Error(n);
+  const b = new Blob([r ? await r.arrayBuffer() : bytes.subarray(from, from + size)], { type: 'image/avif' });
   pages.set(n, await createImageBitmap(b)); used.set(n, performance.now()); for (const fn of ears) fn(n);
-  const old = [...pages.keys()].filter((v) => v && v !== 'far').sort((a, c) => used.get(a) - used.get(c));
+  const old = [...pages.keys()].filter((v) => v && v !== 'far' && !PACKS[v]).sort((a, c) => used.get(a) - used.get(c));
   for (const v of old.slice(0, Math.max(0, old.length - KEEP))) {   // 떠나온 곳의 장은 치운다
     pages.get(v).close(); pages.delete(v); asked.delete(v); for (const t of tones.keys()) if (SPOTS[t.split('|')[0]][7] === v) tones.delete(t);
   }
@@ -36,13 +38,15 @@ export const ready = new Promise((done) => {
 });
 export const loaded = () => pages.has('');
 // 그 장이 있으면 돌려주고, 없으면 풀어 달라고 해 둔다
+let miss = 0; export const missed = () => miss;   // 장이 없어 못 그린 횟수. 그리기 앞뒤로 견주면 다시 그릴 것인지 안다
 export function page(n = '') {
-  const p = pages.get(n); if (p) { used.set(n, performance.now()); return p; }
-  if (bytes && SHEETS[n] && !asked.has(n) && got >= SHEETS[n][0] + SHEETS[n][1]) { asked.add(n);
-    unfold(n).catch(() => setTimeout(() => asked.delete(n), 800)); }   // 풀지 못했으면 잠시 뒤 다시 푼다. 그러지 않으면 말만 나오고 귀신은 안 보인다
+  const p = pages.get(n); if (p) { used.set(n, performance.now()); return p; } miss++;
+  if (bytes && !asked.has(n) && (PACKS[n] || (SHEETS[n] && got >= SHEETS[n][0] + SHEETS[n][1]))) { asked.add(n);
+    unfold(n).catch(() => setTimeout(() => asked.delete(n), PACKS[n] ? 3000 : 800)); }   // 풀지 못했으면 잠시 뒤 다시 푼다. 그러지 않으면 말만 나오고 귀신은 안 보인다
   return null;
 }
-export const waiting = () => [...asked].some((n) => !pages.has(n));
+export const waiting = () => [...asked].some((n) => !pages.has(n) && !PACKS[n]);
+export const near = (place) => page(`fish_${place}`);   // 그곳의 물고기를 미리 받는다
 export const has = (n) => !!SPOTS[n];
 export const shown = (n) => !!page(SPOTS[n][7]);   // 그 조각이 든 장이 와 있는가
 export const wide = (n) => SPOTS[n][2] / SPOTS[n][3];   // 높이 1일 때의 너비
