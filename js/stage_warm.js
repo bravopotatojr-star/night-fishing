@@ -107,7 +107,9 @@ export const RAFT = {
   floor(g, P) {
     const { w, h, gy, c, tip, time, show: t } = P, end = tip + 26 * c;
     // 한 장면: 배보다 큰 메기가 마루 밑을 지나간다
-    if (t) { const p = t / 6, l = Math.max(w * 1.15, 470 * c), x = w + l * 0.55 - p * (w + l * 1.1), y = gy + Math.min((h - gy) * 0.62, 150 * c);
+    if (t) { const p = t / 6, slim = 1 / wide('mekongmegi') + 0.07,
+      l = Math.min(Math.max(w * 1.15, 470 * c), (h - P.wy) * 1.28 / slim), x = w + l * 0.55 - p * (w + l * 1.1), y = P.wy + 9 * c + l * slim / 2;
+          // 등지느러미 끝까지 물 밑에 든다
       box(g, -20, gy, w + 40, h, `rgba(20,12,8,${0.34 * Math.min(1, t, 6 - t)})`); g.save(); g.beginPath(); g.rect(-20, P.wy + 4 * c, w + 40, h);
         g.clip(); g.globalAlpha = 0.92;
         swim(g, 'mekongmegi', x, y, l, time * 1.3, { tone: '#150d0a', amp: 0.03, cuts: 20 }); g.globalAlpha = 0.3;

@@ -79,7 +79,8 @@ export function moonAt(w, h, wy, k, view, high = 0) {
 export function nightSky(g, w, h, wy, k, time, dim, high = 0, home = true) {
   const r = moonSize(w, h, wy) * (home.moon?.[2] ?? 1),
     { x: mx, y: my, up } = moonAt(w, h, wy, k, home, high),   // 세로 화면에서는 달을 글 아래에 둔다
-    ml = moonlight() * (0.35 + 0.65 * up) * (1 - 0.6 * air.rain) * (1 - 0.3 * air.snow), day = sky.dawn, n = home.n || 'night', fx = home.fx ?? 0.5,
+    ml = moonlight() * (0.35 + 0.65 * up) * (1 - 0.6 * air.rain) * (1 - 0.3 * air.snow) * (1 + 0.35 * air.fair),
+      day = sky.dawn, n = home.n || 'night', fx = home.fx ?? 0.5,
       deep = layered(n);
   if (home.n && !shown(home.n)) box(g, -20, 0, w + 40, wy + 3, '#0b121e');
     else if (deep) skyOf(g, n, -20, 0, w + 40, wy + 3, fx); else cover(g, n, -20, 0, w + 40, wy + 3, fx, 1);

@@ -54,7 +54,7 @@ export function owing(bag, id = owed(bag)) { if (!id) return ''; const o = oddOf
 export function after(bag, place, day) {
   if (place) { const s = hintOf(bag, place), last = small(bag, place),
       id = Object.keys(GIVE).find((k) => GIVE[k].item === oddAt(place.id)?.id && bag.odd?.[GIVE[k].item] && !bag.back?.[k]);
-    if (id) return ' ' + owing(bag, id);   // 그 물건을 얻은 곳에서만 말한다
+    if (id && !bag.quiet) return ' ' + owing(bag, id);   // 그 물건을 얻은 곳에서만 말한다
     return s ? ` 아직 모르는 것 하나: ${s}` : last && ' ' + last; }
   const seen = day === 0 ? bag.odd?.me && bag.odd?.hook : bag.odd?.moon;
   return HOME[day] && !seen ? ' ' + HOME[day] : '';

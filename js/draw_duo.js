@@ -1,9 +1,12 @@
 // 물 건너의 친구: 작은 선착장, 등불과 물에 비친 빛, 건너가는 물고기, 도와주는 불빛. 새 그림 없이 있는 조각으로 그린다
 import { DUO } from './duo.js';
+import { WALK } from './duo_town.js';
+import { DAY } from './rules.js';
 import { doll } from './doll.js';
 import { wear } from './stage.js';
 import { afloat, bank, lapping } from './draw_world.js';
-import { circ, ease, fish, glow, oval, put, seedy, stroke } from './shapes.js';
+import { circ, ease, fish, glow, guest, oval, put, seedy, stroke } from './shapes.js';
+import { hand } from './scare.js';
 import { wild } from './world.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -39,20 +42,25 @@ export function drawDuo(g, P, M, D, time, fx) {
   const step = (deck ? 47 : tall ? 50 : 43) * c, side = right - (tall ? (deck ? 30 : 8) : h < 480 ? (deck ? 40 : 66) : deck ? 18 : 24) * c,
     x = mix(right, tall ? side : Math.min(side, w - 110 - step * 2 - 18 * c), ease(D.wide)), under = P.water + 34 * k,
     mine = [P.near[0], Math.max(P.near[1], P.water + 12 * k)], lit = D.call && D.call.t < 2.6 ? Math.min(1, D.call.t * 4, 2.6 - D.call.t) : 0;
-  D.me = [P.lamp[0], P.lamp[1] - 40 * k]; D.box = null; const S = { g, P, c, y, deck, under, time, lit, many: D.crew.length > 1 },
-    crew = [...D.crew].sort((a, b) => b.slot - a.slot);
+  const crew = D.crew.filter((q) => !q.town).sort((a, b) => b.slot - a.slot);
+  D.me = [P.lamp[0], P.lamp[1] - 40 * k]; D.box = null; const S = { g, P, c, y, deck, under, time, lit, many: crew.length > 1, lines: D.lines };
+  for (const q of D.crew) if (q.town) q.at = [64 * c, h * 0.3];   // 아직 마을에 있는 친구의 말은 왼쪽에 뜬다
   for (const Q of crew) { place(S, Q, x + Q.slot * step); light(S, Q);   // D.box: 단추가 가리면 안 되는 친구들의 자리 (시험이 본다)
     const b = [Q.x - 24 * c, y - 62 * c, Q.x + 18 * c, y + 4 * c], a = D.box || b; D.box = [Math.min(a[0], b[0]), b[1], Math.max(a[2], b[2]), b[3]]; }
   if (deck) ground(g, P, x - 30 * c, y, c, time); for (const Q of crew) friend(S, Q);
   // 놓아준 물고기가 물 밑으로 건너간다. 지나간 자리에 그 친구의 불빛이 남는다
-  for (const q of D.swims) { const Q = D.crew.find((n) => n.w === q.w), his = Q?.sea || [x - 92 * c, y + 34 * c];
-    const t = ease(q.t / DUO.swim), a = Math.min(1, q.t * 2, (DUO.swim - q.t) * 3), at = (u) => { const v = q.to ? u : 1 - u;
-      return [mix(mine[0], his[0], v), mix(mine[1], his[1], v) + Math.sin(u * 7) * 6 * k + Math.sin(u * Math.PI) * 26 * k, mix(20, 9, v) * k]; };
-    for (let i = 9; i > 0; i--) { const u = t - i * 0.035; if (u <= 0) continue; const [px, py, r] = at(u);
-      glow(g, px, py, r * (2.6 - i * 0.16), '255,206,120', a * (0.9 - i * 0.08)); }
-    const [px, py, r] = at(t); swimmer(g, q.f, px, py, r, q.to ? 1 : -1, time * 9, a); }
-  if (D.gifts[0]?.t >= DUO.swim) { const [px, py] = mine, go = Math.cos(time * 0.8), gx = px + Math.sin(time * 0.8) * 22 * k;
-    glow(g, gx, py + 6 * k, 44 * k, '255,206,120', 0.6); swimmer(g, D.gifts[0].f, gx, py + 6 * k, 15 * k, go > 0 ? 1 : -1, time * 5, 0.85); }   // 와서 기다리는 것
+  // 나에게 오는 것은 무엇인지 알 수 없는 검은 그림자다. 남에게 가는 것은 물고기인지 귀신인지 보인다
+  for (const q of D.swims) { const spot = (w) => D.crew.find((n) => n.w === w)?.sea || [x - 92 * c,
+    y + 34 * c], his = spot(q.w), from = q.to === 2 ? spot(q.a) : mine, u1 = Math.min(1, q.t / DUO.swim);
+    const t = ease(u1), a = Math.min(1, q.t * 2, (DUO.swim + (q.to ? 0 : 2) - q.t) * 3), at = (u) => { const v = q.to ? u : 1 - u;
+      return [mix(from[0], his[0], v), mix(from[1], his[1], v) + Math.sin(u * 7) * 6 * k + Math.sin(u * Math.PI) * 26 * k,
+        q.to === 2 ? 9 * k : mix(20, 9, v) * k]; };
+    const hid = q.to === 0, rgb = hid ? '6,12,22' : q.g ? '150,226,214' : '255,206,120'; for (let i = 9; i > 0; i--) { const u = t - i * 0.035;
+      if (u <= 0) continue; const [px, py, r] = at(u);
+      glow(g, px, py, r * (2.6 - i * 0.16), rgb, a * (0.9 - i * 0.08)); }
+    const [px, py, r] = at(t); if (hid) { glow(g, px, py, r * 2.2, '4,8,16', a); circ(g, px - r * 0.3, py, r * 0.12, `rgba(220,240,255,${0.5 * a})`);
+      } else if (q.g) spirit(g, px, py, r * 1.3, time, a);
+    else swimmer(g, q.f, px, py, r, q.to ? 1 : -1, time * 9, a); }
   if (lit) glow(g, P.lamp[0] + Math.sin(D.call.t * 9) * 14 * k * lit, P.lamp[1] - 10 * k, 96 * k, '255,214,130', lit * 0.8);   // 내가 흔든 것
   if (D.help > 0 && M.sub === 'fight') { const a = Math.min(1, D.help, (DUO.light - D.help) * 3), [px, py] = P.end(Math.max(0, Math.min(1, M.dist)),
     fx.side || 0);
@@ -80,7 +88,7 @@ function light({ g, c, y, deck, time, many }, { x, L, hang, sw, wave, w, slot })
         `rgba(${rgb},${(wave ? 0.9 : 0.6) * (1 - q) * L})`); } }
   glow(g, x - 22 * c, y - 18 * c, (slot ? 80 : 120) * c, rgb, 0.34 * L);
 }
-function friend({ g, P, c, y, deck, under, time, lit }, Q) {
+function friend({ g, P, c, y, deck, under, time, lit, lines }, Q) {
   const { far: F, x, L, B, hang, sw, wave, bend, sx, ey, w } = Q, front = !Q.slot, rgb = LIGHT[w], hole = front ? 1 : 0.72; g.save(); g.globalAlpha = B;
   if (!deck && B) { oval(g, sx, ey, 15 * c * hole, 3.6 * c * hole, 'rgba(160,196,214,.5)'); oval(g, sx, ey + 0.6 * c, 12 * c * hole, 2.6 * c * hole,
     'rgba(4,10,20,.95)'); }   // 친구의 얼음 구멍
@@ -91,8 +99,14 @@ function friend({ g, P, c, y, deck, under, time, lit }, Q) {
     if (line) { g.lineWidth = Math.max(0.8, c); g.strokeStyle = 'rgba(235,240,250,.55)'; g.beginPath(); g.moveTo(tx, ty); g.lineTo(sx, ey); g.stroke();
       if (F.o === 2) circ(g, sx, ey, 2.4 * c, '#e8664a'); else if (deck) rings(g, sx, ey, (F.o === 3 ? 20 : 12 + bend * 20) * c * hole, time, 0.5); } }
   g.restore();
-  if (F.g === 2) { const f = P.place.fish.find((q) => q.big), by = deck ? ey + 20 * c : under;   // 큰 물고기가 물었다: 물 밑의 그림자. 등불을 비추면 제 빛깔이 보인다
-    if (lit) glow(g, sx, by, 80 * c, '255,206,120', 0.6 * lit); swimmer(g, f.id, sx, by, 17 * c * hole, 1, time * (3 + bend * 5), 0.85, lit < 0.3); }
+  const on = lines[w]; if (on && B && F.o >= 2 && F.o <= 4) {   // 친구의 줄 끝: 친구만 모른다. 기다릴 때는 어렴풋이, 물면 또렷하게. 등불을 비추면 물고기의 제 빛깔이 보인다
+    const small = P.place.fish.filter((q) => !q.big), f = small[on[0]] || P.place.fish.find((q) => q.big),
+      by = (deck ? ey + 24 * c : under) + Math.sin(time * 1.3) * 2 * c, a = B * (F.o === 2 ? 0.5 : 0.95);
+    if (on[1]) spirit(g, sx, by + 6 * c, 15 * c * hole, time, a, [sx, ey]);
+    else { glow(g, sx, by, (f.big ? 76 : 46) * c, lit ? '255,206,120' : '150,206,226', lit ? 0.6 * lit : 0.3 * a);
+      swimmer(g, f.id, sx, by, (f.big ? 17 : 10) * c * hole, 1, time * (3 + bend * 5), a, lit < 0.3); } }
+  if (Q.boo > 0) { const u = Math.min(1, (2.6 - Q.boo) * 4, Q.boo * 2); spirit(g, x - 30 * c, y + (26 - 52 * u) * c, 20 * c, time, u);
+    glow(g, x - 30 * c, y - 20 * c, 70 * c, '160,236,224', 0.5 * u); }   // 친구가 귀신을 낚아 올렸다
   if (L) { g.save(); g.globalAlpha = L; put(g, 'lantern', hang[0], hang[1] + 15 * c, (front ? 30 : 26) * c, { rot: sw * 0.3 });
     glow(g, hang[0], hang[1] + 3 * c, (wave ? 46 : 26) * c, rgb, wave ? 0.95 : 0.75); glow(g, hang[0], hang[1] + 3 * c, 8 * c, '255,246,214', 0.8);
       g.restore(); }
@@ -102,7 +116,22 @@ function friend({ g, P, c, y, deck, under, time, lit }, Q) {
 }
 function rings(g, x, y, r, time, a) { g.lineWidth = 1.2; for (let i = 0; i < 2; i++) { const q = (time * 1.2 + i / 2) % 1;
   g.strokeStyle = `rgba(214,234,246,${a * (1 - q)})`; g.beginPath(); g.ellipse(x, y, r * (0.3 + q), r * 0.3 * (0.3 + q), 0, 0, 7); g.stroke(); } }
+// 물속의 귀신: 푸르스름한 얼굴과 줄을 쥔 하얀 손
+function spirit(g, x, y, s, time, a, line) {
+  if (a <= 0) return; g.save(); g.globalAlpha = a; glow(g, x, y, s * 3.4, '120,214,206', 0.55); guest(g, x, y, s, 1, Math.sin(time * 1.1) * 0.12);
+  if (line) for (const d of [-1, 1]) hand(g, x + d * s * 0.42, mix(y, line[1], 0.55) + Math.sin(time * 2 + d) * 2, s * 0.3, '#cfe6e2', d < 0, -d * 0.2);
+  g.restore();
+}
 // 그림 속 물고기는 왼쪽을 본다. dir이 1이면 오른쪽으로 간다
 function swimmer(g, id, x, y, r, dir, wag, a, dark = false) {
   const f = wild(id); if (!f || a <= 0) return; g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(-dir, 1); fish(g, id, 0, 0, r, dark, wag);
     g.restore(); }
+// 함께 걷는 친구들: 저마다의 몸 빛깔과 등불. 손뼉을 마주치면 둘이 함께 폴짝 뛴다
+const hop = (t = 0) => (t > 0 ? Math.sin(Math.min(1, t / WALK.clap) * Math.PI) * 13 : 0);
+export function drawMates(g, M, X, Y, c, time) {
+  const D = M.duo; D.me = [X(M.x), Y(-74)]; for (const Q of D.crew) { const T = Q.town;
+    if (!T) { Q.at = [Math.min(innerWidth - 90, X(1380)), Y(-112)]; continue; } const x = X(T.at), y = Y(3 - Q.slot * 4);
+    Q.at = [x, Y(-74)]; if (!Q.here) continue; glow(g, x, Y(-32), 84 * c, LIGHT[Q.w], 0.34);
+    doll(g, 'hero', x, y - hop(T.clap) * c, 66 * c, { breathe: time + Q.w * 2, wear: wear(M.to, 'me'), dir: T.dir, dye: DYE[Q.w], key: Q.w,
+      walk: T.going ? { beat: 0.36, pace: DAY.speed * c, sum: T.walk } : null }); }
+}

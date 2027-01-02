@@ -6,7 +6,7 @@ export const SIGN = { often: 0.75, mimic: 0.55, still: [1.4, 1.1], wait: 0.5, be
 const SAY = ['바닥에서 흙탕이 피어오른다.', '물가에 열매가 퐁당 떨어진다.', '날벌레가 물을 스친다.'];
 const TRY = ['지렁이가 어떨까?', '산딸기가 어떨까?', '반딧불이가 어떨까?'];
 
-export function makeSign({ M, io, rand, place, day, bag, first, taste, tries = 0 }) {
+export function makeSign({ M, io, rand, place, day, bag, first, taste, tries = 0, none = () => false }) {   // none: 손님이 없는 밤
   const IDS = ['worm', 'berry', 'fly'], list = place ? place.fish : FISH.filter((f) => f.day <= day);
   const can = IDS.map((id) => list.some((f) => f.bait === id && !f.big && !f.rare)); let t = 0;
   const calm = () => !M.duo && !M.sign && !M.last1 && !taste && M.n > 0 && !!(place || day), mild = (i) => BAITS[i].guest < (place ? 0.2 : 0.4);
@@ -17,7 +17,7 @@ export function makeSign({ M, io, rand, place, day, bag, first, taste, tries = 0
     if (!told && !quiet && !(place && i === 1)) io.say(text(i) + ' ' + (place ? `${M.bait(i).name}, 지금이 어떨까?` : TRY[i])); };
   const tell = () => {   // 잠잠한 물의 답은 한 번 따를 때까지만 말해 준다. 여행지의 답(팥알)은 따로 배운다
     const key = place ? 'away' : 'calm', i = (place ? [3] : [1, 3]).find((k) => M.baits[k] > 0);
-      if (!calm() || M.over || !bag.signs || bag.signs[key] === 2 || !i) return;
+      if (!calm() || none() || M.over || !bag.signs || bag.signs[key] === 2 || !i) return;
     bag.signs[key] = 1; io.say(i === 1 ? '물이 잠잠하다. 손님이 싫어하는 산딸기가 어떨까?' : '물이 잠잠하다. 손님이 싫어하는 팥알이 어떨까?'); };
   const S = {
     // 다음 던지기의 낌새를 정한다. 지금 꿴 미끼와 다른 것을 더 자주 보여 준다
@@ -36,7 +36,7 @@ export function makeSign({ M, io, rand, place, day, bag, first, taste, tries = 0
     sure: () => { const key = place ? 'away' : 'calm'; return S.eased() && bag.signs?.[key] === 1 && !!(bag.signs[key] = 2); },   // 처음 배운 답을 처음 따른 줄은 꼭 맞는다
     bold: () => calm() && !mild(M.pick),   // 알고도 손님이 꼬이는 미끼를 던졌나. 물고기라면 크게 문다
     // 대담한 미끼를 고르면 그 까닭을 미끼 밑에 보여 준다: 그 미끼를 좋아하는 물고기의 내 기록
-    tease() { if (!S.bold() || M.sub === 'fight') return '';
+    tease() { if (!S.bold() || none() || M.sub === 'fight') return '';
       const f = list.filter((q) => q.bait === BAITS[M.pick].id && !q.big && !q.rare && q.cm && bag.fish?.[q.id]).sort((a, b) => b.size - a.size)[0];
       return f ? `큰 놈 아니면 손님. ${f.name}, ${bag.fish[f.id][1]}cm까지 만났다.` : '큰 놈 아니면 손님'; },
     still: () => (!calm() || tries || mild(M.pick) ? 1 : SIGN.still[place ? 1 : 0]),   // 첫 밤과 다시 하는 밤은 그대로 너그럽다

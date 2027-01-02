@@ -2,16 +2,16 @@
 import { nightNo } from './moon.js';
 import { seedy } from './shapes.js';
 
-// 곳마다 올 수 있는 날씨. [비, 눈, 바람, 모래, 번개]. 여러 벌이면 날마다 하나를 고른다
+// 곳마다 올 수 있는 날씨. [비, 눈, 바람, 모래, 번개, 맑음]. 여러 벌이면 날마다 하나를 고른다. 밤의 절반쯤은 맑고 기분 좋은 밤이다
+const FAIR = [0, 0, 0.12, 0, 0, 1];
 const CLIMATE = {
-  home0: [[0, 0, 0.12]], home1: [[0, 0, 0.5]], home2: [[0.85, 0, 0.45, 0, 1]], home3: [[0.3, 0, 0.3]],
-  tumen: [[0, 0.5, 0.35], [0, 0, 0.6], [0, 0, 0.15]], medi: [[0, 0, 0.7], [0, 0, 0.2], [0.5, 0, 0.5, 0, 1]],
-  ness: [[0.5, 0, 0.5], [0, 0, 0.7], [0.8, 0, 0.8]], mekong: [[0, 0, 0.3]], nile: [[0, 0, 0.8, 0.8], [0, 0, 0.3, 0.25], [0, 0, 0.1]],
-  titicaca: [[0, 0, 0.55], [0, 0, 0.15], [0, 0.4, 0.4]], coral: [[0, 0, 0.3], [0.6, 0, 0.5, 0, 1], [0, 0, 0.1]], amazon: [[0.95, 0, 0.2, 0, 1],
-    [0.4, 0, 0.1], [0, 0, 0.1]],
-  baikal: [[0, 0.55, 0.3], [0, 1, 0.9], [0, 0.3, 0.1]], bering: [[0, 0.95, 1], [0.6, 0, 1], [0, 0.6, 0.6]], missi: [[0.9, 0, 0.5, 0, 1], [0, 0, 0.3],
-    [0.35, 0, 0.2]] };
-export const air = { rain: 0, snow: 0, wind: 0, dust: 0, flash: 0, gust: 0, run: 0, fall: 0 };
+  home0: [[0, 0, 0.12, 0, 0, 0.45]], home1: [FAIR], home2: [[0.85, 0, 0.45, 0, 1]], home3: [[0, 0, 0.3]],
+  tumen: [FAIR, [0, 0.5, 0.35], FAIR, [0, 0, 0.6]], medi: [FAIR, [0, 0, 0.7], FAIR, [0.5, 0, 0.5, 0, 1]],
+  ness: [[0.5, 0, 0.5], FAIR, [0, 0, 0.7], FAIR], mekong: [FAIR, [0, 0, 0.3]], nile: [FAIR, [0, 0, 0.8, 0.8], FAIR, [0, 0, 0.3, 0.25]],
+  titicaca: [FAIR, [0, 0, 0.55], FAIR, [0, 0.4, 0.4]], coral: [FAIR, [0, 0, 0.3, 0, 0, 0.5], FAIR, [0.6, 0, 0.5, 0, 1]],
+  amazon: [[0.95, 0, 0.2, 0, 1], FAIR, [0.4, 0, 0.1], FAIR], baikal: [FAIR, [0, 0.55, 0.3], FAIR, [0, 1, 0.9]],
+  bering: [[0, 0.95, 1], FAIR, [0.6, 0, 1], FAIR], missi: [FAIR, [0.9, 0, 0.5, 0, 1], FAIR, [0.35, 0, 0.2]] };
+export const air = { rain: 0, snow: 0, wind: 0, dust: 0, flash: 0, gust: 0, run: 0, fall: 0, fair: 0 };
 let seen = null, plan = [0, 0, 0], off = 0, bolt = 9, pinned = null;
 export const pinAir = (v) => { pinned = v; };   // 사진 찍을 때만
 const swell = (t) => { const i = Math.floor(t), f = t - i, s = f * f * (3 - 2 * f); return seedy(i + 300) * (1 - s) + seedy(i + 301) * s; };
@@ -20,13 +20,14 @@ const swell = (t) => { const i = Math.floor(t), f = t - i, s = f * f * (3 - 2 * 
 export function forecast(id, day, no) { const L = CLIMATE[id || 'home' + Math.min(3, day)] || [[0, 0, 0.1]];
   return L[(no + (id ? id.charCodeAt(1) : 0)) % L.length]; }
 export function blow(M, dt) {   // 그리기 전에 한 번. dt는 물의 시계가 간 만큼
-  if (M?.kind !== 'night') { seen = null; Object.assign(air, { rain: 0, snow: 0, wind: 0, dust: 0, flash: 0, gust: 0 }); return; }
-  const fresh = seen !== M; if (fresh) { seen = M; plan = pinned || forecast(M.place?.id, M.day ?? 0, nightNo()); off = seedy(nightNo() % 97) * 40;
+  if (M?.kind !== 'night') { seen = null; Object.assign(air, { rain: 0, snow: 0, wind: 0, dust: 0, flash: 0, gust: 0, fair: 0 }); return; }
+  const fresh = seen !== M; if (fresh) { seen = M; plan = pinned || forecast(M.place?.id, M.day ?? 0, nightNo() + (M.duo?.round || 0));
+    off = seedy(nightNo() % 97) * 40;
     bolt = 6; }
   const t = off + (air.fall + dt) / 16, s = pinned ? 1 : 0.3 + 0.7 * swell(t), g = pinned ? 0.7 : swell(t * 3.1 + 9), inn = 1 - 0.85 * (M.hide || 0),
     rate = fresh ? 1 : Math.min(1, dt * 0.7), to = (k, v) => { air[k] += (v * inn - air[k]) * rate; };
   to('rain', Math.max((plan[0] || 0) * s, M.rain?.() ? 1 : 0)); to('snow', (plan[1] || 0) * s); to('wind', (plan[2] || 0) * (0.45 + 0.55 * s));
-  to('dust', (plan[3] || 0) * s); to('gust', (plan[2] || 0) * g);
+  to('dust', (plan[3] || 0) * s); to('gust', (plan[2] || 0) * g); to('fair', plan[5] || 0);
   air.fall += dt; air.run += dt * (0.15 + air.wind + air.gust * 1.3);
   air.flash = Math.max(0, air.flash - dt * 1.6); air.clap = false;
   if (plan[4] && air.rain > 0.35 && (bolt -= dt) < 0) { bolt = 15 + seedy(Math.floor(air.fall * 7)) * 22; air.flash = 0.75; air.clap = true;
@@ -65,7 +66,7 @@ export function plain(g, w, h, wy, k, under) {
   if (air.dust > 0.03) { g.fillStyle = `rgba(150,100,62,${air.dust * 0.2})`; g.fillRect(-20, 0, w + 40, end); }
 }
 // 빛 쉐이더에 덧붙는 날씨. 겹마다 크기와 빠르기가 다르고, 등불 가까이에서는 빗줄기와 눈송이가 그 빛을 받아 반짝인다
-export const SKY_GLSL = `uniform vec4 air, drift; uniform float tip;
+export const SKY_GLSL = `uniform vec4 air, drift; uniform float tip, fair;
 float rod(vec2 p, float wide, float l, float v, float dens, float thin) { p.x += p.y * drift.z; float n = floor(p.x / wide), r = hash(vec2(n, 3.7));
   float y = p.y / l - drift.x * v * (.8 + .4 * r) + r * 17., f = fract(y); vec2 id = vec2(n, floor(y));
   float x = abs(fract(p.x / wide) - .2 - .6 * hash(id + 5.)) * wide;
@@ -79,6 +80,16 @@ float ring(vec2 p, vec2 cell, float v) { vec2 q = p / cell; q.x += .5 * floor(mo
   float a = drift.x * v + hash(id) * 9., f = fract(a);
   vec2 o = .3 + .4 * vec2(hash(id + floor(a)), hash(id - floor(a))); float d = length(fract(q) - o);
     return smoothstep(.055, .0, abs(d - f * .29)) * (1. - f) * step(hash(id + floor(a) * .7), air.x); }
+vec3 bright(vec3 c, vec3 b, vec2 p, float sea) {   // 맑은 밤: 어두운 데가 걷히고 빛깔이 살아난다. 물에는 달빛 조각이, 물가에는 반딧불이가 떠다닌다
+  float l = dot(c, vec3(.3, .55, .15)); vec3 d = mix(vec3(l), c, 1.16); d += d * (1. - smoothstep(.0, .75, l)) * vec3(.34, .42, .5) + vec3(.008, .014, .026);
+  float u = clamp(res.y / 560., .85, 1.5), y = (p.y - sea) / u; vec2 q = p / u;
+  if (under <= 0. && y > 2. && y < 150.) { vec2 w = vec2(q.x / (9. + y * .12), y / (2.2 + y * .03)); vec2 id = floor(w);
+    float k = hash(id), a = sin(time * (1.4 + k * 2.) + k * 40.);
+    d += vec3(.7, .84, 1.) * step(.93, k) * smoothstep(.72, 1., a) * smoothstep(.5, .1, length(fract(w) - .5)) * (1. - y / 150.) * .55; }
+  if (y < 30. && y > -190.) { vec2 w = q / 92. + vec2(sin(time * .11) * .6, time * .012), id = floor(w); float k = hash(id + 3.);
+    vec2 o = .5 + .32 * vec2(sin(time * .6 + k * 30.), cos(time * .47 + k * 50.)); float z = length(fract(w) - o) * 92.;
+    d += vec3(1., .86, .42) * step(.62, k) * (smoothstep(2.1, .5, z) + .16 * smoothstep(15., 0., z)) * (.35 + .65 * max(0., sin(time * 1.3 + k * 60.))); }
+  return mix(c, d, fair); }
 vec3 weather(vec3 c, vec3 b, vec2 p, float sea) {
   float u = clamp(res.y / 560., .85, 1.5), open = under > 0. ? smoothstep(2., -4., p.y - sea) : 1., l = dot(b, vec3(.4, .4, .2)); vec2 q = p / u;
   vec2 m = smoothstep(vec2(-10.), vec2(10.), p - hud.xy) * smoothstep(vec2(-10.), vec2(10.), hud.zw - p); open *= 1. - .75 * m.x * m.y;

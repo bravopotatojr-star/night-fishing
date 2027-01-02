@@ -27,7 +27,7 @@ void main() {
     float a = cloud(q * vec2(.8, 2.1) + vec2(time * .035, time * .012)),
       e = cloud(q * vec2(1.5, 3.3) - vec2(time * .05, 0.)); float f = low * smoothstep(.34, .82, a * .6 + e * .4) * fog;
     c = mix(c, fogc + b * .55, f); } }   // 안개가 닿지 않는 높이는 건너뛴다
-  c += b * bloom; if (air.x + air.y + air.z + air.w + drift.w > .02) c = weather(c, b, p, surf);
+  c += b * bloom; if (air.x + air.y + air.z + air.w + drift.w > .02) c = weather(c, b, p, surf); if (fair > .02) c = bright(c, b, p, surf);
   if (wet > 0.) {   // 위에서 비쳐 드는 빛 기둥과 어른거리는 물무늬
     float x = p.x + p.y * .34, r = noise(vec2(x / 62., time * .17)) * noise(vec2(x / 23. + 9., time * .23)); float up = exp(-y / (res.y * .62));
     c += vec3(.34, .66, .72) * smoothstep(.2, .62, r) * up * .42 * wet;
@@ -62,5 +62,5 @@ export function finish(cv, w, h, time, o) {
     fogc: o.fogc || [0.3, 0.37, 0.44], look: o.look || [w / 2, h / 2],
     near: o.near || 0, split: o.split || 0, under: o.under || 0, surf: o.surf || 0, hole: o.hole || [0, 1, 0], hud: o.hud || [0, 0, 0, 0],
     air: [air.rain, air.snow, air.wind + air.gust * 0.6, air.dust], drift: [air.fall % 600, air.run % 900,
-      0.1 + air.gust * 0.55, air.flash], tip: o.tip || 0 }); G.draw();
+      0.1 + air.gust * 0.55, air.flash], tip: o.tip || 0, fair: air.fair }); G.draw();
 }

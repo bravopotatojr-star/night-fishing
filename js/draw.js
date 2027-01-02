@@ -96,7 +96,8 @@ export function makeView() {
       under: V?.under ? V.under * (1 - M.hide) : 0, surf: (fx.surf || 0) * eye[2] + eye[1],
       hole: V?.pit && fx.pit ? [fx.pit[0] * eye[2] + eye[0], fx.pit[1] * eye[2], 1] : null,
       tip: (fx.tip || 0) * eye[2] + eye[0],
-      fog: ((V?.fog ?? 0.5) + air.rain * 0.05 + air.snow * 0.1) * (1 - M.hide) * (M.place?.id === 'ness' ? 1 - 0.8 * grown(7) : 1),
+      fog: ((V?.fog ?? 0.5) + air.rain * 0.05 + air.snow * 0.1 - air.fair * 0.3 * (V?.fog ?? 0.5)) * (1 - M.hide) * 
+        (M.place?.id === 'ness' ? 1 - 0.8 * grown(7) : 1),
       fogy: (fx.fogy || fx.water || h * 0.5) * eye[2] + eye[1],
       near: gloom, look: fx.look && [fx.look[0] * eye[2] + eye[0], fx.look[1] * eye[2] + eye[1]],
       split: Math.max(0, M.tension - 0.75) * 3 + (fx.scare > 0 ? 2 : 0) };

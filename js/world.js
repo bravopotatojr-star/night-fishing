@@ -1,4 +1,5 @@
-// 강태공의 세계 여행: 호수 셋, 강 다섯, 바다 셋과 그곳의 물고기, 글. 괴담은 네 곳에만 있다. 나머지 일곱 곳에서는 줄 끝의 이상한 것이 그곳 짐승(beast)이다. ghosts 귀신이 찾아온다, nessie 네시가 산다, scene 밤마다 한 번 나오는 장면
+// 강태공의 세계 여행: 호수 셋, 강 다섯, 바다 셋과 그곳의 물고기, 글. 괴담은 네 곳에만 있다. 나머지 일곱 곳에서는 줄 끝의 이상한 것이 그곳 짐승(beast)이다
+// sure 그 짐승이 밤마다 꼭 한 번은 온다, ghosts 귀신이 찾아온다, nessie 네시가 산다, scene 밤마다 한 번 나오는 장면
 export const TRIP = { baits: [7, 5, 4, 3], mix: [false, false, true, false, true], lumps: 2, more: [12, 2], hold: [6, 4], open: 3, big: 0.5, likes: 0.4,
   show: 6, soon: 2.2, beast: 1.3,
   stab: [0.17, 1] };
@@ -22,7 +23,7 @@ const F = (id, name, bait, kg, worth, cm, amp, dur, rest, size, look, more) => (
   size, look, day: 0, ...more });
 const ALL = ['same', 'clock', 'comes', 'echo'];
 export const PLACES = [
-  { id: 'tumen', beast: ['otter', '수달'], bait: '연어알', trick: { kind: 'lull', fish: ['sancheon', 'yeoneo', 'dumanyeol'], say: [['바우 뒤꾸마!',
+  { id: 'tumen', beast: ['otter', '수달'], sure: true, bait: '연어알', trick: { kind: 'lull', fish: ['sancheon', 'yeoneo', 'dumanyeol'], say: [['바우 뒤꾸마!',
     '바위 뒤 잔잔한 물이다. 물고기가 쉴 때 힘껏 감자!']] },
     name: '두만강', type: '강', land: '아시아 동북쪽', at: [131, 42.3], sign: [142, 50], line: '물살이 센 국경의 강', need: 16, visits: [3, 8], tells: ALL, quirk: 'flow',
     rule: '물살이 세다. 바위 뒤 잔잔한 물에 들었을 때 힘껏 감자.', who: '나루터 사공', say: ['강물이 차고 빠릅니다. 가을이면 연어가 바다에서 돌아옵니다.',
@@ -77,7 +78,7 @@ export const PLACES = [
       F('tigerfish', '타이거피시', 'fly', 3, 6, [40, 75], 1.04, 0.5, 0.8, 14, ['#cfd6d8', '#d1603a', 5, 3], { way: 'leap' }),
       F('nileperch', '나일농어', 'worm', 7, 14, [100, 190], 1.06, 1.0, 1.25, 23, ['#9aa4a6', '#6d6a66', 0, 3], { way: 'dive', big: true,
         free: ' 큰 놈은 사진만 찍고 돌려보냈다.' })] },
-  { id: 'titicaca', beast: ['grebe', '티티카카논병아리'], bait: '옆새우', trick: { kind: 'lure', fish: ['karachi'],
+  { id: 'titicaca', beast: ['grebe', '티티카카논병아리'], sure: true, bait: '옆새우', trick: { kind: 'lure', fish: ['karachi'],
     say: [['Con carachi vivo, a veces viene la trucha.', '산 카라치를 달면 송어가 올 때가 있어. 바로 던져 보자.']] },
     name: '티티카카호', type: '호수', land: '남아메리카, 안데스', at: [-69, -16], line: '구름 위의 높은 호수', need: 17, visits: [4, 8], tells: ALL, quirk: 'breath',
     rule: '높아서 숨이 차다. 오래 감으면 힘이 빠지니 쉬어 가며 감자.', who: '갈대섬 아이', say: ['안녕하세요? 여기는 구름보다 높아요. 천천히 숨 쉬세요.',

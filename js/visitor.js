@@ -4,23 +4,24 @@ import { DOK, FRIEND, GIVE, WARM, ghostOf, keyOf } from './ghosts.js';
 
 const eul = (w) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '을' : '를');
 export function makeVisitors({ rand, io, M, sit, both, dark, friend = '', ghosts = true, tongue = null, place = null, day = 0, mood = {},
-  met = {}, bag = {} }) {
+  met = {}, bag = {}, still = () => false }) {
   const between = ([a, b]) => a + (b - a) * rand();
   let wait = 0, late = 0, count = 0, lied = false, forced = '', kind = '', dok = !!mood.dok, warm = !!mood.warm;
   const key = keyOf(day, place); let W = ghostOf(day, place, 0, 0, bag.back), nth = 0, greetAs = '';   // greetAs: 불려 온 까닭이 있는 귀신은 그 말을 한다
   function come() {
+    const off = still(), haunted = ghosts && !off, fun = dok && !off; if (off) { forced = greetAs = ''; if (kind) { kind = ''; return; } }   // 귀신을 꺼 둔 밤
     if (kind !== 'friend' && (M.sub === 'ready' || M.sub === 'wait')) M.msg = '';   // 누가 올 때는 앞 낚시의 글을 치운다
     if (kind === 'friend') {   // 이름을 찾은 이가 제 모습으로 온다. 손님의 차례에는 넣지 않는다
       kind = ''; M.visitor = { ghost: false, friend, look: 'vis_' + friend, feet: true, shadow: true, x: 0.7, mode: 'come', t: 0, step: 0 };
       io.say(FRIEND[friend].hi); return;
     }
-    if (kind || (!forced && count === (dok && !place ? 2 : 1) && (dok || warm))) {   // 우스운 밤의 도깨비, 편안한 밤의 따뜻한 손님
-      const sort = kind || (dok ? 'dok' : 'warm'); dok = warm = false; kind = ''; count++;
+    if (kind || (!forced && count === (fun && !place ? 2 : 1) && (fun || warm))) {   // 우스운 밤의 도깨비, 편안한 밤의 따뜻한 손님
+      const sort = kind || (fun ? 'dok' : 'warm'); dok = warm = false; kind = ''; count++;
       M.visitor = { ghost: false, [sort]: true, look: 'vis_' + sort, feet: true, shadow: sort !== 'dok', x: 0, mode: 'come', t: 0, step: 0 };
       io.say(sort === 'dok' ? DOK.come : '누가 온다. 김이 나는 것을 들었다.'); if (sort === 'dok') io.sfx('hum'); return;
     }
     const boto = !!place?.boto && count === 0, first = place && !boto ? 0 : 1;   // 괴담이 있는 여행지에서는 첫 손님부터 귀신이다. 아마존강만 흰옷 사내가 먼저 온다
-    const sure = forced || (ghosts && !boto && count === first), luck = ghosts && !boto && count > first;
+    const sure = forced || (haunted && !boto && count === first), luck = haunted && !boto && count > first;
     const ghost = sure || (luck && rand() < MOON.ghost[0] + (MOON.ghost[1] - MOON.ghost[0]) * dark), only = rand() < 0.5;
       // 처음은 사람, 다음은 귀신
     const word = forced; count++; forced = ''; W = ghostOf(day, place, nth, met[key] || 0, bag.back); if (ghost) { nth++; met[key] = (met[key] || 0) + 1;
@@ -29,8 +30,8 @@ export function makeVisitors({ rand, io, M, sit, both, dark, friend = '', ghosts
     M.visitor = { ghost, boto, look: 'vis_' + W.id, feet: !ghost || (!both && only), shadow: !ghost || (!both && !only),
       x: 0, mode: 'come', t: 0, step: 0, nth: word ? Math.max(2, count) : count };
     if (word) { io.say(word); return; }
-    if (count === 1) io.say(ghosts ? place?.coming || W.come || '누가 온다. 발과 그림자를 잘 보자.' : '누가 낚시 구경을 온다.');
-    if (count > 1 && ghosts) io.say(!place && W.come ? W.come : count === 2 ? '또 누가 온다. 발이나 그림자가 없으면 텐트에 숨자.' : '누가 온다. 발과 그림자를 잘 보자.');
+    if (count === 1) io.say(haunted || boto ? place?.coming || W.come || '누가 온다. 발과 그림자를 잘 보자.' : '누가 낚시 구경을 온다.');
+    if (count > 1 && haunted) io.say(!place && W.come ? W.come : count === 2 ? '또 누가 온다. 발이나 그림자가 없으면 텐트에 숨자.' : '누가 온다. 발과 그림자를 잘 보자.');
   }
   const leave = (v) => { v.mode = 'go'; };
   function arrive(v, hidden) {

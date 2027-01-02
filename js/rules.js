@@ -52,7 +52,7 @@ export const TELLS = {
 };
 
 export const FIGHT = {
-  wait: [4, 8.5], soon: [1.8, 3.2], air: 0.55, nibble: { leap: [0, 1], dive: [2, 1.3], small: [2, 0.6], plain: [1, 1] }, nibbleGap: [0.45, 0.9], early: 0.8,
+  wait: [7, 13], soon: [3, 5], air: 0.55, nibble: { leap: [0, 1], dive: [2, 1.3], small: [2, 0.6], plain: [1, 1] }, nibbleGap: [0.9, 1.8], early: 0.8,
     earlyAll: 2, window: 1.1, quick: 0.08, late: 0.06, startDist: 0.78,
     reel: 0.115, run: 0.17, drift: 0.012, creep: 0.05,
   // 낚싯대 당기기: 세우는 데 raise초, 눕히는 데 lower초. 한 번 세우면 pump만큼 끌려오고, 눕힐 때 감지 않으면 도로 간다

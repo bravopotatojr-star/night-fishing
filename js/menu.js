@@ -10,10 +10,12 @@ export function makeMenu({ game, duo }) {
   box.id = 'menu'; list.id = 'menuBox'; list.append(Object.assign(document.createElement('h2'), { id: 'menuHead' })); box.append(list);
   document.body.append(box);
   const inTrip = () => S.phase === 'play' && !duo()?.on() && S.travels() && (S.M?.place || S.M?.sub === 'town');
+  const onTrip = () => !duo()?.on() && S.travels() && !!(S.M?.place || S.M?.sub === 'town' || S.M?.kind === 'trip');   // 지도에서도, 마을과 밤에서도
   const rows = [   // [이름, 글, 보일 때, 하는 일]
     ['go', () => '이어서 하기', () => true, () => turn(false)],
     ['rooms', () => '방 다시 고르기', () => duo()?.on() && S.phase !== 'pair', () => { turn(false); duo().rooms(); }],
     ['map', () => (ask === 'map' ? '그래, 지도로. 이 밤은 두고 간다' : '세계 지도로'), inTrip, () => sure('map', () => game.roam())],
+    ['ghost', () => (S.bag.quiet ? '여행 중 귀신: 끔' : '여행 중 귀신: 켬'), onTrip, () => game.quiet()],
     ['mute', () => $('mute').textContent, () => true, () => click($('mute')), true],
     ['fit', () => '손에 맞추기', () => true, () => { turn(false); click($('fitBtn')); }],
     ['lang', () => 'Language', () => true, () => click($('tongue')), true],
@@ -21,19 +23,21 @@ export function makeMenu({ game, duo }) {
       () => sure('title', () => (duo()?.on() ? duo().out() : game.home()))],
   ].map(([id, say, when, act, raw]) => { const e = document.createElement('button'); e.id = 'menu_' + id; list.append(e);
     e.addEventListener('click', (v) => { if (!v.detail) return; if (id !== ask) ask = false; act(); words(); }); return { id, e, say, when, raw }; });
-  tip.id = 'menuTip'; list.append(tip);
+  tip.id = 'menuTip'; list.append(tip); const sum = document.createElement('p'); sum.id = 'menuTally'; $('menuHead').after(sum);
   // 하던 것을 잃을 때만 한 번 더 묻는다
   function sure(id, act) { if (S.phase === 'play' && ask !== id && !duo()?.on()) { ask = id; return; } turn(false); act(); }
   function words() {
-    $('menuHead').textContent = t(duo()?.on() ? '메뉴' : '잠깐 멈춤'); btn.setAttribute('aria-label', t('메뉴'));
+    sum.textContent = duo()?.on() ? duo().tally() : ''; $('menuHead').textContent = t(duo()?.on() ? '메뉴' : '잠깐 멈춤'); btn.setAttribute('aria-label', t('메뉴'));
     for (const r of rows) { const s = r.say(); r.e.textContent = r.raw ? s : t(s); r.e.style.display = r.when() ? '' : 'none'; }
     tip.textContent = t({ pad: '십자키 고르기 · A 정하기 · B 닫기', key: '화살표 고르기 · 스페이스 정하기 · Esc 닫기' }[document.body.dataset.by] || '');
   }
   onLang(() => setTimeout(words));
   function turn(on) { open = on; ask = false; at = null; box.style.display = on ? 'flex' : 'none'; if (on) { game.letGo(); words(); } }
-  function click(e) { busy = true; try { e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); } finally { busy = false; } }
+  function click(e) { busy = true; try { e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); } finally {
+    busy = false; } }
   // 지금 맨 위에 열린 창
-  const layer = () => ($('fit').style.display === 'flex' ? $('fitBox') : open ? list : ['title', 'clear', 'over', 'end'].includes(S.phase) ? $('sheet') : null);
+  const layer = () => ($('fit').style.display === 'flex' ? $('fitBox') : open ? list : ['title', 'clear', 'over',
+    'end'].includes(S.phase) ? $('sheet') : null);
   const seen = (on) => [...on.querySelectorAll('button')].filter((e) => !e.disabled && e.offsetWidth > 0);
   function move(k, all) {
     if (!at) { at = all[0]; return; }   // 그쪽에 있는 가장 가까운 단추로. 없으면 끝에서 반대쪽으로 돈다

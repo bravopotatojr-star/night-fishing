@@ -178,14 +178,16 @@ export function makePanels() {
         still = night && (M.sub === 'climb' || M.sub === 'stare');
       const under = () => `잡은 물고기 ${M.got.length} · 깊이 ${Math.round(M.y / 40)}m`;
       const more = () => `${S.bag.feed ? ` · 떡밥 ${S.bag.feed.n}` : ''}${S.bag.cake ? ` · 깻묵 ${S.bag.cake}` : ''}`;
-      const townly = () => `${M.to.name} · ${S.bag.money}냥${M.junk ? ` · 쓰레기 ${M.junk}` : ''}${more()}\n미끼 ${
+      const townly = () => M.duo
+        ? `${hourWord(M)} · ${M.to.name}\n쓰레기 ${Math.round(M.clean * 4)}/4 · 떡밥 ${M.batter}/8` :
+         `${M.to.name} · ${S.bag.money}냥${M.junk ? ` · 쓰레기 ${M.junk}` : ''}${more()}\n미끼 ${
         M.baits.reduce((a, n) => a + n, 0)}개 · ${M.to.bait} ${M.baits[1]}개`;
       put('hud', !play || store || deep || M.calm || M.taste ? '' : dive ? under() : town ? townly()
         : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
         S.bag.bottles}` : ''}${M.baits[3] ? ` · 팥알 ${M.baits[3]}` : ''}${S.bag.feed ? ` · 떡밥 ${S.bag.feed.n}` : ''}${S.bag.cake ? ` · 깻묵 ${
           S.bag.cake}` : ''}\n지렁이 ${M.baits[0]} 산딸기 ${M.baits[1]} 반딧불이 ${M.baits[2]}`
-        : M.duo ? hourWord(M) : `${hourWord(M)}\n바구니 ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${
-          M.seats}/${SEATS_MAX}`);
+        : M.duo ? hourWord(M) : M.place && S.bag.quiet && !M.place.beast ? `${hourWord(M)}\n바구니 ${M.kg}/${M.need}칸`
+        : `${hourWord(M)}\n바구니 ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${M.seats}/${SEATS_MAX}`);
       document.body.classList.toggle('scenic', night && M.watching()); document.body.classList.toggle('sunk', deep && !trip);   // 그곳만의 장면을 볼 때는 글을 아래로 내린다
       put('msgText', night && !M.watching() ? M.msg : ''); put('cap', play && !store && S.cap ? S.cap.text : '');
       see('talk', talk, 'flex'); if (talk) { const l = M.talk.lines[M.talk.i], two = Array.isArray(l); put('who', two ? l[0] : M.talk.who);
@@ -197,9 +199,11 @@ export function makePanels() {
       const may = play && !still && !store && M.sub !== 'part' && M.sub !== 'pass' && !M.still && (!deep || M.talk);
       see('a', chart || may); $('a').classList.toggle('rest', !!M?.taste && M.sub === 'wait');   // 첫 줄에서는 누를 때까지 흐리게 둔다
       const NOW = { revive: '붙잡기', bite: '챔질!', hooked: M?.hung === 'lure' ? '먹기' : '당기기' };
-      const nightly = () => (M.over ? '계속' : night && M.watching() ? '…' : idle ? '던지기' : fight ? '감기' : (night && NOW[M.sub]) || '…');
+      const nightly = () => (M.over ? '계속' : night && M.watching() ? '…' : idle
+        ? ['던지기', '담기', '보내 주기'][M.holds?.() || 0] : fight ? '감기' : (night && NOW[M.sub]) || '…');
       const where = () => (M.shop.items()[M.shop.sel].kind === 'home' ? '가기' : '핀 꽂기'),
-        work = () => (M.dough ? KNEAD[M.dough.phase] : M.dig ? '찌르기' : M.near ? USE[M.near.type] : '…');
+        work = () => (M.dough ? KNEAD[M.dough.phase] : M.dig ? '찌르기' : M.near ? (M.duo && { bowl: '반죽!',
+          mate: '짝!' }[M.near.type]) || USE[M.near.type] : '…');
       if (play) put('a', chart ? where() : talk ? '다음' : dive ? '떠오르기' : !day ? nightly() : work());
       $('a').dataset.pad = fight || M?.sub === 'revive' ? '오른쪽 스틱' : 'A'; $('a').classList.toggle('now', night && M.sub === 'bite');
       const rope = day && !talk && !store && M.near?.type === 'trap' && M.ready();
@@ -214,7 +218,7 @@ export function makePanels() {
       see('c', night && !still && !M.over && (M.visitor || M.inside)); put('c', night && M.inside ? '나가기' : '텐트');
       const rod = night && by === 'touch' && M.hide === 0 && !M.over && ['wait', 'bite', 'fight'].includes(M.sub);   // 밤에는 같은 조이스틱이 낚싯대다
       see('walk', rod || dive || (day && !talk && !store && !M.dough), 'flex'); $('walk').classList.toggle('rod', rod);
-      see('baits', idle && !M.calm && !M.taste && !M.watching() && !M.visitor && M.hide === 0);
+      see('baits', idle && !M.holds?.() && !M.calm && !M.taste && !M.watching() && !M.visitor && M.hide === 0);
       if (idle) {
         const say = M.water(), heard = say && S.cap?.left > 0 && S.cap.text.startsWith(say.split('.')[0]), wet = heard ? '' : say;
             // 위에서 말하는 동안은 여기서 또 말하지 않는다

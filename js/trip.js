@@ -3,14 +3,15 @@ import { FRIEND, GIVE } from './ghosts.js';
 import { hintOf, missed, owing, small, tideLine } from './next.js';
 import { MOON } from './rules.js';
 import { TONGUE } from './tongue.js';
+import { ruleOf } from './calm.js';
 import { BACK } from './last.js';
 import { BAG, PLACES, TRIP, VOW, WET } from './world.js';
 
 export function makeTrip({ io, world, first, wet, seen, bag, tide, dark = 0.5, from = false, feast = '', soon = '' }) {
   const M = { kind: 'trip', sub: '', t: 0, talk: null, shop: null, to: null, stab: null, seen, hum: () => null };
   const stamps = () => Object.keys(world.done).length, open = (i) => i < stamps() + TRIP.open, all = () => stamps() === PLACES.length;
-  const mate = tide?.friend ? ' ' + FRIEND[tide.friend].there : '', tonight = tide && tideLine(tide, mate);
-  const word = () => {
+  const mate = () => (tide?.friend && !bag.quiet ? ' ' + FRIEND[tide.friend].there : '');
+  const word = () => { const tonight = tide && tideLine(tide, mate());
     if (feast && stamps() && (!all() || world.last)) return feast;   // 달력의 밤
     if (tide?.cm && world.last) return tonight;   // 내가 놓친 놈이 있는 밤
     if (stamps() && dark > MOON.none && !(all() && !world.last)) return '달이 없는 밤이다. 어느 물이든 큰 놈이 든다.';
@@ -22,9 +23,10 @@ export function makeTrip({ io, world, first, wet, seen, bag, tide, dark = 0.5, f
   // 그곳에서 만난 물고기. 셋을 다 만나면 핀이 금빛이 된다
   const met = (p) => p.fish.filter((f) => seen(f.id)), full = (p) => met(p).length === p.fish.length;
   const note = (p) => {
-    const own = Object.keys(GIVE).find((k) => GIVE[k].at === p.id && bag.odd?.[GIVE[k].item] && !bag.back?.[k]); if (own) return owing(bag, own);
+    const own = !bag.quiet && Object.keys(GIVE).find((k) => GIVE[k].at === p.id && bag.odd?.[GIVE[k].item] && !bag.back?.[k]);
+      if (own) return owing(bag, own);
     const gone = missed(world, p);
-    if (p === tide?.place) return (gone || (tide.fish.big ? `오늘 밤 이 물: ${tide.fish.name}. 떡밥에 큰 놈이 든다.` : `오늘 밤 이 물: ${tide.fish.name}. 큰 놈이 든다.`)) + mate;
+    if (p === tide?.place) return (gone || (tide.fish.big ? `오늘 밤 이 물: ${tide.fish.name}. 떡밥에 큰 놈이 든다.` : `오늘 밤 이 물: ${tide.fish.name}. 큰 놈이 든다.`)) + mate();
     if (gone) return gone;
     if (!world.done[p.id]) return p.line;
     const n = met(p).length, top = met(p).reduce((a, f) => (seen(f.id)[1] > a[1] ? [f.name, seen(f.id)[1]] : a), ['', 0]);
@@ -76,6 +78,8 @@ export function makeTrip({ io, world, first, wet, seen, bag, tide, dark = 0.5, f
     };
     W.still = () => lock > 0 || !!M.stab;
     W.tick = (dt) => { lock = Math.max(0, lock - dt); };
+    M.unhaunt = () => { if (M.shop === W && W.name === '세계 지도') W.line = word(); else if (M.shop === W && W.sel < PLACES.length &&
+      open(W.sel)) W.line = note(PLACES[W.sel]); };   // 귀신을 켜고 끄면 지도의 말도 바뀐다
     M.shop = W;
   }
   M.step = () => `trip${M.sub}${M.talk ? M.talk.i : ''}${M.shop ? 's' + M.shop.sel : ''}${M.to?.id || ''}`;
@@ -91,8 +95,8 @@ export function makeTrip({ io, world, first, wet, seen, bag, tide, dark = 0.5, f
       const say = p.say.map((q, i) => [p.who, q, TONGUE[p.id].say[i], TONGUE[p.id].lang]), h = hintOf(bag, p);
       // 다시 온 곳에서는 한마디만 듣고 바로 간다. 내 말은 그곳에서 아직 모르는 것
       if (world.done[p.id]) { world.calls = (world.calls || 0) + 1; io.enter(p, [say[world.calls % say.length],
-        ['나', p === tide?.place || missed(world, p) ? note(p) : h ? `아직 모르는 것: ${h}` : small(bag, p) || p.rule]]); return; }
-      io.enter(p, [...say, ['나', p.rule]]); return;
+        ['나', p === tide?.place || missed(world, p) ? note(p) : h ? `아직 모르는 것: ${h}` : small(bag, p) || ruleOf(p, bag)]]); return; }
+      io.enter(p, [...say, ['나', ruleOf(p, bag)]]); return;
     }
     if (!M.talk || !inp.aHit) return;
     io.sfx('tick'); M.t = 0;

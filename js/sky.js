@@ -25,7 +25,8 @@ export function moonPath(w, high, low) {
   return { x: w * (0.14 + sky.p * 0.78), y: low + (high - low) * arc, up: soft(arc / 0.34) * (1 - sky.gone) };
 }
 export function hourWord(M) {
-  if (now.M !== M) return '';
-  const q = Math.round((DUSK + (DAWN - DUSK) * now.p) * 4) / 4, h = Math.floor(q) % 24, m = (q % 1) * 60;
+  if (now.M !== M && !M.duo) return '';
+  const p = now.M === M ? now.p : Math.min(0.94, 0.04 + M.kg / M.need * 0.9);   // 함께 걷는 마을에서도 같은 시계를 본다
+  const q = Math.round((DUSK + (DAWN - DUSK) * p) * 4) / 4, h = Math.floor(q) % 24, m = (q % 1) * 60;
   return `${h >= 12 ? '밤' : h < 1 ? '한밤' : '새벽'} ${h % 12 || 12}시${m ? ` ${m}분` : ''}`;
 }

@@ -1,6 +1,6 @@
 // 여행지마다 하나씩 다른 물의 성질. 밤 낚시(night.js)의 힘겨루기에 끼어든다. 화면을 모른다
 const NAMES = { breath: '숨', gnaw: '줄', snag: '산호', wave: '파도' };
-export function makeWater({ place, M, io, rand }) {
+export function makeWater({ place, M, io, rand, still = () => false }) {
   const q = place.quirk, W = { gauge: null, see: q === 'fog' ? 2.4 : 99, far: q === 'deep' ? 0.12 : 0, limit: 1, rain: 0, hush: 0, call() {} };
   let left = 1, idle = 0, called = false, at = 0;
   // 던질 때마다: 소나기, 잔챙이, 갉힌 줄을 새로 한다
@@ -39,7 +39,7 @@ export function makeWater({ place, M, io, rand }) {
       if (W.hush < 2 && power) { W.hush = 0; io.say('"…거기 있구나." 대답해 버렸다. 누가 물가를 걸어온다.'); io.sfx('low'); io.feel('no'); W.call();
         } else if (W.hush <= 0) io.say('목소리가 나를 찾다가 멀어진다.');
     }
-    if (q === 'voice' && !called && M.time > at) {   // 손님일 때 훨씬 자주 부르지만, 물고기일 때도 가끔 들린다
+    if (q === 'voice' && !still() && !called && M.time > at) {   // 손님일 때 훨씬 자주 부르지만, 물고기일 때도 가끔 들린다
       called = true; if (rand() < (M.bite.kind === 'guest' ? 0.75 : 0.2)) { W.hush = 2.8;
         io.say('"얘야… 회는 누가 뜨고?" 물가에서 여자가 나를 부른다. 아버지 말투다.' + (M.heard() ? '' : ' 손을 떼자.'));
         io.sfx('whisper', place.id + 1); }

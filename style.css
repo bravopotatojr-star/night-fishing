@@ -276,6 +276,8 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   body:has(#cap:not(:empty)) #coach{top:122px}
   #msg{left:232px;right:96px;font-size:15px;line-height:1.35}}
 /* 물 위의 낌새는 미끼 칸 바로 위에 적는다 */
+/* 물고기를 담거나 보내고 나면 미끼 칸이 바로 떠오른다 */
+#baits{animation:baitUp .32s ease-out}@keyframes baitUp{from{opacity:0;transform:translateY(26px)}60%{opacity:1;transform:translateY(-5px)}}
 #baitLine.sign{color:#ffe08a;font-size:15px;font-weight:bold}
 /* 함께 하기: 집 안 주소를 적어 둔 기기에서만 첫 화면에 단추가 나온다 */
 #panel #duoBtn{height:54px;min-width:190px;font-size:19px;color:#cfe9ff}
@@ -314,7 +316,10 @@ body[data-by=pad] #shopTop .leave::after{content:'B'}
 #menu{display:none;position:fixed;inset:0;z-index:20;align-items:center;justify-content:center;background:rgba(6,10,20,.72)}
 #menuBox{display:flex;flex-direction:column;gap:9px;width:min(360px,calc(100% - 28px));max-height:100%;overflow:auto;padding:10px;box-sizing:border-box}
 #menuBox h2{margin:0;text-align:center;font-size:22px;color:#ffe9b8}#menuBox button{flex:none;min-height:50px;padding:4px 14px;font-size:18px;line-height:1.2}
-#menuTip{margin:0;text-align:center;font-size:15px;color:#d8cba8}#menuTip:empty{display:none}
+#menuTip{margin:0;text-align:center;font-size:15px;color:#d8cba8}#menuTip:empty,#menuTally:empty{display:none}
+#menuTally{margin:0;white-space:pre-line;text-align:center;font-size:16px;font-weight:bold;line-height:1.5;color:#ffe9b8}
 button.focus,.drawn button.focus{box-shadow:0 0 0 3px #ffcf66,0 0 18px rgba(255,190,80,.75);color:#fff}
-@media (max-height:480px){#menuBox{display:grid;grid-template-columns:1fr 1fr;width:min(560px,calc(100% - 28px))}#menuBox h2,#menuTip,#menu_go{grid-column:1/3}
+@media (max-height:480px){#menuBox{display:grid;grid-template-columns:1fr 1fr;width:min(560px,calc(100% - 28px))}
+  #menuBox h2,#menuTip,#menuTally,#menu_go{grid-column:1/3}
+  #menuTally{font-size:15px;line-height:1.3}
   #menuBox button{min-height:46px;font-size:17px}}

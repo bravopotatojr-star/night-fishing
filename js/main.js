@@ -38,7 +38,7 @@ const water = () => (S.phase === 'play' && S.M.kind === 'night' && !S.M.over ? S
   hand = makeEase({ press: game.press, sub: water, playing: () => S.phase === 'play',
     tryBuzz, test: test && q.get('rest') !== '1' });
 // 집 안 서버가 표시를 끼운 판에서만 함께 하기를 불러온다 (docs/multi/RESEARCH.md)
-let duo = null; const together = (at) => import('./duo_ui.js').then((m) => { duo = m.makeTogether({ game, at }); });
+let duo = null; const together = (at) => import('./duo_ui.js').then((m) => { duo = m.makeTogether({ game, at, nick: () => account.nick() }); });
 const home = makeHome({ title: () => S.phase === 'title' && S.lock <= 0, here: together, who: () => account.id() });
   if (document.querySelector('meta[name="duo"]')) together();
 const account = makeAccount({ game, host: home.host, live: !test || q.get('sync') === '1' });
@@ -82,7 +82,7 @@ function frame(t) {
   last = t;
   poll(); awake(dt);
   const rests = hand.rests(dt) || resting() || menu.open; duo?.step(dt * speed, rests);
-  if (!rests && !duo?.writing()) { coach.step(S, dt); for (let i = 0; i < speed; i++) game.tick(dt); }
+  if (!rests) { coach.step(S, dt); for (let i = 0; i < speed; i++) game.tick(dt); }
   view.draw(S, dt);
   panels.show(S); duo?.show(); home.show(); menu.show(); account.step(1 / 60);
   if (S.phase === 'play' && S.M.hum) hum(S.M.hum());
