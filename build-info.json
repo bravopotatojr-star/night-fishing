@@ -1,7 +1,7 @@
 {
-  "game": "e81509c4a45a",
-  "files": 118,
-  "bytes": 4668716,
+  "game": "3ce27728381f",
+  "files": 120,
+  "bytes": 4682952,
   "list": [
     "assets/art.webp",
     "assets/breath.mp3",
@@ -15,9 +15,11 @@
     "assets/whisper.mp3",
     "duo.css",
     "index.html",
+    "js/account.js",
     "js/almanac.js",
     "js/art.js",
     "js/atlas.js",
+    "js/boto.js",
     "js/buzz.js",
     "js/coach.js",
     "js/creel.js",

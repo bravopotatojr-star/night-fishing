@@ -25,13 +25,18 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5, dra
   const last = DAYS.length - 1, KEEP = ['helped', 'asked', 'bell', 'money', 'bottles', 'rod', 'haul', 'trap', 'set', 'suit', 'earned', 'story',
     'cake', 'beans', 'feed'];
   // 여행을 떠난 뒤에 네 밤을 다시 하면 그 날과 가방은 따로 적는다(again). 도장과 여행 가방은 그대로 남는다
-  if (saved.world && saved.day > 0 && saved.day <= last) { saved.again = { day: saved.day, bag: saved.bag }; saved.day = 'end'; }
+  const part = () => {
+    if (saved.world && saved.day > 0 && saved.day <= last) { saved.again = { day: saved.day, bag: saved.bag }; saved.day = 'end'; } }; part();
   const mid = (d) => (d > 0 && d <= last ? d : 0), due = () => mid(saved.day), redo = () => mid(saved.again?.day);   // 이어 할 날
   const S = { phase: 'title', at: null, day: 0, M: null, panel: null, cap: null, fails: 0, shake: 0, lock: 0, tries: 0, seed, bag,
     stories: saved.stories || {}, log: [], fx: [], freeze: 0, scroll: 0, ask: false };
   const inp = { a: false, b: false, c: false, dir: 0, aHit: false, bHit: false, cHit: false }, held = { left: false, right: false };
   let two = null;   // 함께 하는 동안 판의 단추를 받는 쪽(duo_ui.js)
   let brew = null, clock = 0, baits = null, bell = false, back = null, place = null, twice = false;   // place: 세계 여행에서 낚시하는 곳
+  // 다른 기기에서 이어진 기록으로 갈아 끼운다. 첫 화면에서만 (account.js)
+  function take(v) { for (const k of Object.keys(saved)) delete saved[k]; Object.assign(saved, v); Object.assign(bag, { fish: saved.fish || {},
+    tips: saved.tips || [],
+    odd: saved.odd || {}, back: saved.back || {}, chat: saved.chat || {}, signs: saved.signs }); S.stories = saved.stories || {}; part(); }
   const note = (type, o) => { if (S.log.length < 5000) S.log.push({ type, t: Math.round(clock * 1000), ...o }); };
   const pack = () => JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, bag[k]]))));
   const keep = (where) => {
@@ -282,7 +287,8 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5, dra
   if (at === 'w1') { (saved.world ||= { done: {} }).vowed = false; travel(); note('start', { at }); } else if (i >= 0) begin(STARTS[i].day);
   // 멈춤 메뉴에서: 하던 밤을 두고 세계 지도로
   const back2map = () => { io.sfx('page'); twice = false; Object.assign(bag, JSON.parse(JSON.stringify(saved.bag || {}))); travel(); };
-  return { S, pair, home: title, roam: back2map, inp, press, crank, letGo, tick, saved: () => (saved.day == null ? null : String(saved.day)) };
+  return { S, pair, take, title: () => (S.phase === 'title' && !S.ask) || S.phase === 'pair', home: title, roam: back2map, inp, press, crank,
+    letGo, tick, saved: () => (saved.day == null ? null : String(saved.day)) };
 }
 const KEY = 'night-fishing';
 export const browserStore = {

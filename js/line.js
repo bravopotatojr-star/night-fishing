@@ -1,6 +1,7 @@
 // 낚싯대와 줄: 늘어진 줄이 당겨지면 물을 털며 팽팽해지고, 떨고, 터지면 채찍처럼 되감긴다. 규칙의 숫자(힘, 당김, 거리)만 보고 그린다
 import { FIGHT } from './rules.js';
 import { TRICK } from './trick.js';
+import { LEAP, snatch } from './boto.js';
 import { STOW } from './creel.js';
 import { gathering } from './draw_dough.js';
 import { thing } from './draw_odd.js';
@@ -292,15 +293,17 @@ function catchOf(g, f, { rx, ry, wy, k, time, fx, lamp }) {
   const live = f.id && !f.id.startsWith('odd_'), R = [0.32, 0.5, 0.95], t = f.t,
     r = f.cm && live ? span(f.cm) * k / long(f.id) : Math.min(40, 9 + f.size * 0.95) * k,
     ex = live ? rx + 2 * k : rx + 20 * k, ey = live ? ry + 14 * k + r * 1.45 : wy - 34 * k,
-    rise = ease(Math.sqrt(Math.min(1, t / R[0]))), home = ease((t - R[1]) / (R[2] - R[1])), drift = lim((t - R[0]) / (R[1] - R[0]), 0, 1),
+    rise = ease(Math.sqrt(Math.min(1, t / R[0]))), home = f.taken ? 0 : ease((t - R[1]) / (R[2] - R[1])), drift = lim((t - R[0]) / (R[1] - R[0]), 0, 1),
     topX = f.x + (ex - f.x) * 0.34, topY = Math.min(ey, f.y - r * 2) - 10 * k, down = r * 2.6,
-    x = f.x + (topX - f.x) * rise + (ex - topX) * home,
-      y = (f.y + down) + (topY - f.y - down) * rise - 5 * k * Math.sin(drift * Math.PI) + (ey - topY) * home;
+    x0 = f.x + (topX - f.x) * rise + (ex - topX) * home,
+      y0 = (f.y + down) + (topY - f.y - down) * rise - 5 * k * Math.sin(drift * Math.PI) + (ey - topY) * home,
+    mouth = f.taken && snatch(g, f, topX, topY, f.y, k), [x, y] = mouth || [x0, y0]; if (f.taken && t > LEAP.bite && !mouth) return;
   const calm = Math.max(0.12, 1.9 - t), turn = live ? Math.PI / 2 + lim(Math.atan2(y - ry,
     x - rx) - Math.PI / 2, -0.5, 0.5) * (1 - home) + Math.sin(time * 13) * 0.14 * calm * home
     : Math.sin(time * 26) * 0.16 * calm * home;
-  g.lineWidth = 1.4 * k; g.strokeStyle = 'rgba(255,250,235,.9)'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(x - (live ? Math.cos(turn) * r * 1.4 : 0),
-    t < 0.5 ? Math.min(f.y + 2 * k, y - (live ? Math.sin(turn) : 1) * r * 1.4) : y - (live ? Math.sin(turn) : 1) * r * 1.4); g.stroke();
+  if (!mouth) { g.lineWidth = 1.4 * k; g.strokeStyle = 'rgba(255,250,235,.9)'; g.beginPath(); g.moveTo(rx, ry);
+    g.lineTo(x - (live ? Math.cos(turn) * r * 1.4 : 0),
+    t < 0.5 ? Math.min(f.y + 2 * k, y - (live ? Math.sin(turn) : 1) * r * 1.4) : y - (live ? Math.sin(turn) : 1) * r * 1.4); g.stroke(); }
   const shine = Math.max(0, 1 - Math.abs(t - 0.42) / 0.2);   // 꼭대기에서 등불이 몸을 한 번 훑는다
   if (f.gold) glow(g, x, y, r * 4.2, '255,186,60', 0.75 * f.gold * Math.min(1, t * 3));
   glow(g, x, y, r * (2.6 + shine * 1.6), lamp || '255,226,150', 0.3 * Math.min(1, calm) + shine * 0.5);
@@ -341,7 +344,7 @@ function events(S, fx, { x, y, k, rx, ry, wy, R, w, h, at }) {
       if (e.newGold) { fx.burst(x, y, 40, { c: '#ffc24a', up: 560 * k, wide: 210 * k, r: 4.6 * k, life: 1.5 }); fx.ring(x, y, 190); }
       wet([8, 14, 24][big], 190, [120, 190, 300][big], 3.4); fx.ring(x, y, [70, 110, 160][big]); fx.kick(-0.5); fx.punch = 1;
         fx.fly = { t: 0, x, y, big, id: e.id, size: e.size,
-        cm: e.cm || 0, lay: e.lay, freed: e.freed, gold: e.newGold ? 1 : e.gold ? 0.5 : 0 };
+        cm: e.cm || 0, lay: e.lay, taken: e.taken, freed: e.freed, gold: e.newGold ? 1 : e.gold ? 0.5 : 0 };
       const side = [e.newGold ? Math.min(rx + 170 * k, w - 84) : Math.min(rx + 84 * k, w - 52), Math.max(wy - 60 * k,
         h > w ? 290 : h > 480 ? 214 : h * (e.newGold ? 0.56 : 0.43))];
           // 물고기를 가리지 않는 옆자리

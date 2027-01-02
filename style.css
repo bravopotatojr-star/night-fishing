@@ -280,8 +280,12 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 /* 함께 하기: 집 안 주소를 적어 둔 기기에서만 첫 화면에 단추가 나온다 */
 #panel #duoBtn{height:54px;min-width:190px;font-size:19px;color:#cfe9ff}
 #fitBox label{align-self:center;justify-self:end;font-size:16px;color:#ffe3b8}
-#homeAt{min-width:0;height:48px;box-sizing:border-box;padding:0 4px;font:inherit;font-size:17px;text-align:center;
+#homeAt,#nickIn,#linkIn{min-width:0;height:48px;box-sizing:border-box;padding:0 4px;font:inherit;font-size:17px;text-align:center;
   color:#2b2118;background:#efe6cf;border:2px solid #17110c;border-radius:9px}
+/* 눕힌 휴대폰에서는 설정을 세 줄로 놓아 한 화면에 들인다 */
+@media (max-height:480px) and (min-width:640px){#fitBox{grid-template-columns:repeat(3,1fr);gap:5px 8px;max-width:760px;width:94vw}
+  #fitBox h2,#fitNote,#fitBox #fitShut{grid-column:1/4}#fitBox h2{display:none}#fitBox button{height:44px;font-size:16px}
+  #homeAt,#nickIn,#linkIn{height:44px;font-size:16px}#fitNote{font-size:15px}}
 @media (max-height:480px){   /* 눕힌 휴대폰: 혼자 하기와 나란히 */
   .title #sheet{flex-flow:row wrap;justify-content:center}.title #sheet>h1,.title #sheet>p{width:100%}
   #panel.title #ok,#panel #duoBtn{flex:1 1 auto;height:48px;min-width:112px;padding:0 10px;font-size:17px;white-space:nowrap}

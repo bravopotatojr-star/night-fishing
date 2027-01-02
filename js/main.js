@@ -1,4 +1,5 @@
 // 시작: 주소의 옵션을 읽고, 부품을 잇고, 화면을 돌린다
+import { makeAccount } from './account.js';
 import { browserStore, makeGame } from './game.js';
 import { makeView } from './draw.js';
 import { makePanels } from './panels.js';
@@ -38,7 +39,9 @@ const water = () => (S.phase === 'play' && S.M.kind === 'night' && !S.M.over ? S
     tryBuzz, test: test && q.get('rest') !== '1' });
 // 집 안 서버가 표시를 끼운 판에서만 함께 하기를 불러온다 (docs/multi/RESEARCH.md)
 let duo = null; const together = (at) => import('./duo_ui.js').then((m) => { duo = m.makeTogether({ game, at }); });
-const home = makeHome({ title: () => S.phase === 'title' && S.lock <= 0, here: together }); if (document.querySelector('meta[name="duo"]')) together();
+const home = makeHome({ title: () => S.phase === 'title' && S.lock <= 0, here: together, who: () => account.id() });
+  if (document.querySelector('meta[name="duo"]')) together();
+const account = makeAccount({ game, host: home.host, live: !test || q.get('sync') === '1' });
 const menu = makeMenu({ game, duo: () => duo });
 const poll = listen({
   quiet: panels.hush,
@@ -81,7 +84,7 @@ function frame(t) {
   const rests = hand.rests(dt) || resting() || menu.open; duo?.step(dt * speed, rests);
   if (!rests && !duo?.writing()) { coach.step(S, dt); for (let i = 0; i < speed; i++) game.tick(dt); }
   view.draw(S, dt);
-  panels.show(S); duo?.show(); home.show(); menu.show();
+  panels.show(S); duo?.show(); home.show(); menu.show(); account.step(1 / 60);
   if (S.phase === 'play' && S.M.hum) hum(S.M.hum());
   sound.mood(mood(), hush());
   const M = S.M, where = S.phase !== 'play' ? '' : M.kind === 'night' ? M.place?.id || 'night' : M.kind === 'day' ? 'day' : M.sub === 'town' ? M.to.id : '';

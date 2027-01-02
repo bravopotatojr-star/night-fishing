@@ -218,16 +218,18 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
       if (how === 'land') {
         const [lo, hi] = b.mother ? [150, f.cm[1]] : f.cm, cm = b.cm || Math.round(lo + (hi - lo) * b.q), old = bag.fish[f.id],
           kg = f.kg + (b.q > F.grand ? 1 : 0);
-        M.kg += kg; M.caught.push(f.id); M.haul.push([f.id, cm]); const gold = M.flow > 0 && M.flow === M.reads, newGold = gold && !bag.fish[f.id]?.[2];
+        const took = trick.robs(f, b); if (!took) { M.kg += kg; M.caught.push(f.id); M.haul.push([f.id, cm]);
+          } const gold = M.flow > 0 && M.flow === M.reads, newGold = gold && !bag.fish[f.id]?.[2];
           io.caught(f.id, cm, gold);
-          io.sfx('fish', f.size); io.feel('land'); trick.landed(f); stow.land(f.id);
+          io.sfx('fish', f.size); io.feel('land'); trick.landed(f); if (took) M.sharp = true; else stow.land(f.id);
         if (gold) { M.sharp = true; io.sfx('glass', 3); }   // 그 줄의 당김을 모두 잘 읽고 낚으면 다음 입질이 빠르고 크다. 잘 끊은 것과 같은 값
         if (b.bold && bag.signs && !bag.signs.bold) { bag.signs.bold = 1; io.say('잠잠한 물에 겁 없이 던졌더니, 정말 큰 놈이다!'); }
-        io.fx('land', { id: f.id, size: f.size, kg, cm, lay: cm >= 100 || !!f.free, freed: !!f.free, gold, newGold });
+        io.fx('land', { id: f.id, size: f.size, kg: took ? 0 : kg, taken: took, cm, lay: !took && (cm >= 100 || !!f.free), freed: !!f.free, gold, newGold });
         const freed = f.free === true ? ' 보호받는 물고기라 재어 보고 놓아주었다.' : f.free || '';
         const mark = !old ? ' 사전에 새로 적었다.' : cm <= old[1] ? '' : cm > hi ? ' 책에도 없는 크기다!' : ' 가장 큰 기록이다!';
         s = `${f.name} ${cm}cm! ${kg > f.kg ? '큰 놈이다! ' : ''}${kg}칸.${mark}${b.stole ? ` 입에 아직 ${
           wild(b.stole).name}를 물고 있다.` : ''}${freed}`;
+        if (took) { t = 2.4; s = `첨벙! 분홍 돌고래가 낚아채 갔다! ${f.name} ${cm}cm, 사전에는 적었다. 미안했는지 다음 물고기를 몰아온다.`; }
         if (trick.revives(f)) { next = 'revive'; M.ease = 0; s = `${f.name} ${cm}cm! ${kg}칸. 지쳐 있다. 머리를 물살 쪽으로 붙잡아 주자.`; }
         if (f.id === 'juin') { t = 4; s = `이 물의 주인을 끌어올렸다. ${cm}cm. ${story.truth ? '눈을 감지 않고 나를 본다.' : '등에 기와집이 얹혀 있다.'}`; }   // 낚시 점수처럼 말하지 않는다
         else if (b.feed?.more && !place && rand() < b.feed.more) {   // 지렁이 떡밥: 작은 물고기가 함께 튀어든다
@@ -430,7 +432,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
   M.tick = (dt, inp) => {
     M.bell = Math.max(0, M.bell - dt); if (M.freed) { M.freed += dt; if (story.truth) M.lights = Math.min(9, (M.freed - 1.5) * 1.8);
       }   // 까닭을 알고 보내 주면 물 건너 마을에 불이 하나씩 켜진다
-    stow.tick(dt); if (M.nes) M.nes += dt; if (M.scene) M.scene += dt; if (M.watcher) M.watcher += dt;
+    stow.tick(dt); if (M.nes) M.nes += dt; if (M.took) trick.splash(dt); if (M.scene) M.scene += dt; if (M.watcher) M.watcher += dt;
       if (M.meteor) M.meteor += dt;
     if (M.sub === 'hooked') { up.tick(dt, inp); return; }
     if (soon > 0 && (soon -= dt) <= 0 && M.sub === 'after' && !M.over && !M.visitor) show();

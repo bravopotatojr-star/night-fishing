@@ -127,6 +127,7 @@ function thing(g, o, x, Y, c, p, set, M, S, time) {
   const n = has(`${p}_${o.type}`) ? `${p}_${o.type}` : `${p}_man`, t = set.tall[o.type === 'man' ? 0 : 1], b = time * 2 + o.x, away = M.x > o.x + 12,
     nod = M.talk && Math.abs(M.x - o.x) < 90 ? Math.abs(Math.sin(time * 5)) * 2 * c : 0;
   orb(g, x, Y(-t * 0.45), 74 * c, 74 * c, '255,196,120', 0.24); oval(g, x, Y(3), 26 * c, 5 * c, 'rgba(0,0,0,.42)');
+  if (o.type === 'kin' && !has(`${p}_kin`)) { doll(g, 'visitor', x, Y(5) - nod, t * c, { breathe: time, wear: `${p}_vis` }); return; }   // 그림이 아직 없는 곳은 다른 사람으로
   put(g, n, x, Y(5) - nod, t * c, { sx: 1 + Math.sin(b) * 0.008, sy: 1 - Math.sin(b) * 0.01, flip: o.type === 'kin' && away });
 }
 // 길을 치운 만큼 맑아진다: 뿌연 기가 걷히고, 길가에 꽃이 피고(눈 마을은 촛불이 켜지고), 다 치우면 작은 빛이 떠오른다
