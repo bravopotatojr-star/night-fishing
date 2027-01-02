@@ -277,6 +277,7 @@ function catchOf(g, f, { rx, ry, wy, k, time, fx, lamp }) {
   g.lineWidth = 1.4 * k; g.strokeStyle = 'rgba(255,250,235,.9)'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(x - (live ? Math.cos(turn) * r * 1.4 : 0),
     t < 0.5 ? Math.min(f.y + 2 * k, y - (live ? Math.sin(turn) : 1) * r * 1.4) : y - (live ? Math.sin(turn) : 1) * r * 1.4); g.stroke();
   const shine = Math.max(0, 1 - Math.abs(t - 0.42) / 0.2);   // 꼭대기에서 등불이 몸을 한 번 훑는다
+  if (f.gold) glow(g, x, y, r * 4.2, '255,186,60', 0.75 * Math.min(1, t * 3));
   glow(g, x, y, r * (2.6 + shine * 1.6), lamp || '255,226,150', 0.3 * Math.min(1, calm) + shine * 0.5);
   g.save(); if (t < 0.5) { g.beginPath(); g.rect(x - r * 9, y - r * 30, r * 18, f.y + 2 * k - y + r * 30); g.clip(); } g.translate(x, y); g.rotate(turn);
       // 물 밑의 몸은 아직 안 보인다
@@ -312,11 +313,13 @@ function events(S, fx, { x, y, k, rx, ry, wy, R, w, h, at }) {
     else if (e.name === 'land') {
       const big = e.cm >= 100 ? 2 : e.cm >= 30 || !e.cm ? 1 : 0; R.jolt = [0.14, 0.24, 0.34][big];   // 크기에 따라 물기둥과 젖힘이 다르다
       fx.burst(x, y, [16, 30, 46][big], { up: [330, 480, 560][big] * k, wide: [46, 70, 130][big] * k, r: [3.4, 4.6, 5.6][big] * k, life: 0.95 });
-      if (e.gold) { fx.burst(x, y, 22, { c: '#ffd37a', up: 420 * k, wide: 150 * k, r: 3 * k, life: 1.2 }); fx.ring(x, y, 190); }
+      if (e.gold) { fx.burst(x, y, 40, { c: '#ffc24a', up: 560 * k, wide: 210 * k, r: 4.6 * k, life: 1.5 }); fx.ring(x, y, 190); }
       wet([8, 14, 24][big], 190, [120, 190, 300][big], 3.4); fx.ring(x, y, [70, 110, 160][big]); fx.kick(-0.5); fx.punch = 1;
         fx.fly = { t: 0, x, y, big, id: e.id, size: e.size,
-        cm: e.cm || 0, lay: e.lay, freed: e.freed };
-      if (e.kg) fx.word(Math.min(rx + 84 * k, w - 52), Math.max(wy - 60 * k, h > w ? 290 : h > 480 ? 214 : h * 0.43), `+${e.kg}칸`, '#ffe27a', 22, 0.8);
+        cm: e.cm || 0, lay: e.lay, freed: e.freed, gold: e.gold };
+      const side = [Math.min(rx + 84 * k, w - 52), Math.max(wy - 60 * k, h > w ? 290 : h > 480 ? 214 : h * 0.43)];   // 물고기를 가리지 않는 옆자리
+      if (e.kg) fx.word(...side, `+${e.kg}칸`, '#ffe27a', 22, 0.8);
+      if (e.gold) fx.word(side[0], side[1] - 32, '금빛!', '#ffc24a', 26, 0.5);
     } else if (e.name === 'rise') { fx.burst(x, y, 30, { c: '#5b7ba3', up: 260 * k, wide: 120 * k, r: 4 * k }); fx.ring(x, y, 120); fx.kick(-1);
       fx.punch = 0.8; }
     else if (e.name === 'cut' || e.name === 'snap') {

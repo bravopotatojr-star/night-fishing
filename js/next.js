@@ -20,7 +20,8 @@ export function hintOf(bag, place) {
 export function small(bag, place) {
   if (hintOf(bag, place)) return '';
   const f = place.fish.find((q) => !isGrand(q, bag.fish[q.id])), far = (q) => (bag.fish[q.id][1] - q.cm[0]) / (q.cm[1] - q.cm[0]);
-  if (!f) {   // 모두 큰 놈까지 만났으면, 끝까지 가장 먼 기록 하나
+  if (!f) {   // 모두 큰 놈까지 만났으면 금빛으로 못 낚은 하나, 그다음은 끝까지 가장 먼 기록 하나
+    const g = place.fish.find((q) => !bag.fish[q.id][2]); if (g) return `${g.name}, 아직 금빛으로는 못 낚았다.`;
     const q = [...place.fish].sort((a, b) => far(a) - far(b))[0]; return far(q) < 0.97 ? `${q.name} ${bag.fish[q.id][1]}cm. 이 물에는 ${q.cm[1]}cm까지 산다.` : ''; }
   return f ? `${f.name}, 아직 작은 것만 만났다. ${grandOf(f)}cm부터 큰 놈이다.` : ''; }
 // 오늘 밤의 물: 날마다 갈 수 있는 물 한 곳에서 물고기 하나가 크게 든다. 진짜 날짜로 정해져 누구에게나 같다

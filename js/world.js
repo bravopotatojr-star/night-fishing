@@ -112,7 +112,7 @@ export const PLACES = [
     scene: ['쩌엉. 얼음이 운다. 발밑으로 커다란 그림자가 지나간다. 옆 구멍에서 둥근 머리가 쑥. 바이칼 물범이다.', 'creak', 0.45],
     fish: [F('omul', '오물', 'berry', 2, 4, [28, 52], 0.9, 0.6, 0.85, 12, ['#cfdbe2', '#8fa4b2', 0, 3]),
       F('golomyanka', '골로먄카', 'fly', 1, 8, [12, 20], 0.9, 0.5, 0.75, 11, ['#f0d9d2', '#dba8a0', 0, 3], { often: 0.2 }),
-      F('baikalcheol', '바이칼철갑상어', 'worm', 8, 20, [90, 170], 1.06, 1.1, 1.3, 25, ['#6c7480', '#c9d0d6', 6, 5], { big: true, free: true })] },
+      F('baikalcheol', '바이칼철갑상어', 'worm', 8, 20, [90, 170], 1.06, 1.1, 1.3, 25, ['#6c7480', '#c9d0d6', 6, 5], { way: 'dive', big: true, free: true })] },
   { id: 'bering', beast: ['furseal', '바다사자'], bait: '청어 토막', trick: { kind: 'mother', fish: ['neopchi'],
     say: [['That\'s a big ol\' breeder. Your call.', '알 밴 큰 어미다. 감을까, 끊어 보낼까?'],
       ['Good on ya.', '어미를 보내 주었다.']] },

@@ -49,16 +49,16 @@ export function makePanels() {
     const c = document.createElement('canvas'); c.width = 264; c.height = 140;
     const g = c.getContext('2d'); g.scale(2, 2); g.imageSmoothingQuality = 'high'; draw(g); return c;
   }
-  function card(got, name, line, draw, big) {
+  function card(got, name, line, draw, big, gold) {
     const d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
-    d.className = got ? (big ? 'card grand' : 'card') : 'card none'; b.textContent = got ? t(name) : '？？？'; p.textContent = t(line);
+    d.className = got ? 'card' + (big ? ' grand' : '') + (gold ? ' gold' : '') : 'card none'; b.textContent = got ? t(name) : '？？？'; p.textContent = t(line);
     d.append(pic(draw), b, p); return d;
   }
   function fill(S) {
     const town = S.stories.village || 0, met = Object.keys(ASKS).filter((k) => S.stories[k] || S.bag.helped[k]);
     const all = [...FISH, ...WILD], n = all.filter((f) => S.bag.fish[f.id]).length, mark = Object.keys(S.world().done).length,
       tales = Object.keys(ASKS).length + 1;
-    put('bookHead', `물고기 사전 ${n}/${all.length} · 도장 ${mark}/${PLACES.length} · 별난 것 ${
+    put('bookHead', `물고기 사전 ${n}/${all.length} · 금빛 ${all.filter((f) => S.bag.fish[f.id]?.[2]).length} · 도장 ${mark}/${PLACES.length} · 별난 것 ${
       [...ODDS, ...MINE].filter((o) => S.bag.odd[o.id]).length}/${ODDS.length + MINE.length} · 사연 ${met.length + (town ? 1 : 0)}/${tales} · 팁 ${
       S.bag.tips.length}/${TIPS.length}`);
     $('cards').replaceChildren(
@@ -67,15 +67,15 @@ export function makePanels() {
         const only = f.big ? '반딧불이를 넣은 떡밥에만 문다.' : f.rare ? `깻묵을 넣은 떡밥에만 문다.${f.deep ? ' 깊은 물속에도 산다.' : ''}` : '',
           hint = f.hint || (only ? `${only}${f.rod ?? f.day ? ` ${DAYS[f.rod ?? f.day]}부터 나온다.` : ''}` : bait ? `${bait}를 좋아한다.${f.day ? ` ${
           DAYS[f.day]}부터 나온다.` : ''}` : '깊은 물속에 산다. 잠수복이 있어야 한다.');
-        return card(!!o, f.name, o ? (isGrand(f, o) ? '큰 놈! ' : '') + `${o[0]}마리 · 가장 큰 것 ${o[1]}cm · ${f.kg}칸` : hint,
+        return card(!!o, f.name, o ? (isGrand(f, o) ? '큰 놈! ' : '') + `${o[0]}마리 · 가장 큰 것 ${o[1]}cm · ${f.kg}칸${o[2] ? ' · 금빛' : ''}` : hint,
           (g) => still(g, f.id, f.big ? 122 : Math.min(116,
-          62 + f.size * 4), !o), isGrand(f, o));
+          62 + f.size * 4), !o), isGrand(f, o), o?.[2]);
       }),
       ...WILD.map((f) => {
         const o = S.bag.fish[f.id];
-        return card(!!o, f.name, o ? (isGrand(f, o) ? '큰 놈! ' : '') + `${f.place} · ${o[0]}마리 · 가장 큰 것 ${o[1]}cm` :
+        return card(!!o, f.name, o ? (isGrand(f, o) ? '큰 놈! ' : '') + `${f.place} · ${o[0]}마리 · 가장 큰 것 ${o[1]}cm${o[2] ? ' · 금빛' : ''}` :
           `${f.place}에 산다.${f.big ? ' 떡밥에만 문다.' : ''}`,
-          (g) => still(g, f.id, Math.min(122, 62 + f.size * 3), !o), isGrand(f, o));
+          (g) => still(g, f.id, Math.min(122, 62 + f.size * 3), !o), isGrand(f, o), o?.[2]);
       }),
       card(!!S.bag.fish.nessie, NESSIE.name, S.bag.fish.nessie ? `네스호에 산다. ${S.bag.fish.nessie[0]}번 만났다. 길이는 재지 못했다.`
         : '네스호의 큰 그림자. 줄이 느리고 크게 당기면 버텨 보자.', (g) => paint(g, 'nes', 66, 69, 66, { tone: S.bag.fish.nessie ? null : DARK })),

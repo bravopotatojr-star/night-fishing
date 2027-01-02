@@ -26,7 +26,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
     kind: 'night', day, place, sub: 'ready', t: 0, n: 0, kg: 0, need: R.need, baits: [...baits], pick: 0, seats: bag.follow ? 1 : 0, bite: null, dist: 0,
       tension: 0, pull: 0,
     trace: [], msg: '미끼를 골라 던지자.', last: null, over: null, visitor: null, hide: 0, reeling: false, time: 0, caught: [], haul: [], bell: 0, air: 0,
-      nib: 0, mark: 0, inside: false, lift: 0, lull: 0, flow: 0, gold: [], taste, fooled: {}, last1: 0,
+      nib: 0, mark: 0, inside: false, lift: 0, lull: 0, flow: 0, reads: 0, gold: [], taste, fooled: {}, last1: 0,
   };
   if (kept) M.kg = kept;   // 진 밤에 잡은 것 가운데 통에 남은 것
   const fool = (k) => { M.fooled[k] = (M.fooled[k] || 0) + 1; };
@@ -161,7 +161,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
       M.last = null; M.msg = day || place || taste ? '' : M.n < 2 ? '찌가 쑥 들어가면 누르자.' : M.n === 2 ? '물고기는 지치고, 쉬는 때가 들쭉날쭉하다. 아니면 끊어라.' : '';
     teach = place ? M.n === 0 && !bag.pulled : day === 0 && !M.caught.length && M.bite.kind === 'fish';   // 첫 물고기를 낚을 때까지 곁에서 말해 준다
     water?.cast(M.n); trick.cast(); M.dist = F.startDist + (water?.far || 0);
-      M.tension = M.pull = M.time = M.lift = strain = piled = tug = M.flow = 0; M.gold = []; pull.cast(); low = 9;
+      M.tension = M.pull = M.time = M.lift = strain = piled = tug = M.flow = M.reads = 0; M.gold = []; pull.cast(); low = 9;
     io.sfx('cast'); io.feel('cast'); io.fx('cast');
     if (M.n === star) { star = -1; M.meteor = 0.01; const s = WARM[place ? 'away' : 'home'][1]; io.say(place ? s[Math.floor(rand() * s.length)] : s);
       io.sfx('glass', 2); return; }
@@ -194,10 +194,11 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
       if (how === 'land') {
         const [lo, hi] = b.mother ? [150, f.cm[1]] : f.cm, cm = Math.round(lo + (hi - lo) * b.q), old = bag.fish[f.id],
           kg = f.kg + (b.q > F.grand ? 1 : 0);
-        M.kg += kg; M.caught.push(f.id); M.haul.push([f.id, cm]); io.caught(f.id, cm); io.sfx('fish', f.size); io.feel('land'); trick.landed(f);
-        if (M.flow >= 3) { M.sharp = true; io.sfx('glass', 3); }   // 당김을 셋 이어 잘 읽고 낚으면 다음 입질이 빠르고 크다. 잘 끊은 것과 같은 값
+        M.kg += kg; M.caught.push(f.id); M.haul.push([f.id, cm]); const gold = M.flow > 0 && M.flow >= Math.min(3, M.reads); io.caught(f.id, cm, gold);
+          io.sfx('fish', f.size); io.feel('land'); trick.landed(f);
+        if (gold) { M.sharp = true; io.sfx('glass', 3); }   // 당김을 셋 이어(작은 것은 모두) 잘 읽고 낚으면 다음 입질이 빠르고 크다. 잘 끊은 것과 같은 값
         if (b.bold && bag.signs && !bag.signs.bold) { bag.signs.bold = 1; io.say('잠잠한 물에 겁 없이 던졌더니, 정말 큰 놈이다!'); }
-        io.fx('land', { id: f.id, size: f.size, kg, cm, lay: cm >= 100 || !!f.free, freed: !!f.free, gold: M.flow >= 3 });
+        io.fx('land', { id: f.id, size: f.size, kg, cm, lay: cm >= 100 || !!f.free, freed: !!f.free, gold });
         const freed = f.free === true ? ' 보호받는 물고기라 재어 보고 놓아주었다.' : f.free || '';
         s = `${f.name} ${cm}cm! ${kg > f.kg ? '큰 놈이다! ' : ''}${kg}칸.${old ? (cm > old[1] ? ' 가장 큰 기록이다!' : '') : ' 사전에 새로 적었다.'}${b.stole ? ` 입에 아직 ${
           wild(b.stole).name}를 물고 있다.` : ''}${freed}`;

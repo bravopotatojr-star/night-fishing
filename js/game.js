@@ -51,7 +51,8 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     fail: () => { S.fails++; },
     shake: () => { S.shake = SHAKE_SEC; },
     say(text, least = 0) { hush('user'); S.cap = { text, shown: 0, left: Math.max(least * 1000, MIN_TEXT_MS, [...text].length * MS_PER_CHAR) / 1000 }; },
-    caught(id, cm) { const o = bag.fish[id] || [0, 0]; bag.fish[id] = [o[0] + 1, Math.max(o[1], cm)];
+    caught(id, cm, gold) { const o = bag.fish[id] || [0, 0], n = (o[2] || 0) + (gold ? 1 : 0);   // 셋째 수는 금빛으로 낚은 횟수
+      bag.fish[id] = n ? [o[0] + 1, Math.max(o[1], cm), n] : [o[0] + 1, Math.max(o[1], cm)];
       const L = saved.world?.lost, w = place && L?.[place.id]; if (w && w[0] === id && cm >= w[1]) delete L[place.id]; keep(); },
     topped() { saved.world.top = nightNo(); },
     lost(id, cm) { const L = place && saved.world && (saved.world.lost ||= {}); if (L && place.fish.some((f) => f.id === id) && !(L[place.id]?.[1] >= cm)) {

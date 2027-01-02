@@ -137,6 +137,7 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   background:#dccfae}
 .card b{display:block;font-size:16px;color:#7a2716}
 .card canvas{position:static;display:block;margin:0 auto;width:100%;max-width:132px;height:auto}
+.card.gold canvas,.card.gold img{background:radial-gradient(closest-side,#ffc24a66,#ffc24a00)}
 .card.grand{border-color:#d9a032;box-shadow:0 0 0 2px #f0c258 inset,0 0 12px #d9a03288}
 .card.none{background:#8d8269;color:#2c241b}
 .card.none b{color:#2c241b}

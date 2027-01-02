@@ -5,7 +5,7 @@ export const PULL = {
   nudge: [0.3, 0.1],            // 달리기 전에 초릿대가 까딱이는 시간과 힘
   big: [0.92, 0.14, 0.75, 0.6, 0.05],   // 크기에 따라: 힘의 바탕과 더하기, 당기는 시간의 바탕과 더하기, 지침
   tire: [1, 0.5],               // 한 번 달릴 때마다 지치는 만큼: 그냥, 세우고 버티면 더. 1보다 작으면 안 지치는 손님과 헷갈린다
-  read: 0.6,                   // 당기는 동안 감은 시간이 이보다 적으면 잘 읽은 당김이다
+  read: 0.85,                  // 당기는 시간의 이만큼이 지나기 전에 손을 떼면 잘 읽은 당김이다
   brace: 0.5,                   // 끝까지 세우고 버티면 끌려가는 거리가 이만큼 준다
   last: [0.3, 0.4, 12],         // 이만큼 가까워지면 마지막으로 날뛴다, 남는 지침, 이 크기부터
   hop: [0.5, 1.1, 0.8, 0.14], // 뛸 확률, 떠 있는 시간, 그 안에 눕히면 산다, 세우고 있으면 멀어지는 거리
@@ -63,9 +63,10 @@ export function makePull({ M, io, rand, late, first = false }) {
     if (!s.hit) { s.hit = true; io.sfx('tug', s.amp); io.feel('tug', s.amp, s.dur * 500); io.fx('tug', { amp: s.amp }); }
     s.t += dt;
     const x = s.t / s.dur, pull = x < 1 ? s.amp * shape(b.fish, x) : 0;
-    if (pull > 0.3) { held += dt * M.lift; s.all = (s.all || 0) + dt; if (reel) s.on = (s.on || 0) + dt; }
-    if (x >= 1 && s.all && !s.read) {   // 당기는 동안 손을 뗐으면 잘 읽은 것이다. 이어질수록 소리가 높아진다
-      s.read = true; const good = (s.on || 0) < s.all * PULL.read; M.flow = good ? M.flow + 1 : 0;
+    if (pull > 0.3) { held += dt * M.lift; s.all = (s.all || 0) + dt;
+      if (!reel) s.off = true; else { s.on = (s.on || 0) + dt; if (s.off) s.again = true; } }
+    if (x >= 1 && s.all && !s.read) {   // 당기는 동안 한 번 떼고 끝까지 다시 감지 않았으면 잘 읽은 것이다. 막 두드린 손은 아니다. 이어질수록 소리가 높아진다
+      s.read = true; M.reads++; const good = !s.again && (s.on || 0) < s.all * PULL.read; M.flow = good ? M.flow + 1 : 0;
       if (good) { M.gold.push([M.time - s.dur, M.time]); io.sfx('read', M.flow); if (first) say('gold', '금빛이다! 당길 때 손을 잘 뗐다.'); }
     }
     if (b.fish.way === 'dive' && pull > 0.3) say('dive', '바닥으로 처박는다! 대를 세워 버티자.');
