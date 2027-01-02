@@ -12,8 +12,8 @@ export const TRICK = {
 export function makeTrick({ place, M, io, rand }) {
   const k = place?.trick, T = { gauge: null, limit: 1, warn: false, now: false }, is = (kind) => k?.kind === kind && k.fish.includes(M.bite?.fish.id);
   const still = () => M.hushed?.();   // 아는 목소리가 부르는 동안에는 아무 일도 겹치지 않는다
-  let done = false, step = 0, idle = 0, brace = 0, at = 0, eat = -1, stolen = false, primed = false;
-  const shout = (i, sfx) => { const [own, ko] = k.say[i]; io.say(own ? `\u2068"${own}"\u2069 ${ko}` : ko); if (sfx) io.sfx(sfx, 1); };
+  let done = false, step = 0, idle = 0, brace = 0, at = 0, eat = -1, told = '', stolen = false, primed = false;
+  const shout = (i, sfx) => { const [own, ko] = k.say[i]; told = own ? `\u2068"${own}"\u2069 ${ko}` : ko; io.say(told); if (sfx) io.sfx(sfx, 1); };
   T.cast = () => { done = T.now = false; step = idle = brace = 0; at = TRICK.leap[0]; eat = -1; T.limit = 1; T.warn = false; T.gauge = null; };
   // 산 미끼: 작은 것을 낚은 바로 다음에는 떡밥 없이도 큰 것이 온다
   T.lured = () => { const go = primed && rand() < TRICK.lure; primed = false; return go; };
@@ -41,7 +41,7 @@ export function makeTrick({ place, M, io, rand }) {
       T.gauge = ['바위 뒤', rest ? 1 - (c - hard) / calm : 0]; out.power = power * (rest ? fast : slow);
       if (rest && !done && M.pull < 0.1) { done = true; shout(0); }
     }
-    if (is('steal') && !stolen && !done && t > TRICK.steal[0]) {
+    if (is('steal') && !M.bite.again && !stolen && !done && t > TRICK.steal[0]) {
       done = true;
       if (rand() < TRICK.steal[1]) {
         stolen = true; const f = place.fish.find((q) => q.big), b = M.bite;
@@ -65,13 +65,13 @@ export function makeTrick({ place, M, io, rand }) {
       if (!step) { step = 1; if (!done) { done = true; shout(0, 'bubble'); } else io.sfx('bubble'); io.feel('nibble'); io.fx('nib'); }
       if (step === 1 && c > warn) { step = 2; io.sfx('splash'); io.sfx('breath'); io.feel('land'); io.fx('tug', { amp: 1.4 }); io.shake(); }
       if (step === 2 && power > 0.2) out.pull = load;
-      if (c > warn + up) { at = t + gap; step = 0; }
+      if (c > warn + up) { at = t + gap; step = 0; io.unsay?.(told); }   // 잠수가 끝나면 손을 떼라는 말도 지운다
     }
     if (is('keep')) {
       idle = power > 0.1 || M.pull > 0.1 ? 0 : idle + dt; T.gauge = [`깊이 ${Math.max(0, Math.round(M.dist * 90))}m`, 1 - idle / TRICK.keep[0]];
       if (idle > TRICK.keep[0]) { idle = 0; M.dist += TRICK.keep[1]; shout(0, 'no'); io.feel('no'); }
     }
-    if (is('mother') && !done && M.dist < TRICK.mother[0]) { done = true; if (rand() < TRICK.mother[1]) { M.bite.mother = true;
+    if (is('mother') && !M.bite.again && !done && M.dist < TRICK.mother[0]) { done = true; if (rand() < TRICK.mother[1]) { M.bite.mother = true;
       heft(M.bite, M.bite.fish, rand()); shout(0, 'talk'); } }
     return out;
   };

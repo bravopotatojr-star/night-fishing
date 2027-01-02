@@ -1,7 +1,7 @@
 // 화면의 흐름(첫 화면, 낮, 밤, 사전, 끝)과 공통 상태. 놀이는 day.js와 night.js에 있다
 import { nightNo } from './moon.js';
 import { FRIEND, friendOf } from './ghosts.js';
-import { after, hintOf, missed, owing, tideOf } from './next.js';
+import { after, hintOf, mineOf, missed, owing, tideLine, tideOf } from './next.js';
 import { ASKS, DAYS, FEEL, FIRST, FISH, MIN_TEXT_MS, MS_PER_CHAR, NIGHT, PANEL_LOCK, SHAKE_SEC, SHOP, STARTS } from './rules.js';
 import { rng } from './rng.js';
 import { makeDay } from './day.js';
@@ -87,8 +87,8 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   function clear() { inp.a = inp.b = inp.c = inp.aHit = inp.bHit = inp.cHit = false; }
   function show(phase, head, line, ok) { hush('user'); S.phase = phase; S.panel = { head, line, ok }; S.lock = PANEL_LOCK; clear(); }
   // 같은 곳에 다시 가도 다른 밤이 되게, 곳과 몇 번째 여행인지를 함께 섞는다
-  const tide = () => ({ ...tideOf(PLACES.slice(0, Object.keys(saved.world?.done || {}).length + TRIP.open),
-    nightNo()), friend: saved.chat?.day === nightNo() ? '' : friendOf(saved.back, saved.chat) });
+  const tide = () => ({ ...(mineOf(PLACES, nightNo(), saved.world) || tideOf(PLACES.slice(0, Object.keys(saved.world?.done || {}).length + TRIP.open),
+    nightNo())), friend: saved.chat?.day === nightNo() ? '' : friendOf(saved.back, saved.chat) });
   const dice = () => rng(seed * 31 + S.day * 7 + S.tries * 977 + (place ? (PLACES.indexOf(place) + 1) * 7919 + saved.nights * 104729 : 0));
   function begin(i) {
     place = null; S.day = i; S.at = STARTS.filter((s) => s.day <= i).at(-1).id; S.tries = 0;
@@ -106,7 +106,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     S.fx.length = 0;
     S.M = makeNight({ rand: dice(), io, day: S.day, bag, baits, dark: dark(), place, seen: !!(place && saved.world?.done[place.id]), tries: S.tries,
       stamps: Object.keys(saved.world?.done || {}).length, kept: S.tries ? S.kept : 0, ...(place && tide().place === place ? { tide: tide().fish.id,
-        friend: tide().friend } : {}), lost: place && saved.world?.lost?.[place.id] });
+        friend: tide().friend, hunt: !!tide().cm } : {}), lost: place && saved.world?.lost?.[place.id] });
     S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear(); if (gave) io.say('상점 아저씨가 지렁이를 조금 챙겨 주었다.');
   }
   function end(how, line) {
@@ -132,11 +132,11 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   }
   // 넷째 날을 끝낸 뒤: 강태공이 되겠다며 세계로 떠난다. 도장은 저장에 남는다
   const roam = () => !!saved.world || saved.day === 'end';
-  function travel() {
+  function travel(from) {
     saved.world ||= { done: {} }; if (saved.world.lord === undefined) saved.world.lord = bag.story.lord || null; place = null; baits = null;
     Object.assign(bag, { set: null, follow: false, cake: 0, suit: false }); S.day = DAYS.length - 1; S.at = STARTS.at(-1).id;
     S.fx.length = 0; S.M = makeTrip({ io, world: saved.world, first: !saved.world.vowed, wet: bag.story.lord === 'took',
-      seen: (id) => bag.fish[id], bag, tide: tide(), dark: dark() });
+      seen: (id) => bag.fish[id], bag, tide: tide(), dark: dark(), from });
     S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear();
   }
   // 여행에서 간직한 물고기는 상점 아저씨가 사고, 그 돈으로 다음 물의 떡밥을 저절로 더 싼다
@@ -168,15 +168,18 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   S.was = () => {   // 첫 화면의 한마디: 지난번 물에서 아직 모르는 것, 돌려줄 것, 오늘 밤의 물때 차례로
     if (!roam() || due()) return '';
     const p = PLACES.find((q) => q.id === saved.world?.was), h = p && hintOf(saved, p);
-    const T = tide(), m = missed(saved.world, p); return m || (h ? `지난번 물: ${p.name}. 아직 모르는 것: ${h}` : owing(saved)
-      || `오늘 밤 ${T.place.name}: ${T.fish.name}, 큰 놈이 든다.` + (T.friend ? ' ' + FRIEND[T.friend].there : ''));
+    if (S.stampsAll() && !saved.world.last) return '찍은 적 없는 점이 하나 젖어 있다. 처음 그 호수다.';
+    const T = tide(), m = !T.cm && missed(saved.world, p);
+      return m || (T.cm ? tideLine(T, T.friend && ' ' + FRIEND[T.friend].there) : '') || (h ? `지난번 물: ${p.name}. 아직 모르는 것: ${h}` : owing(saved)
+      || tideLine(T, T.friend && ' ' + FRIEND[T.friend].there));
   };
+  S.stampsAll = () => Object.keys(saved.world?.done || {}).length >= PLACES.length;
   S.world = () => saved.world || { done: {} };
   function confirm() {
     if (S.lock > 0) return;
     io.sfx('tick');
     S.ask = false;
-    if (S.phase === 'title' && !due() && roam()) { twice = false; Object.assign(bag, JSON.parse(JSON.stringify(saved.bag || {}))); travel(); }
+    if (S.phase === 'title' && !due() && roam()) { twice = false; Object.assign(bag, JSON.parse(JSON.stringify(saved.bag || {}))); travel(true); }
     else if (S.phase === 'title') fresh(due());
     else if (S.phase === 'over') { S.tries++; night(); note('start', { at: S.at }); }
     else if (S.phase === 'clear') { if (place) travel(); else if (S.first) { S.first = false; begin(0); } else begin(S.day + 1); }

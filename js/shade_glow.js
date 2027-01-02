@@ -15,7 +15,7 @@ float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f)
 float cloud(vec2 p) { return noise(p) * .5 + noise(p * 2.1 + 7.) * .3 + noise(p * 4.3 + 3.) * .2; }
 void main() {
   vec2 p = vec2(uv.x, 1. - uv.y) * res, v = uv; float y = p.y - surf, wet = under * smoothstep(0., 10., y + .1);
-  if (hole.z > 0.) wet *= exp(-pow((p.x - hole.x) / (hole.y + max(0., y) * .62), 2.));   // 얼음 구멍으로만 빛이 든다
+  if (hole.z > 0.) wet *= exp(-pow((p.x - hole.x) / (hole.y + max(0., y) * .36), 2.));   // 얼음 구멍으로만 빛이 든다
   if (wet > 0.) v += vec2(sin(p.y * .021 + time * 1.3) + sin(p.x * .013 - time), cos(p.x * .019 + time * 1.1)) * wet * 1.7 / res;
   vec3 c = texture2D(pic, v).rgb;
   if (split > 0.) { vec2 o = (v - .5) * split * .014; c.r = texture2D(pic, v + o).r; c.b = texture2D(pic, v - o).b; }

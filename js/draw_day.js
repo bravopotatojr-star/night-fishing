@@ -5,7 +5,7 @@ import { bowl, kneading } from './draw_dough.js';
 import { box, buoy, circ, glow, oval, put, seedy, slab, tent, text } from './shapes.js';
 import { doll } from './doll.js';
 import { dayGround, dusk, mist, vignette } from './scene.js';
-import { front, haze, shore } from './draw_shore.js';
+import { dyed, front, haze, shore } from './draw_shore.js';
 
 const NAMES = { worm: '땅 파기', berry: '흔들기', fly: '반딧불이', shoe: '고무신', shop: '상점', dive: '잠수', dock: '밤낚시 시작', clue: '살펴보기',
   bowl: '떡밥 만들기' };
@@ -109,17 +109,20 @@ export function spark(g, x, y, r, c = '#fffbe0') {   // 네 갈래로 반짝이�
   g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.2 : r; g.lineTo(x + Math.cos(a) * q,
     y + Math.sin(a) * q); } g.fill();
 }
+// 같은 그림이 거듭 보이지 않게 자리마다 크기와 좌우와 빛깔을 달리한다. 누르는 자리는 그대로다
+const TWIST = [[1, 1, '#000000', 0], [0.86, -1, '#8a3c1c', 0.2], [1.13, -1, '#2c3a4c', 0.24], [0.93, 1, '#7a7434', 0.2], [1.06, -1, '#5a2c40', 0.18]];
+const twist = (o) => TWIST[(parseInt(o.id.replace(/\D/g, ''), 10) || 0) % TWIST.length];
 function thing(g, o, x, y, k, time, M, S) {   // y는 땅
   if (o.type === 'worm') {
-    const jog = M.dig?.o === o ? Math.sin(time * 30) * 1.5 * k : 0;
-    for (let i = 0; i < o.left; i++) put(g, 'worm', x + (i * 20 - 12) * k + jog, y - (20 + Math.sin(time * 4 + i * 2) * 3) * k, 9 * k,
-      { rot: 1.1 - i * 0.5 + Math.sin(time * 3 + i) * 0.15, ax: 0.8,
-      ay: 0.5 });
-    put(g, 'mound', x + jog, y + 10 * k, 38 * k);
+    const jog = M.dig?.o === o ? Math.sin(time * 30) * 1.5 * k : 0, [size, way, c, deep] = twist(o);
+    for (let i = 0; i < o.left; i++) put(g, 'worm', x + (i * 20 - 12) * way * k + jog, y - (20 * size + Math.sin(time * 4 + i * 2) * 3) * k, 9 * k,
+      { rot: (1.1 - i * 0.5) * way + Math.sin(time * 3 + i) * 0.15, flip: way < 0, ax: 0.8, ay: 0.5 });
+    dyed(g, 'mound', x + jog, y + 10 * k, 38 * size * k, c, deep, { flip: way < 0 });
   }
   if (o.type === 'berry') {
-    const s = o.shook && M.drops.some((d) => d.o === o) ? Math.sin(time * 34) * 0.07 : Math.sin(time * 1.1) * 0.015;
-    oval(g, x, y + 2 * k, 40 * k, 6 * k, 'rgba(0,0,0,.35)'); put(g, o.shook ? 'bush0' : 'bush', x, y + 5 * k, 84 * k, { rot: s });
+    const s = o.shook && M.drops.some((d) => d.o === o) ? Math.sin(time * 34) * 0.07 : Math.sin(time * 1.1 + o.x) * 0.015, [size, way, c, deep] = twist(o);
+    oval(g, x, y + 2 * k, 40 * size * k, 6 * k, 'rgba(0,0,0,.35)');
+    dyed(g, o.shook ? 'bush0' : 'bush', x, y + 5 * k, 84 * size * k, c, deep, { rot: s, flip: way < 0 });
   }
   if (o.type === 'shoe') {
     const a = 0.5 + Math.sin(time * 5) * 0.5;

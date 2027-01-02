@@ -11,9 +11,9 @@ const FOG = [[189, 201, 181], [189, 128, 97], [51, 59, 92]];   // 낮, 해 질 �
 // 물 위에 선 것: [조각, 한가운데 보이는 걸음 자리, 얼마나 가까운가, 물가에서 내려온 만큼, 크기, 물 위로 나온 몫, 좌우, 기울기]. 뒤에서 앞으로
 const AFLOAT = [['dy_isle', 1010, 0.4, 7, 84, 1, false, 0], ['dy_hut', -225, 0.45, 15, 124, 1, false, 0], ['roof2', 1330, 0.5, 17, 62, 0.56, false, 0.06],
   ['roof1', 830, 0.58, 27, 84, 0.56, false, 0], ['dy_house', 2130, 0.6, 30, 96, 0.64, true, -0.04], ['dy_snag', 1640, 0.66, 40, 196, 1, false, 0]];
-// 발보다 앞에 있는 것: [조각, 걸음 자리, 크기, 좌우]. 같은 조각은 한 화면에 둘이 안 보이게 멀리 둔다
-const FRONT = [['dy_reed', 110, 150, false], ['dy_rock', 430, 84, true], ['reeds', 700, 172, false], ['grass2', 905, 84, true], ['reeds2', 1170, 138, true],
-  ['dy_rock', 1470, 70, false], ['reeds', 1790, 160, true], ['grass2', 2010, 92, false], ['dy_reed', 2270, 158, true]];
+// 앞 둔덕에 뿌리내린 것: [조각, 걸음 자리, 크기, 좌우]. 같은 조각은 한 화면에 둘이 안 보이게 멀리 둔다
+const FRONT = [['dy_reed', 110, 150, false], ['dy_rock', 430, 92, true], ['reeds', 700, 172, false], ['reeds2', 1130, 138, true],
+  ['dy_rock', 1440, 78, false], ['reeds', 1760, 160, true], ['dy_reed', 2240, 158, true]];
 const ramp = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
 const far = (gy, k) => gy - 98 * k;   // 물이 시작되는 높이
 
@@ -58,25 +58,33 @@ export function shore(g, w, h, gy, k, t, cam, time) {
 }
 // 안개 쉐이더에 넘길 빛: 물이 시작되는 높이와 때에 맞는 빛깔
 export const haze = (h, k, gy, t) => ({ fog: 0.28 + t * 0.22, fogy: far(gy, k) + 14 * k, fogc: at(FOG, t).map((v) => v / 255) });
-// 가까울수록 그늘진 조각. 어둡게 칠한 것을 만들어 두고 한 번에 그린다
-const DARK = new Map();
-function shady(g, n, x, y, h, a, deep, { flip, rot }) {
-  const [px, py, w0, h0, , , , from] = SPOTS[n], im = page(from); if (!im) return;
-  if (!DARK.has(n)) { const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = w0; c.height = h0;
+// 빛깔을 덧칠한 조각. 만들어 두고 다시 쓴다. deep은 덧칠의 세기라 1에 가까우면 그림자만 남는다
+const DYED = new Map();
+export function dyed(g, n, x, y, h, color, deep, { flip = false, rot = 0 } = {}) {
+  const [px, py, w0, h0, , , , from] = SPOTS[n], im = page(from), key = n + color; if (!im) return;
+  if (!DYED.has(key)) { const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = w0; c.height = h0;
     q.drawImage(im, px, py, w0, h0, 0, 0, w0, h0);
-    q.globalCompositeOperation = 'source-atop'; q.globalAlpha = deep; q.fillStyle = '#0b0c10'; q.fillRect(0, 0, w0, h0); DARK.set(n, c); }
-  const w = h * w0 / h0; g.save(); g.translate(x, y); g.rotate(rot); g.scale(flip ? -1 : 1, 1); g.globalAlpha *= a;
-    g.drawImage(DARK.get(n), -w / 2, -h, w, h); g.restore();
+    q.globalCompositeOperation = 'source-atop'; q.globalAlpha = deep; q.fillStyle = color; q.fillRect(0, 0, w0, h0); DYED.set(key, c); }
+  const w = h * w0 / h0; g.save(); g.translate(x, y); g.rotate(rot); g.scale(flip ? -1 : 1, 1); g.drawImage(DYED.get(key), -w / 2, -h, w, h); g.restore();
 }
-// 발 앞의 풀과 돌. 손가락이 놓이는 아래 양쪽 구석에서는 옅어져 단추를 가리지 않는다
+// 앞 둔덕의 높이. u는 걸음 자리. 길이가 다른 물결 셋이라 되풀이가 보이지 않는다
+const knoll = (u) => 40 + Math.sin(u * 0.0083 + 1) * 8 + Math.sin(u * 0.0197 + 4) * 5 + Math.sin(u * 0.047) * 2;
+// 발 앞의 검은 둔덕과 거기에 뿌리내린 풀과 바위. 손가락이 놓이는 아래 양쪽 구석에 가까워지면 둔덕 밑으로 숨어 단추와 겹치지 않는다
 export function front(g, w, h, gy, k, cam, time) {
-  const most = h - gy - 34 * k;
-  for (const [i, [n, a, s, flip]] of FRONT.entries()) { const x = w / 2 + (a - cam) * 1.2 * k, tall = Math.min(s * k, most), half = tall * wide(n) * 0.6;
-    if (x < -half || x > w + half) continue;
-    const clear = ramp((x - 120) / 110) * ramp((w - 110 - x) / 110), soft = n !== 'dy_rock';
-    if (clear < 0.02) continue;
-    if (!soft) oval(g, x, h - 4 * k, half, 9 * k, `rgba(4,3,5,${0.5 * clear})`);
-    const o = { flip, rot: soft ? Math.sin(time * 0.9 + i * 1.7) * 0.02 : 0 }, y = h + (soft ? 10 : 6) * k;
-    shady(g, n, x, y, tall, clear, soft ? 0.25 : 0.5, o); }
-  fade(g, -20, h - 110 * k, w + 40, 112 * k, 'rgba(8,7,10,0)', 'rgba(8,7,10,.66)');
+  const X = (u) => w / 2 + (u - cam) * 1.2 * k, U = (x) => (x - w / 2) / 1.2 / k + cam, most = h - gy - 34 * k;
+  for (const [i, [n, a, s, flip]] of FRONT.entries()) { const x = X(a), tall = Math.min(s * k, most), half = tall * wide(n) * 0.6;
+    if (x < 110 || x > w - 100) continue;
+    const up = ramp((x - 130) / 110) * ramp((w - 120 - x) / 110), soft = n !== 'dy_rock', y = h - (knoll(a) - 12) * k + (1 - up) * tall;
+    if (up > 0.02) dyed(g, n, x, y, tall, '#090a0e', 0.84, { flip, rot: soft ? Math.sin(time * 0.9 + i * 1.7) * 0.02 : 0 }); }
+  g.fillStyle = '#090a0e'; g.beginPath(); g.moveTo(-20, h + 20);
+  for (let x = -20; x <= w + 32; x += 12) g.lineTo(x, h - knoll(U(x)) * k);
+  g.lineTo(w + 32, h + 20); g.fill(); g.lineWidth = 1.6 * k; g.strokeStyle = 'rgba(150,150,112,.3)'; g.beginPath();   // 등성이에 얹힌 가는 빛
+  for (let x = -20; x <= w + 32; x += 12) g.lineTo(x, h - knoll(U(x)) * k + 0.8 * k);
+  g.stroke(); g.beginPath();
+  for (let i = Math.floor(U(-30) / 21), end = U(w + 30) / 21; i < end; i++) {   // 둔덕 등에 난 짧은 풀. 모여 난 곳과 빈 곳이 있다
+    const many = seedy((i >> 2) + 300) < 0.36 ? 0 : 1 + Math.floor(seedy(i + 500) * 3);
+    for (let j = 0; j < many; j++) { const u = (i + seedy(i * 3 + j)) * 21, x = X(u), y = h - (knoll(u) - 2) * k, l = (8 + seedy(i * 5 + j) ** 2 * 20) * k,
+      lean = (seedy(i * 7 + j) - 0.5) * 14 * k + Math.sin(time * 1.1 + u * 0.03) * l * 0.06;
+      g.moveTo(x - 1.7 * k, y); g.quadraticCurveTo(x - 0.6 * k, y - l * 0.6, x + lean, y - l); g.quadraticCurveTo(x + 1.6 * k, y - l * 0.5, x + 2 * k, y); } }
+  g.fill();
 }

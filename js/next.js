@@ -29,6 +29,16 @@ export function tideOf(places, night) {
   const p = places[night % places.length];   // 차례로 돌아 이틀 내리 같은 물이 되지 않는다
   return { place: p, fish: p.fish[roll(night, 97) % p.fish.length] };
 }
+// 모두 다녀온 뒤에는 내가 놓친 놈이 오늘 밤의 물을 정한다. 그날 동안은 바뀌지 않는다. 없으면 null
+export function mineOf(places, night, world) {
+  if (Object.keys(world?.done || {}).length < places.length) return null;
+  if (world.mine?.[0] !== night) { const all = places.filter((p) => world.lost?.[p.id]), l = all.length > 1 ? all.filter((p) => p.id !== world.was) : all,
+    p = l[night % l.length]; world.mine = p ? [night, p.id, world.lost[p.id][0]] : [night]; }
+  const p = places.find((q) => q.id === world.mine[1]), fish = p?.fish.find((f) => f.id === world.mine[2]), o = p && world.lost?.[p.id];
+  return fish ? { place: p, fish, cm: o?.[0] === fish.id ? o[1] : 0 } : null;   // 낚고 나면 cm이 0이다
+}
+export const tideLine = (T, mate = '') => (T.cm ? `오늘 밤 ${T.place.name}: 지난번에 놓친 ${T.fish.name} ${T.cm}cm.`
+  : `오늘 밤 ${T.place.name}: ${T.fish.name}, 큰 놈이 든다.`) + (mate || '');
 // 내가 놓친 가장 큰 놈은 그 물에 그대로 있다
 export function missed(world, p) { const o = p && world?.lost?.[p.id], f = o && p.fish.find((q) => q.id === o[0]);
   return f ? `${p.name}에서 놓친 ${f.name} ${o[1]}cm가 아직 거기 있다.` : ''; }

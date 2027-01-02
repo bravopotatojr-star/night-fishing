@@ -46,7 +46,7 @@ export function dayGround(g, w, h, gy, k, cam, X) {
     Object.assign(held, { key, cam, left, up }); if (LAND.width !== W || LAND.height !== H) { LAND.width = W; LAND.height = H; }
     const q = LAND.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, W, H); q.setTransform(s, 0, 0, s, -left * s, -up * s);
     earth(q, left, w - left, gy + 24 * k, bottom, X(-420), 0.86 * k);
-    fade(q, left, gy + 40 * k, w - left * 2, h - gy - 40 * k + 20, 'rgba(10,8,10,0)', 'rgba(10,8,10,.72)');
+    fade(q, left, gy + 40 * k, w - left * 2, h - gy - 40 * k + 20, 'rgba(10,8,10,0)', 'rgba(10,8,10,.5)');
   }
   g.drawImage(LAND, Math.round((held.left + (held.cam - cam) * k) * s) / s, held.up, LAND.width / s, LAND.height / s);
 }

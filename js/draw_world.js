@@ -27,7 +27,7 @@ const VIEW = {
   missi: { n: 'ms_far', fx: 0.85, moon: [0.7, 0.3, 1], way: [0.58, 0.82, 0.42], zoom: 1.4, sky: '110,114,112', top: '46,54,46', low: '12,16,14',
     deep: 0.68, flow: 7, fog: 0.95 },
   baikal: { n: 'bk_far', fx: 0.25, moon: [0.6, 0.3, 0.7], way: [0.56, 0.74, 0.34], sky: '120,170,190', top: '90,150,170', low: '16,44,66', deep: 0.2,
-    fog: 0.3, bloom: 0.16, under: 0.9, pit: true },
+    fog: 0.62, bloom: 0.16, under: 0.9, pit: true },
   bering: { rough: true, n: 'br_far', fx: 0.3, moon: [0.72, 0.3, 0.6], way: [0.58, 0.82, 0.42], zoom: 1.6, sky: '60,96,104', top: '18,52,68', low: '4,16,28',
     deep: 0.66, wave: 1.6, fog: 0.5 },
 };

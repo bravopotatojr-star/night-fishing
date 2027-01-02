@@ -152,9 +152,9 @@ function sinker(g, a, b, k, time) {
 // 깊은 물속의 검은 것. 물고기든 손님이든 똑같은 그림자다
 function deepOne(g, M, R, { x, y, rx, ry, sx, sy, k, time, fx, o }) {
   const run = lim(R.sideV, -2, 2), big = (1 + 0.5 * (1 - lim(M.dist, 0, 1))) * k;
-  glow(g, x, y + 10 * k, 84 * big, '130,226,232', 0.34);   // 등불이 얼음 구멍으로 비쳐 든 빛
-  glow(g, x + run * 5 * k, y + 20 * big, 46 * big, '0,8,16', 0.6);
-  const way = run < 0 ? 1 : -1, beat = time * (3 + M.pull * 9);   // 꿈틀거리는 몸. 머리는 줄 끝에, 꼬리는 흐려진다. 물고기든 손님이든 같은 모양이다
+  const way = run < 0 ? 1 : -1; glow(g, x + way * 27 * big, y + 20 * big, 112 * big, '96,206,214', 0.5);   // 등불이 얼음 구멍으로 비쳐 든 빛. 캄캄한 물에서도 그림자가 읽힌다
+  glow(g, x + run * 5 * k, y + 20 * big, 46 * big, '0,8,16', 0.4);
+  const beat = time * (3 + M.pull * 9);   // 꿈틀거리는 몸. 머리는 줄 끝에, 꼬리는 흐려진다. 물고기든 손님이든 같은 모양이다
   for (const [grow, dark] of [[1.3, 0.34], [1, 0.62]]) {   // 한 덩이로 칠해 겹친 자국이 없다
     g.fillStyle = `rgba(1,6,14,${dark})`; g.beginPath();
     for (let i = 0; i < 24; i++) { const q = i / 23, r = (13 * Math.sin(0.5 + q * 2.35) + 1.5) * big * grow, ex = x + way * (q * 66 - 6) * big,
