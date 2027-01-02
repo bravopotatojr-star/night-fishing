@@ -1,5 +1,5 @@
 // 뭍의 자리 셋: 두만강의 넓적한 바위, 나일강의 잠긴 돌계단, 티티카카호의 갈대섬
-import { painted } from './paint.js';
+import { since } from './finale.js';
 import { cover, put, shown, swim } from './art.js';
 import { doll } from './doll.js';
 import { afar, afloat, bank, dark, drift, lapping, ripple, view, waters } from './draw_world.js';
@@ -81,11 +81,12 @@ function leap(g, P) {
 // 나일강: 돌계단이 물속으로 이어진다. 둥근 바위섬과 흰 돛 하나
 // 나일강의 먼 둑: 곧은 선을 낮은 모래 언덕과 야자 몇 그루, 강 안개로 끊는다. 가만히 있으므로 한 번만 그린다
 function haze(g, { w, h, wy, k, time, dim }) {
-  const H = 150 * k, top = wy - H, [hx, hy, W] = spotOn('nl_far', 2, 0.6025, 0.672, w, wy + 3, 0.5), q = 0.85 + 0.15 * Math.sin(time * 1.7);
+  const H = 92 * k, top = wy - H, x0 = h > w ? 0 : Math.round(w * 0.28), [hx, hy, W] = spotOn('nl_far', 2, 0.6025, 0.672, w, wy + 3, 0.5),
+    q = 0.85 + 0.15 * Math.sin(time * 1.7);
   if (layered('nl_far')) { box(g, hx - W * 0.0048, hy - W * 0.011, W * 0.0096, W * 0.022, `rgba(255,196,106,${0.9 * dim * q})`);   // 아직 안 자는 집 하나
     orb(g, hx, hy, W * 0.034, W * 0.034, '255,176,86', 0.62 * dim * q); orb(g, hx, hy + W * 0.016, W * 0.03, W * 0.006, '255,186,100', 0.5 * dim * q); }
-  g.globalAlpha = 0.35 + 0.65 * dim; g.drawImage(keep('nile', [w, h, wy, shown('nl_palm'), shown('nl_hill'), g.canvas.width].join(), w, H,
-    g.canvas.width / w, (q) => {
+  g.globalAlpha = 0.35 + 0.65 * dim; g.drawImage(keep('nile', [w, h, wy, shown('nl_palm'), shown('nl_hill'), g.canvas.width].join(), w - x0, H,
+    g.canvas.width / w, (q) => { q.translate(-x0, 0);
     const y = H - 38 * k; for (const [x, t, f] of [[0.86, 46, true], [1.02, 62, false]]) put(q, 'nl_hill', w * x, H - 20 * k, t * k, { flip: f,
       tone: '#7a4f3c', a: 0.8 });
     for (const [x, t, f] of [[0.735, 50, false], [0.757, 66, true], [0.9, 40, false], [0.965, 58, true]]) put(q, 'nl_palm', w * x, y + 14 * k, t * k,
@@ -93,19 +94,22 @@ function haze(g, { w, h, wy, k, time, dim }) {
     for (let i = 0; i < 15; i++) orb(q, w * (0.46 + i * 0.04 + seedy(i + 3) * 0.05), H - (26 + seedy(i + 8) * 18) * k, (70 + seedy(i) * 110) * k,
       (9 + seedy(i + 5) * 15) * k,
       '206,146,112', 0.34 + seedy(i + 11) * 0.3);
-  }), 0, top, w, H); g.globalAlpha = 1;
-  for (let i = 0; i < 4; i++) orb(g, w * (0.5 + ((seedy(i + 2) * 0.6 + time * (0.002 + i * 0.0007)) % 0.62)), wy - (8 + i * 7) * k, (150 + i * 30) * k,
-    13 * k, '224,168,132', 0.3 * dim);
+  }), x0, top, w - x0, H); g.globalAlpha = 1;
+  for (let i = 0; i < 2; i++) orb(g, w * (0.5 + ((seedy(i + 2) * 0.6 + time * (0.002 + i * 0.0007)) % 0.62)), wy - (10 + i * 9) * k, (150 + i * 50) * k,
+    13 * k, '224,168,132', 0.42 * dim);
 }
 // 오른쪽 먼 물에 닻을 내린 돛단배. 돛대의 등불이 물에 짧은 빛 길을 낸다
 function sail(g, { w, h, wy, k, c, time, dim }) {
-  const tall = h > w, s = (tall ? 96 : 118) * k, x = w * (tall ? 0.79 : 0.775), y = wy + 9 * c, bob = Math.sin(time * 0.9) * 1.5 * k,
+  // 밤이 끝나 갈 무렵에는 돛을 펴고 가까이 왔다가, 달 앞을 지나 강을 따라 떠난다
+  const t = Math.max(0, since()), near = ease(t / 9), gone = Math.max(0, t - 4) ** 2 / (Math.max(0, t - 4) + 5), tall = h > w,
+    s = (tall ? 96 : 118) * k * (1 + 0.85 * near),
+    x = w * ((tall ? 0.79 : 0.775) - 0.12 * near) + gone * 17 * k, y = wy + 9 * c + 22 * k * near, bob = Math.sin(time * 0.9) * 1.5 * k,
     l = s * wide('felucca'), q = flick(time);
   const tilt = Math.sin(time * 0.6) * 0.014, lx = x + l * 0.42, ly = y - s * 0.3 + bob;
   put(g, 'felucca', x, y + bob, s, { ay: 0.94, part: [0, 0.3, 1, 0.63], sy: -0.5, a: 0.24 });
-  for (let i = 0; i < 9; i++) { const o = seedy(i + 51), e = (36 - i * 2) * (0.45 + o * 0.7) * k;
-    orb(g, lx + Math.sin(time * (1.1 + o) + i * 1.9) * (2 + i) * k, y + (5 + i * 7.5) * k, e, (2.6 + o * 2.2) * k, '255,190,104',
-    (1.1 - i * 0.1) * dim * q); }
+  for (let i = 0; i < 6; i++) { const o = seedy(i + 51), e = (36 - i * 3) * (0.45 + o * 0.7) * k;
+    orb(g, lx + Math.sin(time * (1.1 + o) + i * 1.9) * (2 + i) * k, y + (5 + i * 10) * k, e, (3 + o * 2.6) * k, '255,190,104',
+    (1.1 - i * 0.15) * dim * q); }
   put(g, 'felucca', x, y + bob, s, { ay: 0.94, part: [0, 0, 1, 0.94], rot: tilt }); ripple(g, x, y, l * 0.44, k, time, 0.3);
   orb(g, lx, ly, 62 * k, 50 * k, '255,178,92', 0.5 * dim * q); orb(g, lx, ly, 11 * k, 11 * k, '255,240,200', dim);
 }
@@ -116,7 +120,7 @@ export const STEPS = {
     P.near = [P.tip + 66 * c, P.gy + 42 * c]; P.far = [w * 0.94, P.wy + 40 * c]; P.lamp = [P.tip - 2 * c, P.gy - 24 * c, 0.56, '255,176,90'];
   },
   back(g, P) {
-    const { w, wy, k, c, time } = P; afar(g, P); if (!painted()) haze(g, P); waters(g, P); if (painted()) { dark(g, P); return; }
+    const { w, wy, k, c, time } = P; afar(g, P); haze(g, P); waters(g, P);
     sail(g, P);
     const x = w * 0.93, y = wy + 34 * c; put(g, 'nl_rock', x, y + 8 * c, 52 * c, { part: [0, 0, 1, 0.94], ay: 0.94 });
       put(g, 'nl_rock', x, y + 3 * c, 52 * c, { part: [0, 0.3, 1, 0.7], sy: -0.5, a: 0.2 });
@@ -139,7 +143,7 @@ export const STEPS = {
   light(g, { lamp, gy, c, out, time }) {
     const x = lamp[0], f = flick(time * 0.8); oval(g, x, gy + 4 * c, 20 * c, 4 * c, 'rgba(0,0,0,.4)');
       put(g, 'nl_lamp', x, gy + 7 * c, 44 * c, { part: out ? [0, 0.2, 1, 0.8] : null });
-    if (out) return; glow(g, x, gy - 30 * c, 44 * c * f, '255,190,96', 0.62); glow(g, x, gy - 30 * c, 9 * c * f, '255,246,210', 0.7);
+    if (out) return; orb(g, x, gy - 30 * c, 44 * c * f, 44 * c * f, '255,190,96', 0.62); orb(g, x, gy - 30 * c, 9 * c * f, 9 * c * f, '255,246,210', 0.7);
       oval(g, x - 30 * c, gy + 4 * c, 120 * c * f, 7 * c, 'rgba(255,206,130,.16)');
   },
   front(g, { w, h, k, time }) {   // 목소리가 들리면 더 흔들리는 물가의 갈대 한 무더기
@@ -171,14 +175,14 @@ export const ISLE = {
   },
   back(g, P) {
     const { w, h, wy, k, time, show: t } = P; afar(g, P); waters(g, P);
-    if (t && shown('tc_far') && !painted()) { const a = Math.min(1, t / 1.6, (6 - t)) * 0.94;   // 바람이 멎어 하늘이 통째로 물에 비친다
+    if (t && shown('tc_far')) { const a = Math.min(1, t / 1.6, (6 - t)) * 0.94;   // 바람이 멎어 하늘이 통째로 물에 비친다
       g.save(); g.globalAlpha = a; g.translate(0, wy * 2); g.scale(1, -1); cover(g, 'tc_far', -20, wy - (h - wy) - 20, w + 40, h - wy + 22,
         view(P.place).fx, 1, Math.max(1, wy / (h - wy) * 0.9)); g.restore();
       fade(g, -20, wy, w + 40, h - wy + 20, `rgba(20,30,80,${0.1 * a})`, `rgba(6,10,40,${0.4 * a})`);
       for (let i = 0; i < 90; i++) { const up = i % 2, y = up ? seedy(i) ** 1.3 * wy * 0.86 : wy + 8 * k + seedy(i) * (h - wy);
         circ(g, seedy(i + 200) * w, y, (0.5 + seedy(i + 90) ** 3 * 2.3) * k,
         `rgba(226,236,255,${a * (0.4 + 0.6 * Math.abs(Math.sin(time * 0.8 + i)))})`); } }
-    else if (!painted()) drift(g, 'totora', { w, y: wy, k, time }, { h: 44, pace: 0.006, sink: 0.14, low: 14, from: 0.5 });
+    else drift(g, 'totora', { w, y: wy, k, time }, { h: 44, pace: 0.006, sink: 0.14, low: 14, from: 0.5 });
     dark(g, P);
   },
   floor(g, P) {

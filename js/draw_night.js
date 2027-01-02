@@ -14,6 +14,7 @@ import { view } from './draw_world.js';
 import { stageOf, wear } from './stage.js';
 import { gaze } from './layers.js';
 import { orb } from './keep.js';
+import { finale, waters } from './finale.js';
 import { clock, sky, still } from './sky.js';
 
 export function drawNight(g, S, w, h, time, fx) {
@@ -24,7 +25,7 @@ export function drawNight(g, S, w, h, time, fx) {
     sit = pet || M.calm ? 0 : M.seats; P.dim = out ? 0.25 : (1 - sit * 0.16) * (1 - 0.24 * hush);   // 마지막 밤과 괴담 없는 곳에서는 등불이 어두워지지 않는다
   fx.water = P.water; fx.surf = P.water; fx.fogy = P.fogy || 0; fx.pit = P.pit || (P.hole && [P.hole[0], 30 * k]); fx.hud = null;
     fx.look ||= [P.near[0], P.near[1]];
-  clock(M, time); gaze(M, fx.side || 0, time); crowd(M); set.back(g, P, M); meteors(g, M.meteor, w, h);
+  finale(M, slow); clock(M, time); gaze(M, fx.side || 0, time); crowd(M); set.back(g, P, M); waters(g, P); meteors(g, M.meteor, w, h);
     hands(g, w, h, P.water, k, slow, out && !pet ? 9 : sit * 2, P.down);
     set.trees?.(g, P, M);
   if (sky.dawn > 0.01) { g.globalCompositeOperation = 'screen'; box(g, -20, 0, w + 40, h, `rgba(150,96,84,${sky.dawn * 0.34 * P.dim})`);

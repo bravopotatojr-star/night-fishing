@@ -1,10 +1,11 @@
 // 배경 그림: 낮의 하늘과 물가, 밤의 하늘과 호수. 놀이에는 아무 영향이 없다
+import { heavens } from './finale.js';
 import { cover, loaded, shown, wide } from './art.js';
 import { moonlight, moonMask, theMoon } from './moon.js';
 import { moonPath, sky } from './sky.js';
-import { painted, paintLake, paintMoon, paintSky } from './paint.js';
 import { water } from './shade_water.js';
 import { landOf, layered, skyOf } from './layers.js';
+import { orb } from './keep.js';
 import { box, circ, collar, fade, glow, mix, oval, put, rgb, seedy, slab } from './shapes.js';
 
 const TINT = [[255, 252, 240], [246, 176, 138], [88, 90, 142]];   // 낮, 해 질 녘, 밤에 온 화면에 곱하는 색
@@ -72,26 +73,49 @@ export function moonAt(w, h, wy, k, view, high = 0) {
   return { x: w * (l + (e - l) * (m.x - 0.14) / 0.78), y: m.y, up: m.up };
 }
 export function nightSky(g, w, h, wy, k, time, dim, high = 0, home = true) {
-  const art = painted(), r = moonSize(w, h, wy) * (art ? 0.72 : home.moon?.[2] ?? 1),
-    { x: mx, y: my, up } = art && !high ? paintMoon(w, h, wy, r) : moonAt(w, h, wy, k, home, high),   // 세로 화면에서는 달을 글 아래에 둔다
-    ml = moonlight() * (0.35 + 0.65 * up), day = sky.dawn, n = home.n || 'night', fx = home.fx ?? 0.5, deep = !art && layered(n);
-  if (art) paintSky(g, w, h, wy); else if (home.n && !shown(home.n)) box(g, -20, 0, w + 40, wy + 3, '#0b121e');
+  const r = moonSize(w, h, wy) * (home.moon?.[2] ?? 1),
+    { x: mx, y: my, up } = moonAt(w, h, wy, k, home, high),   // 세로 화면에서는 달을 글 아래에 둔다
+    ml = moonlight() * (0.35 + 0.65 * up), day = sky.dawn, n = home.n || 'night', fx = home.fx ?? 0.5, deep = layered(n);
+  if (home.n && !shown(home.n)) box(g, -20, 0, w + 40, wy + 3, '#0b121e');
     else if (deep) skyOf(g, n, -20, 0, w + 40, wy + 3, fx); else cover(g, n, -20, 0, w + 40, wy + 3, fx, 1);
-  box(g, -20, 0, w + 40, wy + 3, `rgba(3,6,16,${(1 - ml) * (art ? 0.34 : 0.55)})`);   // 달이 없을수록 하늘이 어둡다
-  for (let i = 0; i < (art ? 0 : 26); i++) { const big = seedy(i + 140) ** 3,
+  box(g, -20, 0, w + 40, wy + 3, `rgba(3,6,16,${(1 - ml) * 0.55})`);   // 달이 없을수록 하늘이 어둡다
+  const z = place(n);
+  for (let i = z; i < z + 26; i++) { const big = seedy(i + 140) ** 3,
     blink = i % 5 ? 0.8 : 0.45 + 0.55 * Math.abs(Math.sin(time * (0.3 + seedy(i + 9)) + i));   // 몇 개만 깜박이고, 밤이 깊을수록 조금씩 옮겨 간다
     circ(g, ((seedy(i) + sky.p * 0.3) % 1) * w, seedy(i + 70) ** 1.5 * wy * 0.6, 0.4 + big * 1.5,
       `rgba(220,232,255,${(0.16 + 0.6 * big) * blink * dim * (1 - day)})`); }
+  const late = { w, wy, k, time, mx, my }; heavens(g, n, late);
   glow(g, mx, my, r * 2.1, '170,200,240', 0.46 * dim * ml);
-  g.globalAlpha = (0.35 + 0.6 * dim) * (art ? up : 0.5 + up * 0.5) * (1 - day * 0.55); g.drawImage(moonNow(r), mx - r, my - r, r * 2, r * 2);
+  g.globalAlpha = (0.35 + 0.6 * dim) * (0.5 + up * 0.5) * (1 - day * 0.55); g.drawImage(moonNow(r), mx - r, my - r, r * 2, r * 2);
     g.globalAlpha = 1;
-  for (let i = 0; i < (art ? 0 : 3); i++) {   // 달을 스치는 구름
-    const x = ((i * w * 0.5 + time * (5 + i * 3)) % (w * 1.5)) - w * 0.25; g.save(); g.translate(x, my + (i - 1) * r * 0.34); g.scale(1, 0.12);
-    glow(g, 0, 0, w * 0.2, '26,38,60', 0.85); g.restore();
-  }
+  clouds(g, n, w, wy, time); heavens(g, n + '+', late);
   if (deep) landOf(g, n, -20, 0, w + 40, wy + 3, fx, (1 - ml) * 0.55);   // 산과 나무는 달 앞에 선다
   warm(g, w, 0, wy + 3, dim, false);
   if (dim < 1) box(g, -20, 0, w + 40, wy + 3, `rgba(2,4,12,${(1 - dim) * 0.6})`);
+}
+// 하늘을 지나는 구름. 곳마다 수도 자리도 모양도 다르다. 맑은 곳(지중해, 티티카카호, 산호해, 바이칼호)에는 없다
+// [처음 자리, 높이, 반길이, 두께, 짙기, 빠르기, 빛깔]
+const CLOUDS = {
+  night: [[0.62, 0.17, 0.15, 0.3, 0.6, 4, '24,38,62'], [1.3, 0.5, 0.09, 0.2, 0.5, 7, '30,46,72']],
+  hm_far2: [[0.34, 0.3, 0.1, 0.5, 0.55, 3, '40,52,66']],
+  hm_far3: [[0.3, 0.12, 0.24, 0.16, 0.7, 9, '14,18,26'], [0.72, 0.24, 0.12, 0.34, 0.6, 13, '20,24,32'], [1.15, 0.4, 0.16, 0.22, 0.6, 11, '16,20,30']],
+  hm_far4: [[1.02, 0.22, 0.08, 0.4, 0.5, 5, '16,54,62']],
+  tm_far: [[0.5, 0.15, 0.2, 0.1, 0.6, 2, '40,54,74'], [1.2, 0.27, 0.06, 0.24, 0.5, 3, '34,46,66']],
+  ns_far: [[0.56, 0.42, 0.22, 0.28, 0.5, 5, '52,62,76'], [0.98, 0.14, 0.14, 0.42, 0.6, 6, '30,36,48']],
+  nl_far: [[1.06, 0.13, 0.17, 0.07, 0.5, 2, '92,66,66']],
+  am_far: [[0.7, 0.16, 0.13, 0.55, 0.6, 2, '20,36,34'], [1.22, 0.3, 0.1, 0.5, 0.5, 3, '24,42,38']],
+  mk_far: [[0.42, 0.24, 0.11, 0.2, 0.5, 4, '70,34,52'], [0.9, 0.12, 0.07, 0.3, 0.45, 6, '58,30,50']],
+  ms_far: [[0.5, 0.2, 0.18, 0.44, 0.6, 3, '46,52,50'], [1.0, 0.36, 0.12, 0.3, 0.5, 4, '54,60,56']],
+  br_far: [[0.6, 0.13, 0.3, 0.3, 0.6, 12, '18,28,38'], [1.2, 0.3, 0.14, 0.4, 0.5, 17, '24,36,46']],
+};
+const place = (n) => n === 'night' ? 0 : ((n.charCodeAt(0) * 7 + n.charCodeAt(1) * 3 + n.charCodeAt(6) * 11) % 89) * 31;   // 곳마다 다른 씨앗. 별자리와 구름이 겹치지 않는다
+function clouds(g, n, w, wy, time) {
+  (CLOUDS[n] || []).forEach(([at, y, l, tall, a, go, c], i) => {
+    const z = place(n) + i * 29, x = ((at * w + time * go) % (w * 1.6)) - w * 0.3;
+    for (let j = 0; j < 6; j++) { const p = seedy(z + j) - 0.5, q = 0.3 + 0.6 * seedy(z + j + 11), m = l * w * q;   // 크고 작은 얼룩 여섯이 겹쳐 한 덩이가 된다
+      orb(g, x + (j / 2.5 - 1 + p) * l * w * 0.8, wy * y + (seedy(z + j + 23) - 0.5) * l * w * tall * 0.8, m, m * tall * (0.5 + seedy(z + j + 31) * 0.5), c,
+        a); }
+  });
 }
 // 저녁에는 해가 진 오른쪽에, 새벽에는 해가 뜰 왼쪽에 빛이 번진다. 물에는 거꾸로 비친다
 function warm(g, w, y, h, dim, wet) {
@@ -105,16 +129,16 @@ function warm(g, w, y, h, dim, wet) {
   g.globalCompositeOperation = 'source-over';
 }
 export function nightLake(g, w, h, wy, k, time, dim, lx, home = true) {   // home: 잠긴 마을이 있는 우리 호수
-  const art = painted(), r = moonSize(w, h, wy) * 0.4, { x: mx, up } = art ? paintMoon(w, h, wy, r) : moonAt(w, h, wy, k, home),
-    ml = moonlight() * up * (1 - sky.dawn * 0.5), zoom = home.zoom || 1.06, ours = home === true && !art,
+  const r = moonSize(w, h, wy) * 0.4, { x: mx, up } = moonAt(w, h, wy, k, home),
+    ml = moonlight() * up * (1 - sky.dawn * 0.5), zoom = home.zoom || 1.06, ours = home === true,
     lull = dim * (0.72 + 0.28 * Math.max(ml, sky.dawn)),
-    shaded = !art && water(g, w, h, wy, k, time, { moon: [mx, dim * ml], lamp: [lx, dim > 0.3 ? dim : 0],
+    shaded = water(g, w, h, wy, k, time, { moon: [mx, dim * ml], lamp: [lx, dim > 0.3 ? dim : 0],
       top: home.top || '34,66,98', low: home.low || '5,12,30',
       rim: home.sky || '96,130,160', lampc: home.lamp, flow: home.flow, wave: home.wave, dawn: sky.dawn, shade: 0.5 + 0.5 * lull, rough: home.rough });
-  if (shaded) { /* 쉐이더가 다 그렸다 */ } else if (art) paintLake(g, w, h, wy, time); else { cover(g, 'water', -20, wy, w + 40,
+  if (shaded) { /* 쉐이더가 다 그렸다 */ } else { cover(g, 'water', -20, wy, w + 40,
     h - wy + 20, home.fx ?? 0.5, 0, zoom);
     g.globalAlpha = 0.34; cover(g, 'water', -20, wy, w + 40, h - wy + 20, 0.5 + Math.sin(time * 0.35) * 0.45, 0, zoom * 1.06); g.globalAlpha = 1; }
-  if (!shaded) fade(g, -20, wy, w + 40, 34 * k, art ? 'rgba(96,130,160,.12)' : 'rgba(96,130,160,.42)', 'rgba(60,90,120,0)');
+  if (!shaded) fade(g, -20, wy, w + 40, 34 * k, 'rgba(96,130,160,.42)', 'rgba(60,90,120,0)');
   if (ours) sunk(g, 'roof2', w * 0.58, wy + 9 * k, 52 * k, 0.55, { time, a: 0.82, rot: 0.06 });
   if (ours) sunk(g, 'roof1', w * 0.72, wy + 13 * k, 74 * k, 0.56, { time, a: 0.95, lit: 0.55 * dim * (0.5 + 0.5 * Math.sin(time * 0.6)) });
   if (shaded) return true;
@@ -145,7 +169,7 @@ export function hands(g, w, h, wy, k, time, n, under = false) {   // under: 얼�
 export function mist(g, w, wy, k, time, thick) {
   for (let i = 0; i < 6; i++) {
     const x = ((i * w * 0.31 + time * (6 + i * 2)) % (w * 1.6)) - w * 0.3, r = (150 + seedy(i) * 110) * k;
-    g.save(); g.translate(x, wy + (2 + seedy(i + 7) * 24) * k); g.scale(1, 0.17); glow(g, 0, 0, r, '170,196,216', thick * 1.5); g.restore();
+    orb(g, x, wy + (2 + seedy(i + 7) * 24) * k, r, r * 0.17, '170,196,216', thick * 1.5);
   }
 }
 // 화면 앞쪽의 갈대

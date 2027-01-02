@@ -13,12 +13,15 @@ import { makeCoach } from './coach.js';
 import { makeTurn, tilt } from './phone.js';
 import { makeEase } from './ease.js';
 import { pinMoon, theMoon } from './moon.js';
-import { dressed, share } from './art.js';
+import { dressed, share, shown } from './art.js';
+import { heat as heatWater } from './shade_water.js';
+import { heat as heatGlow } from './shade_glow.js';
 
 const q = new URLSearchParams(location.search), test = q.get('test') === '1', muted = q.get('mute') === '1';
 const seed = test && q.has('seed') ? +q.get('seed') : Date.now() % 100000;
 if (test) pinMoon(q.get('date') || '2027-01-15', q.get('place'));   // 시험은 늘 반달에서. 날마다 결과가 달라지지 않게 한다
-const game = makeGame({ seed, at: test ? q.get('at') : null, sound: sound.play, rumble, store: browserStore, dark: () => 1 - theMoon().lit }), S = game.S;
+const game = makeGame({ seed, at: test ? q.get('at') : null, sound: sound.play, rumble,
+  store: browserStore, dark: () => 1 - theMoon().lit, drawn: () => shown('vis_well') }), S = game.S;
 sound.setup(muted); wakeVoice(muted);
 
 const speed = test ? Math.max(1, Math.min(6, +q.get('speed') || 1)) : 1;   // 시험할 때만 빨리 돌린다
@@ -34,7 +37,7 @@ const water = () => (S.phase === 'play' && S.M.kind === 'night' && !S.M.over ? S
 const home = makeHome({ title: () => S.phase === 'title' && S.lock <= 0 });
 let duo = null; if (document.querySelector('meta[name="duo"]')) import('./duo_ui.js').then((m) => { duo = m.makeTogether({ game }); });
 const poll = listen({
-  paint: panels.turn, quiet: panels.hush,
+  quiet: panels.hush,
   water, press: (k, on) => duo?.key(k, on) || home.key(k, on) || hand.press(k, on), letGo: () => { hand.letGo(); game.letGo(); }, crank: game.crank, tilt,
     menu: () => S.phase === 'book' || !!S.M?.shop,
   side: (x) => (S.phase === 'play' && S.M.kind !== 'night' && !S.M.talk ? (x < view.meX() ? 'left' : 'right') : 'a'),
@@ -82,6 +85,7 @@ function frame(t) {
 }
 // 그림이 다 올 때까지 어두운 화면으로 덮고 게임도 시작하지 않는다. 그림 없는 모습은 보이지 않는다
 const load = document.getElementById('load'), bar = setInterval(() => { load.querySelector('i').style.width = share() * 100 + '%'; }, 80);
+heatWater(); heatGlow();
 document.getElementById('reload').addEventListener('click', () => location.reload());
 const tongue = setLang(firstLang(q.get('lang') || (test ? 'ko' : '')), false).catch(() => {}); if (test) window.__missing = missing;
 Promise.all([dressed.catch(() => false), tongue]).then(([ok]) => {

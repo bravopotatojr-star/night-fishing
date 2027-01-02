@@ -1,4 +1,5 @@
 // 밤의 규칙: 미끼를 골라 던지고, 줄의 당김을 읽어 끌어올리거나 끊는다. 화면을 모른다
+import { makeStow } from './creel.js';
 import { ASKS, BAITS, FIGHT as F, FIRST, FISH, LORD, NIGHT as N, NIGHTS, MOON, ROD, SEATS_MAX, DOUGH, TRAP, TELLS, VISIT } from './rules.js';
 import { makeVisitors } from './visitor.js';
 import { makeSign, SIGN } from './sign.js';
@@ -217,7 +218,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
           kg = f.kg + (b.q > F.grand ? 1 : 0);
         M.kg += kg; M.caught.push(f.id); M.haul.push([f.id, cm]); const gold = M.flow > 0 && M.flow === M.reads, newGold = gold && !bag.fish[f.id]?.[2];
           io.caught(f.id, cm, gold);
-          io.sfx('fish', f.size); io.feel('land'); trick.landed(f);
+          io.sfx('fish', f.size); io.feel('land'); trick.landed(f); stow.land(f.id);
         if (gold) { M.sharp = true; io.sfx('glass', 3); }   // 그 줄의 당김을 모두 잘 읽고 낚으면 다음 입질이 빠르고 크다. 잘 끊은 것과 같은 값
         if (b.bold && bag.signs && !bag.signs.bold) { bag.signs.bold = 1; io.say('잠잠한 물에 겁 없이 던졌더니, 정말 큰 놈이다!'); }
         io.fx('land', { id: f.id, size: f.size, kg, cm, lay: cm >= 100 || !!f.free, freed: !!f.free, gold, newGold });
@@ -422,10 +423,11 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
     if (M.visitor?.mode === 'peek') return [M.visitor.t % 0.9 < 0.12 || (M.visitor.t % 0.9 > 0.22 && M.visitor.t % 0.9 < 0.34) ? 0.6 : 0, 0];   // 심장 소리
     return null;
   };
+  const stow = makeStow(M, io, bag, taste);
   M.tick = (dt, inp) => {
     M.bell = Math.max(0, M.bell - dt); if (M.freed) { M.freed += dt; if (story.truth) M.lights = Math.min(9, (M.freed - 1.5) * 1.8);
       }   // 까닭을 알고 보내 주면 물 건너 마을에 불이 하나씩 켜진다
-    if (M.nes) M.nes += dt; if (M.scene) M.scene += dt; if (M.watcher) M.watcher += dt;
+    stow.tick(dt); if (M.nes) M.nes += dt; if (M.scene) M.scene += dt; if (M.watcher) M.watcher += dt;
       if (M.meteor) M.meteor += dt;
     if (M.sub === 'hooked') { up.tick(dt, inp); return; }
     if (soon > 0 && (soon -= dt) <= 0 && M.sub === 'after' && !M.over && !M.visitor) show();

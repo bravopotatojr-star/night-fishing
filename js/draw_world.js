@@ -1,5 +1,4 @@
 // 세계 여행지의 먼 풍경과 물빛. 먼 풍경은 곳마다 한 장이고 이어 붙이지 않는다. 발판과 숨는 곳은 stage_*.js가 그린다
-import { painted } from './paint.js';
 import { put, wide } from './art.js';
 import { box, collar, curl, fade, seedy } from './shapes.js';
 import { nightLake, nightSky } from './scene.js';
@@ -39,12 +38,12 @@ export const view = (place) => VIEW[place.id];
 // 하늘과 먼 땅, 달
 export function afar(g, P) {
   const v = view(P.place), { w, h, wy, k, time, dim } = P;
-  nightSky(g, w, h, wy, k, time, dim, 0, v); if (!painted()) fade(g, -20, wy - 46 * k, w + 40, 48 * k, `rgba(${v.sky},0)`, `rgba(${v.sky},.3)`);
+  nightSky(g, w, h, wy, k, time, dim, 0, v); fade(g, -20, wy - 46 * k, w + 40, 48 * k, `rgba(${v.sky},0)`, `rgba(${v.sky},.3)`);
 }
 // 물. lx는 등불이 비치는 자리
 export function waters(g, P, lx = P.lamp[0]) {
   const v = view(P.place), { w, h, wy, k, time, dim } = P;
-  if (nightLake(g, w, h, wy, k, time, dim, lx, { ...v, lamp: P.lamp[3] }) || painted()) return;   // 화가의 그림에 먼 풍경과 물빛이 다 있다
+  if (nightLake(g, w, h, wy, k, time, dim, lx, { ...v, lamp: P.lamp[3] })) return;
   fade(g, -20, wy, w + 40, h - wy + 20, `rgba(${v.top},${v.deep})`, `rgba(${v.top},${v.deep * 0.6})`, `rgba(${v.low},${v.deep})`);
   fade(g, -20, wy - 1, w + 40, 9 * k, 'rgba(3,6,14,.6)', 'rgba(3,6,14,0)');
 }

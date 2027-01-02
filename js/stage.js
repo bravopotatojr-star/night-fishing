@@ -1,5 +1,4 @@
 // 낚시하는 자리: 곳마다 다른 발판, 숨는 곳, 불빛, 구도. 여기서 자리(숫자)를 정하고, 밤과 줄과 무서운 장면은 이 자리를 보고 그린다
-import { painted } from './paint.js';
 import { put, strip, wide } from './art.js';
 import { nightLake, nightSky, reeds } from './scene.js';
 import { collar, glow, oval, seedy, tent } from './shapes.js';
@@ -47,7 +46,6 @@ const PIER = {
     const { w, h, wy, k, time, dim, tip } = P; nightSky(g, w, h, wy, k, time, dim); nightLake(g, w, h, wy, k, time, dim, tip);
   },
   trees(g, { w, wy, k }) {
-    if (painted()) return;
     put(g, 'dead1', w * 0.985, wy + 16 * k, Math.min(wy * 0.9, 250 * k), { flip: true, a: 0.96 });
   },
   floor(g, { w, h, gy, c, tip, time }) { pier(g, w, h, gy, c, tip, -20, time); },

@@ -1,6 +1,5 @@
 // 산호해의 밤: 달빛 기둥 하나가 어두운 물속으로 내려오고, 산호가 제 빛으로 어슴푸레 빛난다
 import { lit } from './shade_glow.js';
-import { painted } from './paint.js';
 import { cover, page, put, shown, wide } from './art.js';
 import { SPOTS } from './atlas.js';
 import { afar, bank, dark, lapping, view, waters } from './draw_world.js';
@@ -21,7 +20,7 @@ export const SAND = {
     P.pit = [x + w * (tall ? 0.1 : 0.13), w * (tall ? 0.17 : 0.095)];   // 달빛 기둥이 내려오는 자리
   },
   back(g, P) {
-    const { w, h, wy, k, c, time, show: t } = P, deep = h - wy + 20, real = !painted(), reef = shown('cr_reef') && real; afar(g, P); if (real) moonlit(g, P);
+    const { w, h, wy, k, c, time, show: t } = P, deep = h - wy + 20, reef = shown('cr_reef'); afar(g, P); moonlit(g, P);
     if (!reef) waters(g, P);   // 산호 그림이 물을 다 덮으므로 그때는 물 쉐이더를 돌리지 않는다
     if (reef) { const H = h - wy + 20;   // 산호와 물속의 어둠은 한 장으로 합쳐 두고 다시 쓴다
       g.drawImage(keep('reef', [w, h, wy, g.canvas.width].join(), w + 40, H, g.canvas.width / w, (q, W, tall) => { fade(q, 0, 0, W, 8 * c, '#1d5f74',
@@ -44,15 +43,15 @@ export const SAND = {
     for (let i = 0; i < n; i++) { const z = seedy(i + 5) ** 2, p = (time * (0.05 + z * 0.1) + seedy(i)) % 1,
       x = seedy(i + 21) * w + Math.sin(time * (0.5 + z) + i) * (8 + z * 22) * k;
       circ(g, x, h - p * deep * 0.97, (1.2 + z * 4) * k, `rgba(255,${170 + z * 40},${190 + z * 30},${0.85 * a * Math.sin(p * 3.14)})`); }
-    if (real) sparks(g, P);
+    sparks(g, P);
     dark(g, P);
   },
   floor(g, P) {
-    const { w, h, gy, c, tip, wy, time, lamp } = P, end = tip + 34 * c, top = gy - 34 * c, W = end + 80 * c, H = h - top + 20, real = !painted();
-    if (shown('cr_sand')) g.drawImage(keep('sand', [w, h, tip, real, g.canvas.width].join(), W, H, g.canvas.width / w, (q) => { q.translate(20, -top);
-      isle(q, P, real); }), -20, top, W, H);
-    else isle(g, P, real);
-    if (real && !P.out) orb(g, lamp[0], gy + 5 * c, 120 * c, 16 * c, '240,236,150', 0.62);
+    const { w, h, gy, c, tip, wy, time, lamp } = P, end = tip + 34 * c, top = gy - 34 * c, W = end + 80 * c, H = h - top + 20;
+    if (shown('cr_sand')) g.drawImage(keep('sand', [w, h, tip, g.canvas.width].join(), W, H, g.canvas.width / w, (q) => { q.translate(20, -top);
+      isle(q, P); }), -20, top, W, H);
+    else isle(g, P);
+    if (!P.out) orb(g, lamp[0], gy + 5 * c, 120 * c, 16 * c, '240,236,150', 0.62);
     lapping(g, -20, end + 8 * c, wy + 5 * c, c, time, '150,236,246', 9);
   },
   hut(g, { tx, gy, c }, x, lit) { put(g, 'cr_cabin', tx + x, gy + 15 * c, 128 * c);
@@ -63,7 +62,7 @@ export const SAND = {
   front() {},
 };
 // 모래섬: 받치는 비탈과 모래와 물에 잠긴 자리. 움직이지 않으므로 한 번만 그린다
-function isle(g, P, real) {
+function isle(g, P) {
   const { gy, c, tip, wy } = P, end = tip + 34 * c, tall = 118 * c, deep = P.h - wy;
   const foot = g.createLinearGradient(0, wy + 50 * c, 0, wy + deep * 0.85); foot.addColorStop(0, '#0f5560');
     foot.addColorStop(0.55, 'rgba(12,78,92,.75)'); foot.addColorStop(1, 'rgba(12,78,92,0)');
@@ -74,7 +73,7 @@ function isle(g, P, real) {
   // 물에 잠긴 아랫부분은 물빛이 돈다
   g.save(); g.beginPath(); g.rect(-20, wy + 7 * c, end + 60 * c, tall); g.clip(); const l = tall * wide('cr_sand'), s = Math.max(1, (end + 34) / l);
   put(g, 'cr_sand', end - l * s / 2, gy - 0.27 * tall, tall, { ay: 0, sx: s, tone: '#0b5563', a: 0.5 }); g.restore();
-  if (real) night(g, P, end, tall);
+  night(g, P, end, tall);
 }
 // 하늘을 밤으로 낮추고, 달 둘레와 구름의 달 쪽만 남긴다. 먼 구름 속에서 이따금 소리 없이 번개가 번진다
 function moonlit(g, { w, h, wy, k, time, dim, place }) {

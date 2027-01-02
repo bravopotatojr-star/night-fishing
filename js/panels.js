@@ -1,10 +1,10 @@
 // 글자와 단추: 상태를 읽어 화면의 글자판에 옮긴다. 물고기 사전도 여기서 만든다
 import { givenTo } from './ghosts.js';
 import { hourWord } from './sky.js';
-import { artist, flip, isOn } from './paint.js';
 import { MINE, ODDS } from './odd.js';
 import { isGrand } from './next.js';
 import { ease } from './ease.js';
+import { held, LORE } from './creel.js';
 import { thing } from './draw_odd.js';
 import { lureOn } from './lures.js';
 import { LANGS, lang, onLang, setLang, sweep, t } from './lang.js';
@@ -35,32 +35,45 @@ const GOODS = { sell: 'coins', tip: 'scroll', trap: 'tong', suit: 'helmet', leav
 export function makePanels() {
   let open = false, scroll = 0, face = '';
   let ring = -1;
-  const label = () => { for (const id of ['brush', 'brush2']) put(id, isOn() ? '화가 모드 끄기' : '화가 모드 켜기');
-    for (const id of ['mute', 'mute2']) put(id, sound.isOn() ? '소리 끄기' : '소리 켜기'); };
-  const turn = () => { flip(); label(); }; label();
-  for (const id of ['brush', 'brush2']) $(id).addEventListener('click', (e) => { if (e.detail) turn(); });
+  const label = () => { for (const id of ['mute', 'mute2']) put(id, sound.isOn() ? '소리 끄기' : '소리 켜기'); };
+  label();
   const hush = () => { sound.flip(); label(); };
   for (const id of ['mute', 'mute2']) $(id).addEventListener('click', (e) => { if (e.detail) hush(); });
   const speech = () => { for (const id of ['tongue', 'tongue2']) $(id).textContent = `Language: ${LANGS.find((q) => q[0] === lang())[1]}`; };
   for (const id of ['tongue', 'tongue2']) $(id).addEventListener('click', () => { const i = LANGS.findIndex((q) => q[0] === lang());
     setLang(LANGS[(i + 1) % LANGS.length][0]); });
   onLang(() => { sweep(); label(); speech(); open = false; document.title = t('밤낚시'); }); speech();
-  function pic(draw) {
-    const c = document.createElement('canvas'); c.width = 264; c.height = 140;
-    const g = c.getContext('2d'); g.scale(2, 2); g.imageSmoothingQuality = 'high'; draw(g); return c;
+  function pic(draw, n = 1) {
+    const c = document.createElement('canvas'); c.width = 264 * n; c.height = 140 * n;
+    const g = c.getContext('2d'); g.scale(2 * n, 2 * n); g.imageSmoothingQuality = 'high'; draw(g); return c;
   }
-  function card(got, name, line, draw, big, gold) {
+  function card(got, name, line, draw, big, gold, n = 1) {
     const d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
     d.className = got ? 'card' + (big ? ' grand' : '') + (gold ? ' gold' : '') : 'card none'; b.textContent = got ? t(name) : '？？？'; p.textContent = t(line);
-    d.append(pic(draw), b, p); return d;
+    d.append(pic(draw, n), b, p); if (n > 1) d.classList.add('long');
+    if (got) d.addEventListener('click', () => d.firstChild.replaceWith(pic(draw, d.classList.toggle('zoom') ? 3 : n)));   // 누르면 크게 본다
+    return d;
+  }
+  // 지금 가진 물고기. 사람보다 긴 놈은 두 칸에 크게 그린다
+  function fillBag(S) {
+    const list = held(S), all = list.reduce((a, q) => a + q.price, 0), lore = card(true, '', LORE, magic);
+    lore.classList.add('lore');
+    put('bookHead', !list.length ? '요술 바구니 · 비어 있다' : all ? `요술 바구니 · ${list.length}마리 · 팔면 ${all}냥` : `요술 바구니 · ${list.length}마리`);
+    $('cards').replaceChildren(lore, ...list.map((q) => { const long = q.cm >= 100;
+      const d = card(true, q.f.name, q.price ? `${q.cm}cm · ${q.f.kg}칸 · ${q.price}냥` : `${q.cm}cm · ${q.f.kg}칸`,
+        (g) => still(g, q.id, Math.min(124, 44 + Math.sqrt(q.cm) * 7)), isGrand(q.f, [0, q.cm]), false, long ? 2 : 1);
+      if (q.tonight) { const i = document.createElement('i'); i.textContent = t('오늘 밤'); d.append(i); } return d; }));
   }
   function fill(S) {
+    put('leaf', S.leaf === 'bag' ? '사전 보기' : '바구니 보기'); see('leaf', S.M, ''); see('pair2', S.leaf !== 'bag', 'flex'); if (S.leaf === 'bag') { fillBag(S);
+      return; }
     const town = S.stories.village || 0, met = Object.keys(ASKS).filter((k) => S.stories[k] || S.bag.helped[k]);
     const all = [...FISH, ...WILD], n = all.filter((f) => S.bag.fish[f.id]).length, mark = Object.keys(S.world().done).length,
       tales = Object.keys(ASKS).length + 1;
-    put('bookHead', `물고기 사전 ${n}/${all.length} · 금빛 ${all.filter((f) => S.bag.fish[f.id]?.[2]).length} · 도장 ${mark}/${PLACES.length} · 별난 것 ${
-      [...ODDS, ...MINE].filter((o) => S.bag.odd[o.id]).length}/${ODDS.length + MINE.length} · 사연 ${met.length + (town ? 1 : 0)}/${tales} · 팁 ${
-      S.bag.tips.length}/${TIPS.length}`);
+    const gold = all.filter((f) => S.bag.fish[f.id]?.[2]).length, odds = [...ODDS, ...MINE], rare = odds.filter((o) => S.bag.odd[o.id]).length,
+      told = met.length + (town ? 1 : 0), tips = S.bag.tips.length;
+    put('bookHead', `${t(`물고기 사전 ${n}/${all.length} · 금빛 ${gold} · 도장 ${mark}/${PLACES.length}`)} · ${
+      t(`별난 것 ${rare}/${odds.length} · 사연 ${told}/${tales} · 팁 ${tips}/${TIPS.length}`)}`);
     $('cards').replaceChildren(
       ...FISH.map((f) => {
         const o = S.bag.fish[f.id], bait = BAITS.find((b) => b.id === f.bait)?.name;
@@ -87,6 +100,12 @@ export function makePanels() {
       card(town > 0, VILLAGE.name, town > 1 ? VILLAGE.all : town ? VILLAGE.some : VILLAGE.none, (g) => house(g, town)),
       ...TIPS.map((q, i) => { const on = S.bag.tips.includes(i); return card(on, q.name, on ? q.text : '상점 아저씨가 알려 준다.', (g) => keeper(g, on)); }),
     );
+  }
+  function magic(g) {   // 도깨비불이 도는 바구니
+    const q = g.createRadialGradient(66, 26, 4, 66, 30, 62); q.addColorStop(0, '#58d6a8cc'); q.addColorStop(1, '#58d6a800'); g.fillStyle = q;
+      g.fillRect(0, 0, 132, 70);
+    paint(g, 'basket', 66, 68, 52); for (const [x, y, r] of [[40, 14, 2.4], [56, 6, 1.8], [72, 11, 2.8], [90, 5, 1.7], [98, 20, 2.2]]) {
+      g.fillStyle = '#1f9a74'; g.beginPath(); g.arc(x, y, r + 1, 0, 7); g.fill(); g.fillStyle = '#e9fff4'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   }
   function still(g, id, w, dark) {   // 넙치는 눈이 오른쪽에 있는 물고기라 머리를 오른쪽에 두어야 등이 위다
     const q = Math.min(w, 62 * wide(id)); if (id === 'neopchi') { g.translate(132, 72); g.rotate(Math.PI); }
@@ -160,7 +179,7 @@ export function makePanels() {
       put('hud', !play || store || deep || M.calm || M.taste ? '' : dive ? under() : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
         S.bag.bottles}` : ''}${M.baits[3] ? ` · 팥알 ${M.baits[3]}` : ''}${S.bag.feed ? ` · 떡밥 ${S.bag.feed.n}` : ''}${S.bag.cake ? ` · 깻묵 ${
           S.bag.cake}` : ''}\n지렁이 ${M.baits[0]} 산딸기 ${M.baits[1]} 반딧불이 ${M.baits[2]}`
-        : M.duo ? hourWord(M) : `${hourWord(M)}${artist() && ` · ${artist()}`}\n바구니 ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${
+        : M.duo ? hourWord(M) : `${hourWord(M)}\n바구니 ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${
           M.seats}/${SEATS_MAX}`);
       document.body.classList.toggle('scenic', night && M.watching()); document.body.classList.toggle('sunk', deep && !trip);   // 그곳만의 장면을 볼 때는 글을 아래로 내린다
       put('msgText', night && !M.watching() ? M.msg : ''); put('cap', play && !store && S.cap ? S.cap.text : '');
@@ -199,6 +218,7 @@ export function makePanels() {
           $('bait' + i).classList.toggle('pick', i === M.pick);
           $('bait' + i).disabled = !M.baits[i]; });
       }
+      see('bagBtn', (day && !talk && !store && !M.dough) || (idle && !M.visitor && !M.watching() && !M.calm && !M.taste));
       see('bookBtn', S.phase === 'title' || (day && !talk && !store && !M.dough) || (idle && !M.visitor && !M.watching() && !M.calm));
       const p = S.panel;
       see('panel', !!p || S.phase === 'title', 'flex'); $('panel').classList.toggle('title', !p);
@@ -209,9 +229,9 @@ export function makePanels() {
       see('ok', !p || !!p.ok, '');
       const book = S.phase === 'book';
       see('book', book, 'flex');
-      if (book && !open) { fill(S); scroll = 0; $('cards').scrollTop = 0; }
+      if (book && open !== S.leaf) { fill(S); scroll = 0; $('cards').scrollTop = 0; }
       if (book && S.scroll !== scroll) { $('cards').scrollTop += (S.scroll - scroll) * 130; scroll = S.scroll; }
-      open = book;
+      open = book && S.leaf;
       $('a').classList.toggle('on', night && M.reeling); $('a').classList.toggle('ring', !!fight);
       if (fight) { const v = Math.min(1, Math.round((M.tension || 0) * 25) / 25); if (v !== ring) $('a').style.setProperty('--pull', ring = v); }
       $('c').classList.toggle('on', night && M.hide > 0);

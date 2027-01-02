@@ -43,7 +43,7 @@ const LESSONS = [
     still: (S, o) => S.M.seats > o.seats },
   { id: 'book', key: 'book', say: '잡은 물고기는 사전에 적힌다. 낮에는 언제든 펼쳐 볼 수 있다.', when: (S) => day(S) && S.day === 1, sec: 6 },
   { id: 'shop', line: true, say: '칸을 골라 산다. 낚시 팁은 날마다 하나 공짜로 들려준다네.', when: (S) => S.M.kind === 'day' && !!S.M.shop && !S.M.shop.bench, sec: 6 },
-  { id: 'dough', line: true, say: '적게 섞으면 여러 덩이, 많이 섞으면 효과가 여럿이다. 크고 귀한 물고기는 떡밥에만 온다.', when: (S) => S.M.kind === 'day' && !!S.M.shop?.bench, sec: 7 },
+  { id: 'dough', line: true, say: '적게 섞으면 여러 덩이, 많이 넣으면 효과가 세다. 크고 귀한 물고기는 떡밥에만 온다.', when: (S) => S.M.kind === 'day' && !!S.M.shop?.bench, sec: 7 },
   { id: 'dive', key: 'walk', say: '숨이 다 닳기 전에 떠오르자. 하얀 것이 다가오면 멀리 비킨다.', when: (S) => S.M.kind === 'dive', sec: 6 },
 ];
 let taught = []; try { taught = JSON.parse(localStorage.getItem(NAME)) || []; } catch { /* 저장을 못 하면 다시 알려 준다 */ }

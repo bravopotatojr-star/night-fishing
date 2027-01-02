@@ -1,6 +1,7 @@
 // 낚싯대와 줄: 늘어진 줄이 당겨지면 물을 털며 팽팽해지고, 떨고, 터지면 채찍처럼 되감긴다. 규칙의 숫자(힘, 당김, 거리)만 보고 그린다
 import { FIGHT } from './rules.js';
 import { TRICK } from './trick.js';
+import { STOW } from './creel.js';
 import { gathering } from './draw_dough.js';
 import { thing } from './draw_odd.js';
 import { circ, glow, long, oval, put, slab, text } from './shapes.js';
@@ -141,10 +142,24 @@ export function drawLine(g, M, S, P, { me, hide, fx, R }) {
     const a = R.hang * 0.9 + Math.sin(time * 1.9) * 0.07, l = 30 * k, ex = rx + Math.sin(a) * l, ey = ry + Math.cos(a) * l;
     cord(g, R, [rx, ry], [ex, ey], 0, { ...o, flat: false }); bobber(g, ex, ey + 6 * k, k, 0.72);
   }
-  if (fx.fly && !M.watching?.() && (M.sub === 'after' || M.sub === 'revive'))
+  const into = fx.fly?.stow ? creel(g, fx, P, k, time) : 1;
+  if (fx.fly && !M.watching?.() && (M.sub === 'after' || M.sub === 'revive') && into > 0) { g.save(); if (into < 1) tuck(g, fx.fly, into);
     (M.sub === 'revive' || fx.fly.low || fx.fly.lay ? (down ? mouthUp : cradle) : catchOf)(g, fx.fly,
-     { rx, ry, wy, k, time, M, fx, lamp: P.lamp[3], clear: P.cross, w, near: down ? [sx, sy] : P.near });
+     { rx, ry, wy, k, time, M, fx, lamp: P.lamp[3], clear: P.cross, w, near: down ? [sx, sy] : P.near }); g.restore(); }
 }
+// 요술 바구니: 발밑에 놓이고, 물고기가 그 입구로 작아지며 들어간다. 돌려주는 값은 물고기의 크기(1에서 0)
+function creel(g, fx, P, k, time) {
+  const s = fx.fly.stow = Math.min(9, (performance.now() - fx.fly.from) / 1000), u = Math.min(1, s / STOW.shrink), end = STOW.shrink + STOW.rest;
+  if (s > end) { fx.fly = null; return 0; }
+  const pop = Math.min(1, s / 0.12), full = u >= 1 ? Math.max(0, 1 - (s - STOW.shrink) / 0.3) : 0, out = Math.min(1, (end - s) / 0.25),
+    x = fx.fly.bx = P.home + 52 * k, y = P.gy + 6 * k, h = 46 * k * pop * (1 + 0.16 * Math.sin(full * 9) * full);
+  fx.fly.by = y - 38 * k; g.save(); g.globalAlpha = out; glow(g, x, y - 34 * k, 60 * k, '150,240,210', 0.25 + 0.4 * (u < 1 ? u : full));
+    put(g, 'basket', x, y, h);
+  for (let i = 0; i < 5; i++) { const a = time * 3 + i * 1.257; circ(g, x + Math.cos(a) * 30 * k, y - (40 + 16 * Math.sin(a * 1.3 + i)) * k,
+    2 * k, '#bff5dc'); } g.restore();
+  return (1 - u) ** 2 * (1 + 2 * u);
+}
+const tuck = (g, f, s) => { g.translate(f.bx, f.by); g.scale(s, s); g.translate(-f.bx, -f.by); };
 // 얼음 밑으로 곧게 내려간 줄과 미끼
 function sinker(g, a, b, k, time) {
   g.lineWidth = 1.3 * k; g.strokeStyle = 'rgba(226,246,255,.6)'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
@@ -327,6 +342,7 @@ function events(S, fx, { x, y, k, rx, ry, wy, R, w, h, at }) {
           // 물고기를 가리지 않는 옆자리
       if (e.kg && e.id !== 'juin') fx.word(...side, e.newGold ? `금빛! +${e.kg}칸` : `+${e.kg}칸`, e.gold ? '#ffc24a' : '#ffe27a', e.newGold ? 26 : 22,
         e.newGold ? 0.3 : 0.8);
+    } else if (e.name === 'stow') { if (fx.fly) { fx.fly.from = performance.now(); fx.fly.stow = 0.001; }
     } else if (e.name === 'rise') { fx.burst(x, y, 30, { c: '#5b7ba3', up: 260 * k, wide: 120 * k, r: 4 * k }); fx.ring(x, y, 120); fx.kick(-1);
       fx.punch = 0.8; }
     else if (e.name === 'cut' || e.name === 'snap') {

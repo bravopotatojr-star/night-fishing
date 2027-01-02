@@ -1,4 +1,5 @@
 // 그리기의 바탕: 화면 크기, 떨림, 첫 화면. 낮과 밤은 각자의 파일이 그린다
+import { grown } from './finale.js';
 import { drawDay } from './draw_day.js';
 import { drawNight } from './draw_night.js';
 import { lantern, pier } from './stage.js';
@@ -10,7 +11,6 @@ import { makeFx } from './fx.js';
 import { hands, nightLake, nightSky, mist, reeds, vignette } from './scene.js';
 import { doll } from './doll.js';
 import { shown, waiting } from './art.js';
-import { brush, painted } from './paint.js';
 import { pace } from './shade.js';
 import { late, loom } from './shade_water.js';
 import { finish } from './shade_glow.js';
@@ -28,7 +28,7 @@ export function makeView() {
     const tall = w < h * 1.1, wy = Math.round(h * (tall ? 0.8 : 0.645)), c = Math.max(1.5, Math.min(w / (tall ? 190 : 424), h / (tall ? 330 : 214))),
       x = tall ? w * 0.5 : Math.min(w * 0.658, w - 126 * c), k = Math.max(1, Math.min(1.6, h / 560)), tip = x + 58 * c;
     nightSky(g, w, h, wy, k, time, 1, tall ? h * 0.56 : 0); 
-    if (!tall && !painted()) orb(g, w * 0.21, h * 0.3, w * 0.27, h * 0.34, '34,58,92', 0.62);   // 제목 뒤의 나뭇가지는 안개에 옅어진다
+    if (!tall) orb(g, w * 0.21, h * 0.3, w * 0.27, h * 0.34, '34,58,92', 0.62);   // 제목 뒤의 나뭇가지는 안개에 옅어진다
     nightLake(g, w, h, wy, k, time, 1, tall ? tip : tip + 50 * c); hands(g, w, h, wy, k * 1.2, time, 5);
     mist(g, w, wy, k, time, 0.13);
     glow(g, tip, wy - 20 * c, Math.min(w, h) * 0.62 * (1 + Math.sin(time * 7) * 0.015), '255,170,80', 0.5);
@@ -63,7 +63,6 @@ export function makeView() {
         h) : -(z - 1) * h / 2;
     eye = [cx, cy, z]; fx.flat = () => g.setTransform(q, 0, 0, q, 0, 0);
     g.setTransform(q * z, 0, 0, q * z, (Math.sin(time * 90) * 14 * S.shake + cx) * q, cy * q);
-    brush(!S.M ? 'home' : S.M.kind === 'night' ? S.M.place?.id || 'home' : null);
     if (!S.M) title(w, h);
     else meX = S.M.kind === 'trip' ? drawTrip(g, S, w, h, time) : S.M.kind === 'deep' ? drawDeep(g, S, w, h, time,
       fx) : S.M.kind === 'dive' ? drawDive(g, S, w, h, time,
@@ -91,9 +90,9 @@ export function makeView() {
       under: M.kind === 'dive' ? Math.max(0.3, 1 - (M.y || 0) / 1100) : M.sub === 'drag' ? 1 : 0 };   // 깊이 내려갈수록 빛이 준다
     if (M.kind !== 'night') return { bloom: 0.16, cut: 0.72, ...(M.kind === 'day' ? fx.haze : null) };
     const V = M.place ? view(M.place) : null; return { bloom: V?.bloom ?? 0.5, cut: 0.68, hud: fx.hud,
-      under: V?.under && !painted() ? V.under * (1 - M.hide) : 0, surf: (fx.surf || 0) * eye[2] + eye[1],
+      under: V?.under ? V.under * (1 - M.hide) : 0, surf: (fx.surf || 0) * eye[2] + eye[1],
       hole: V?.pit && fx.pit ? [fx.pit[0] * eye[2] + eye[0], fx.pit[1] * eye[2], 1] : null,
-      fog: (V?.fog ?? 0.5) * (1 - M.hide), fogy: (fx.fogy || fx.water || h * 0.5) * eye[2] + eye[1],
+      fog: (V?.fog ?? 0.5) * (1 - M.hide) * (M.place?.id === 'ness' ? 1 - 0.8 * grown(7) : 1), fogy: (fx.fogy || fx.water || h * 0.5) * eye[2] + eye[1],
       near: gloom, look: fx.look && [fx.look[0] * eye[2] + eye[0], fx.look[1] * eye[2] + eye[1]],
       split: Math.max(0, M.tension - 0.75) * 3 + (fx.scare > 0 ? 2 : 0) };
   }

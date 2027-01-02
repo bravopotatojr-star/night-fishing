@@ -42,9 +42,9 @@ export function drawDay(g, S, w, h, time, fx) {
     walk: M.mateGo ? { beat: 0.36, pace: DAY.speed * k, sum: time, hold: 0.12 } : null, dir: M.x < M.mate ? -1 : 1, breathe: time });
   const me = () => doll(g, 'hero', X(M.x), foot + 3 * k, tall, { walk: M.moving ? { beat: 0.36, pace: DAY.speed * k, sum: M.walk } : null, dir: M.dir,
     breathe: time });
-  me();
-  if (M.drops.length) put(g, 'basket', X(M.x), Y(4), 34 * k);
-  if (M.swing > 0) net(g, X(M.x) + M.dir * 12 * k, Y(-16), k, M.swing / 0.25, M.dir);
+  const held = () => { if (M.drops.length) put(g, 'basket', X(M.x), Y(4), 34 * k);
+    if (M.swing > 0) net(g, X(M.x) + M.dir * 12 * k, Y(-16), k, M.swing / 0.25, M.dir); };
+  const late = ease((t - 0.62) / 0.2); if (late < 1) { me(); held(); }   // 다 저물면 어둠 위에서만 그린다
   for (let i = 0; i < 17; i++) {   // 발 앞의 풀: 몇 포기씩 모이고, 사이는 비어 있다
     const big = i % 3 === 1 && i % 2, n = big ? 'grass2' : 'grass', s = (15 + seedy(i + 40) ** 2 * 26) * (big ? 1.5 : 1) * k,
       x = X(60 + (i / 3 | 0) * 405 + seedy((i / 3 | 0) + 70) * 190 + (i % 3) * (20 + seedy(i) * 34));
@@ -52,16 +52,16 @@ export function drawDay(g, S, w, h, time, fx) {
   }
   front(g, w, h, gy, k, cam, time);
   dusk(g, w, h, t);
-  const late = ease((t - 0.62) / 0.2); if (late > 0) {
+  if (late > 0) {
     g.globalAlpha = late; for (const o of M.things) if (SIGNS[o.type] && seen(X(o.x))) {
       // 팻말도 등불을 받아 또렷하다
       orb(g, X(o.x), foot - (o.type === 'dock' ? 56 : 14) * k, 66 * k, 40 * k, '255,190,110', 0.4 * late);
       SIGNS[o.type](g, X(o.x), foot, k); }
-    g.globalAlpha = 1; carry(g, X(M.x), foot, k, M, late, time, me);
+    g.globalAlpha = 1; carry(g, X(M.x), foot, k, M, late, time, () => { me(); held(); });
   }
   for (const o of M.things) if (o.type === 'fly' && o.left && M.dusk() && seen(X(o.x))) firefly(g, X(o.x), Y(-52 - Math.sin(o.wave * 2) * 10), k,
     M.lit(o), o.wave);
-  if (t > 0.62 && seen(X(DAY.shop))) glow(g, X(DAY.shop) + 30 * k, Y(-72), 150 * k, '255,186,96', (t - 0.62) * 1.5);
+  if (t > 0.62 && seen(X(DAY.shop))) orb(g, X(DAY.shop) + 30 * k, Y(-72), 150 * k, 150 * k, '255,186,96', (t - 0.62) * 1.5);
   fx.draw(g, X, Y, k);
   if (M.dough) kneading(g, M, w, X(M.x), Y(-132), k, time);
   if (M.dig) gauge(g, X(M.dig.o.x), Y(-98), k, M.dig.p);
@@ -88,8 +88,7 @@ function carry(g, x, foot, k, M, late, time, me) {
   const f = 1 + Math.sin(time * 9) * 0.03 + Math.sin(time * 23) * 0.015, side = x + M.dir * 27 * k, y = foot - 17 * k;
   orb(g, x, foot - 36 * k, 118 * k * f, 104 * k * f, '255,186,104', 0.6 * late);
     orb(g, x + M.dir * 8 * k, foot - 1 * k, 92 * k * f, 13 * k, '255,200,120', 0.5 * late);
-  g.globalAlpha = 0.95 * late; me(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.16 * late; me();
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  g.globalAlpha = late; me(); g.globalAlpha = 1;
   put(g, 'lantern', side, y + 12 * k, 25 * k, { a: late, rot: Math.sin(time * 3 + x / 30) * 0.06 });
     orb(g, side, y + 1 * k, 24 * k * f, 24 * k * f, '255,214,130', 0.75 * late);
 }
@@ -128,9 +127,9 @@ function net(g, x, y, k, p, dir) {
   const a = -2.2 + (1 - p) * 2.6; put(g, 'net', x, y, 84 * k, { rot: Math.atan2(dir * Math.cos(a), -Math.sin(a)) });
 }
 function firefly(g, x, y, k, on, wave) {
-  if (on) glow(g, x, y, 52 * k, '214,255,120', 0.8);
+  if (on) orb(g, x, y, 52 * k, 52 * k, '214,255,120', 0.8);
   put(g, 'firefly', x, y, (on ? 21 : 17) * k, { ay: 0.5, flip: Math.sin(wave * 0.9) < 0, rot: Math.sin(wave * 5) * 0.1, a: on ? 1 : 0.72 });
-    if (on) glow(g, x, y + 2 * k, 13 * k, '246,255,190', 0.8);
+    if (on) orb(g, x, y + 2 * k, 13 * k, 13 * k, '246,255,190', 0.8);
 }
 export function spark(g, x, y, r, c = '#fffbe0') {   // 네 갈래로 반짝이는 별
   g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.2 : r; g.lineTo(x + Math.cos(a) * q,

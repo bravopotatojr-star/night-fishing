@@ -88,7 +88,7 @@ export const DAY = {
 // beat 한 박자(초), ok 박자를 봐주는 폭, casts 한 덩이로 몇 번. big과 rare는 떡밥 없이는 안 무는 물고기가 물 확률
 export const DOUGH = {
   x: 500, best: 0.68, near: 0.088, fussy: 0.008, far: 0.17, pour: 0.5, beat: 0.8, ok: 0.17, casts: 2, wait: 0.7, balls: [0, 4, 4, 3, 3,
-    2],   // balls: 재료 가짓수마다 잘 되면 나오는 덩이
+    2], most: 5, again: [0, 1, 1.35, 1.55, 1.68, 1.75],   // balls: 넣은 재료 수마다 잘 되면 나오는 덩이, again: 같은 재료를 거듭 넣을 때 세지는 배수
   items: [
     { name: '지렁이', line: '한 마리가 더 따라온다', does: { more: 0.6 } },
     { name: '산딸기', line: '아주 빨리 문다', does: { fast: 0.3 } },

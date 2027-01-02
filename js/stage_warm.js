@@ -1,6 +1,5 @@
 // 더운 물의 자리 둘: 아마존강의 잠긴 숲, 메콩강의 대나무 뗏목 (산호해는 stage_reef.js)
 import { lit } from './shade_glow.js';
-import { painted } from './paint.js';
 import { cover, put, shown, swim, wide } from './art.js';
 import { doll } from './doll.js';
 import { afar, bank, dark, drift, lapping, ripple, waters } from './draw_world.js';
@@ -18,10 +17,10 @@ export const FOREST = {
   back(g, P) {
     const { w, h, wy, k, c, time } = P; afar(g, P); waters(g, P);
     // 물에 잠긴 먼 나무 둘
-    if (!painted()) for (const [x, y, s, f, a] of [[0.7, 9, 46, false, 0.8], [0.94, 24, 100, true, 0.66]]) { trunk(g, w * x, wy + y * c, s * c,
+    for (const [x, y, s, f, a] of [[0.7, 9, 46, false, 0.8], [0.94, 24, 100, true, 0.66]]) { trunk(g, w * x, wy + y * c, s * c,
       { flip: f });
       trunk(g, w * x, wy + y * c, s * c, { flip: f, tone: '#0d1b18', a }); }   // 물에 잠긴 먼 나무 둘
-    if (!painted()) for (const [x, y, l] of [[0.93, 24, 60], [0.7, 9, 30]]) { ripple(g, w * x, wy + y * c, l * c, k, time, 0.26);
+    for (const [x, y, l] of [[0.93, 24, 60], [0.7, 9, 30]]) { ripple(g, w * x, wy + y * c, l * c, k, time, 0.26);
       for (let i = 0; i < 8; i++) { const q = l * (0.9 - i * 0.07) * (0.6 + seedy(i + l) * 0.5) * c;
         slab(g, w * x - q / 2 + Math.sin(time + i) * 3 * c, wy + (y + 3 + i * 6) * c, q, 6.4 * c, 2, `rgba(4,10,10,${0.5 - i * 0.055})`); } }
     for (let i = 0; i < 7; i++) {   // 어둠 속에서 켜졌다 꺼지는 눈
@@ -96,7 +95,7 @@ export const RAFT = {
     P.lamp = [...P.eave.at(LAMPS[2][0], LAMPS[2][1]), 0.6, '255,160,90'];
   },
   back(g, P, M) {
-    const { w, h, wy, k, c, time } = P; afar(g, P); waters(g, P); const b = painted() ? null : drift(g, 'longboat', { w, y: wy, k, time }, { h: 44,
+    const { w, h, wy, k, c, time } = P; afar(g, P); waters(g, P); const b = drift(g, 'longboat', { w, y: wy, k, time }, { h: 44,
       pace: 0.01,
       sink: 0.08, low: 16, from: 0.45 });
     if (b) glow(g, b.x - b.l * 0.15, b.y - 22 * k, 22 * k, '255,196,110', 0.5);

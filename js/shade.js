@@ -18,18 +18,22 @@ precision mediump float;
 #endif
 varying vec2 uv;`;
 // 쉐이더 하나 이상을 한 장치에 올린다. 만들 수 없으면 null이고, 그때는 2D 그림이 대신한다
-export function build(...frags) {
+// 만드는 데 오래 걸려서, 그림을 받는 동안 warm으로 미리 시작해 둔다. 다 되었는지는 쓸 때 묻는다
+const begun = new Map();
+function begin(frags) {
   const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl', { alpha: false,
     antialias: false, depth: false, powerPreference: 'high-performance' });
-  if (!gl) return null;
-  const G = { canvas, gl, lost: false }, make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-  let now = null;
+  const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const vert = gl && make(gl.VERTEX_SHADER, VERT), list = gl ? frags.map((f) => { const p = gl.createProgram(), s = make(gl.FRAGMENT_SHADER, HEAD + f);
+    gl.attachShader(p, vert); gl.attachShader(p, s); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return { p, s, at: {} }; }) : [];
+  return { canvas, gl, list };
+}
+export const warm = (...frags) => { try { begun.set(frags[0], begin(frags)); } catch { /* 쓸 때 다시 만든다 */ } };
+export function build(...frags) {
+  const { canvas, gl, list } = begun.get(frags[0]) || begin(frags); begun.delete(frags[0]); if (!gl) return null;
+  const G = { canvas, gl, lost: gl.isContextLost() }; let now = null;
   try {
-    const list = frags.map((f) => { const p = gl.createProgram(); gl.attachShader(p, make(gl.VERTEX_SHADER, VERT));
-      gl.attachShader(p, make(gl.FRAGMENT_SHADER, HEAD + f));
-      gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-      return { p, at: {} }; });
+    for (const { p, s } of list) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) + gl.getShaderInfoLog(s));
     G.use = (i) => { now = list[i]; gl.useProgram(now.p); }; G.use(0);
   } catch (e) { console.warn('no shader', e.message); return null; }
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);

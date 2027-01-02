@@ -4,12 +4,13 @@ import { step } from './shop.js';
 
 // 반죽대의 재료 고르기. 상점과 같은 창, 같은 글쇠를 쓴다
 export function makeBench({ M, bag, io, start }) {
-  const mix = D.items.map(() => false), have = (i) => (i < 4 ? M.baits[i] : bag.cake || 0), many = () => mix.filter(Boolean).length;
-  const W = { bench: true, name: '떡밥 반죽대', sel: 0, cols: 3, mix, have, line: '재료를 골라 넣자. 다섯 가지까지 섞을 수 있다.' };
+  const mix = D.items.map(() => 0), have = (i) => (i < 4 ? M.baits[i] : bag.cake || 0), many = () => lumps(mix);
+  const W = { bench: true, name: '떡밥 반죽대', sel: 0, cols: 3, mix, have, line: HELP };
   let lock = 0.3;
   W.items = () => [
-    ...D.items.map((o, i) => ({ kind: 'mix', i, name: o.name, line: o.line, state: mix[i] ? '넣음' : `${have(i)}개`, on: mix[i], off: !have(i), price: 0 })),
-    { kind: 'knead', name: '반죽하기', line: many() ? `재료 ${many()}가지 · ${D.balls[many()]}덩이까지` : '재료를 먼저 넣자', price: 0, off: !many() },
+    ...D.items.map((o, i) => ({ kind: 'mix', i, name: o.name, line: o.line, state: mix[i] ? `${mix[i]}/${have(i)} 넣음` : `${have(i)}개`,
+      on: mix[i], off: !have(i), price: 0 })),
+    { kind: 'knead', name: '반죽하기', line: many() ? `재료 ${many()}/${D.most} · ${D.balls[many()]}덩이까지` : '재료를 먼저 넣자', price: 0, off: !many() },
     { kind: 'leave', name: '나가기', line: '다음에 만들자', price: 0 },
   ];
   function pick(i) {
@@ -21,8 +22,10 @@ export function makeBench({ M, bag, io, start }) {
       io.sfx('no'); io.feel('no'); return;
     }
     if (o.kind === 'knead') { M.shop = null; start(mix); return; }
-    mix[i] = !mix[i]; io.sfx(mix[i] ? 'dig' : 'tick', 1); io.feel('pick'); const s = effects(mix);
-    W.line = s.length ? `이 떡밥은… ${s.join(', ')}.` : '재료를 골라 넣자. 다섯 가지까지 섞을 수 있다.';
+    // 누를 때마다 하나씩 더, 더 못 넣으면 도로 꺼낸다
+    mix[i] = mix[i] < have(i) && many() < D.most ? mix[i] + 1 : 0; io.sfx(mix[i] ? 'dig' : 'tick', 1);
+      io.feel('pick'); const s = effects(mix);
+    W.line = s.length ? `이 떡밥은… ${s.join(', ')}.` : HELP;
   }
   W.key = (k) => {
     if (lock > 0) return;
@@ -34,10 +37,14 @@ export function makeBench({ M, bag, io, start }) {
   W.tick = (dt) => { lock = Math.max(0, lock - dt); };
   return W;
 }
-const effects = (mix) => D.items.filter((_, i) => mix[i]).map((o) => o.line);
+const HELP = '재료를 골라 넣자. 같은 것을 또 넣으면 그 효과가 세진다. 모두 다섯까지.', lumps = (mix) => mix.reduce((a, n) => a + +n, 0);
+const effects = (mix) => D.items.flatMap((o, i) => (mix[i] ? [mix[i] > 1 ? `${o.line} (×${mix[i]})` : o.line] : []));
+// 같은 재료를 거듭 넣을수록 세지지만 조금씩 덜 는다. 확률은 커지고, 줄이는 값(빨리 물기, 귀신)은 더 준다
+export const strong = (o, n) => Object.fromEntries(Object.entries(o.does).map(([k, v]) => { const f = D.again[Math.min(D.most, +n)];
+  return [k, k === 'fast' || k === 'guest' ? v ** f : Math.min(0.9, v * f)]; }));
 // 재료가 많을수록 물 맞추기가 까다롭고 더 오래 주무른다
 export function makeDough({ M, bag, io, mix, done }) {
-  const kinds = mix.filter(Boolean).length, near = D.near - kinds * D.fussy;
+  const kinds = lumps(mix), near = D.near - kinds * D.fussy;
   const Q = { phase: 'pour', mix, wet: 0, ring: 0, hit: 0, n: 0, beats: kinds + 2, near, show: 0, last: null };
   let free = false, drip = 0;
   function pour(dt, hold, fresh) {
@@ -63,7 +70,7 @@ export function makeDough({ M, bag, io, mix, done }) {
     io.sfx('knead', ok ? 1 : 0.4); io.feel(ok ? 'knead' : 'digMiss'); io.fx('knead', { ok });
     if (Q.n < Q.beats) return;
     const good = Q.water * 0.2 + Q.hit / Q.beats * 0.6, top = D.balls[kinds], fine = good > 0.78, balls = fine ? top : good > 0.42 ? Math.max(1, top - 1) : 1;
-    mix.forEach((on, i) => { if (!on) return; if (i < 4) M.baits[i]--; else bag.cake--; });
+    mix.forEach((on, i) => { if (!on) return; if (i < 4) M.baits[i] -= on; else bag.cake -= on; });
     const same = (l) => l.mix.join() === mix.join(), lots = lotsOf(bag.feed), old = lots.find(same);   // 남은 떡밥은 새것 다음에 쓴다
     bag.feed = packed([{ mix: [...mix], n: balls + (old?.n || 0) }, ...lots.filter((l) => l !== old)]);
     io.sfx(fine ? 'sold' : 'pick'); io.feel('berryAll');
@@ -74,7 +81,7 @@ export function makeDough({ M, bag, io, mix, done }) {
   return Q;
 }
 // 떡밥 그릇: 섞은 것이 다르면 따로 담고 앞의 것부터 쓴다. n은 모두, mix는 지금 쓸 것
-export const lotsOf = (f) => (!f?.n ? [] : f.lots || [f]).map((l) => ({ mix: [...l.mix], n: l.n }));
+export const lotsOf = (f) => (!f?.n ? [] : f.lots || [f]).map((l) => ({ mix: l.mix.map(Number), n: l.n }));
 export const packed = (lots) => (lots.length ? { mix: lots[0].mix, n: lots.reduce((a, l) => a + l.n, 0), lots } : null);
 // 밤에 떡밥을 던진다. 던지면 두 번 동안 물고기가 모인다
 export function makeFeed({ M, bag, io }) {
@@ -84,7 +91,7 @@ export function makeFeed({ M, bag, io }) {
   return {
     open: () => own.n > 0 && !M.fed && (M.sub === 'ready' || M.sub === 'after') && !M.over && !M.visitor && M.hide === 0,
     toss() {
-      sum = Object.assign({}, ...D.items.filter((_, i) => own.mix[i]).map((o) => o.does)); const mix = own.mix;
+      sum = Object.assign({}, ...D.items.map((o, i) => (own.mix[i] ? strong(o, own.mix[i]) : {}))); const mix = own.mix;
       if (!--own.lots[0].n) own.lots.shift(); own.n--; own.mix = own.lots[0]?.mix || mix; M.fed = D.casts; io.sfx('cast'); io.feel('cast');
         io.fx('feed', { mix });
       M.msg = `떡밥을 던졌다! ${sum.big && sum.rare ? '크고 귀한 물고기가' : sum.big ? '큰 물고기가' : sum.rare ? '귀한 물고기가' : '물고기가'} 모인다. 두 번뿐이다.`;

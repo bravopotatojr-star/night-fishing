@@ -16,7 +16,7 @@ import { makeLast } from './last.js';
 import { PLACES, TRIP, wild } from './world.js';
 import { worth } from './shop.js';
 
-export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
+export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5, drawn = () => true }) {
   const saved = store.get();
   const bag = { fish: saved.fish || {}, helped: {}, asked: {}, bell: false, money: SHOP.start, bottles: 0, rod: {}, haul: [], tips: saved.tips || [],
     odd: saved.odd || {}, back: saved.back || {}, chat: saved.chat || {}, signs: saved.signs,
@@ -52,6 +52,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     },
     fx: (name, o) => { if (S.fx.length < 40) S.fx.push({ name, ...o }); },   // 화면이 그릴 일
     learned: () => keep(),
+    drawn,   // 손님의 그림이 와 있는가
     fail: () => { S.fails++; },
     shake: () => { S.shake = SHAKE_SEC; },
     say(text, least = 0) { hush('user'); S.cap = { text, shown: 0, left: Math.max(least * 1000, MIN_TEXT_MS, [...text].length * MS_PER_CHAR) / 1000 }; },
@@ -219,18 +220,21 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     else if (S.phase === 'end') travel();
     else if (S.phase === 'book') book();
   }
-  function book() {
+  // 사전과 요술 바구니는 한 권이다. leaf가 펼친 쪽
+  function book(leaf = 'book') {
     if (S.phase === 'book') { S.phase = back.phase; S.panel = back.panel; back = null; S.lock = PANEL_LOCK; return; }
     if (S.phase === 'play' && S.M.kind === 'night' && S.M.sub !== 'ready' && S.M.sub !== 'after') return;   // 줄을 잡고는 못 본다
     if (S.M?.visitor || S.M?.shop || S.M?.kind === 'dive' || S.M?.kind === 'deep' || S.M?.kind === 'trip') return;
-    S.scroll = 0;
+    S.scroll = 0; S.leaf = leaf;
     back = { phase: S.phase, panel: S.panel };
     S.phase = 'book'; S.panel = null; S.lock = PANEL_LOCK; clear(); io.sfx('page');
   }
   // k: a(큰 단추) b(끊기) c(텐트) left right ok book again bait0~2
   function press(k, down) {
     if (k === 'left' || k === 'right') { held[k] = down; inp.dir = (held.right ? 1 : 0) - (held.left ? 1 : 0); }
-    if (k === 'book') { if (down) book(); return; }
+    if (k === 'book' || k === 'bag') { if (down) book(k); return; }
+    if (S.phase === 'book' && S.M && ['leaf', 'left', 'right'].includes(k)) { if (down) { S.leaf = S.leaf === 'bag' ? 'book' : 'bag'; S.scroll = 0;
+      io.sfx('page'); } return; }
     if (S.phase === 'play' && S.M.shop && down) { S.M.shop.key(k); return; }
     if (S.phase === 'book' && down) { if (k === 'up' || k === 'down') S.scroll += k === 'up' ? -1 : 1; else if (k === 'c') book(); }
     if (k === 'down') { if (down && S.phase === 'play' && S.M.sub === 'fight') return; k = 'c'; }   // 싸울 때 ↓는 대 눕히기다. 텐트는 C

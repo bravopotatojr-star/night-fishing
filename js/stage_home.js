@@ -1,5 +1,4 @@
 // 우리 마을의 밤들: 둘째 밤 갈대밭의 나룻배, 셋째 밤 무너진 옛 선착장, 넷째 밤 드러난 기와지붕 위. 첫째 밤의 선착장은 stage.js에 있다
-import { painted } from './paint.js';
 import { put, shown, wide } from './art.js';
 import { afloat, bank, lapping, ripple } from './draw_world.js';
 import { box, circ, fade, glow, mirror, oval, seedy } from './shapes.js';

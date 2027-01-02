@@ -46,7 +46,14 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #b.feed{left:332px;right:auto;bottom:calc(18px + env(safe-area-inset-bottom));width:64px;height:82px;border-radius:12px;color:#ffe3b8;font-size:14px}
 .drawn #b.feed{border-radius:12px;padding:34px 0 0;background:var(--dough) center 12px/27px auto no-repeat,var(--plank) center/100% 100% no-repeat}
 #c{right:138px;bottom:calc(26px + env(safe-area-inset-bottom));width:76px;height:76px;font-size:17px;color:#c4ecc8}
-#bookBtn{z-index:1;position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;width:72px;height:46px}
+#bookBtn,#bagBtn{z-index:1;position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;width:72px;height:46px}
+#bagBtn{top:calc(60px + env(safe-area-inset-top));padding:0}
+#pair3{display:flex;gap:10px;justify-content:center}#leaf{min-width:120px}body[data-by=key] #leaf::after,body[data-by=pad] #leaf::after{content:' ←→'}
+.card{position:relative}
+.card i{position:absolute;top:6px;right:6px;padding:2px 7px;border-radius:6px;background:#2f6b5a;color:#f3ffe9;font-style:normal;font-size:14px}
+.card.long{grid-column:span 2}.card.long canvas{max-width:280px}
+.card.lore{grid-column:1/-1;display:grid;grid-template-columns:110px 1fr;column-gap:12px;align-items:center}
+.card.lore b{display:none}.card.lore p{text-align:left;margin:0}.card.zoom{grid-column:1/-1}.card.zoom canvas{max-width:min(420px,90%)}
 /* 왼손 조이스틱. 바탕의 왼쪽 반과 오른쪽 반이 저마다 단추이기도 하다 */
 #walk{position:fixed;left:20px;bottom:calc(22px + env(safe-area-inset-bottom));display:none;width:148px;height:148px;border-radius:50%;opacity:.72;
   background:radial-gradient(circle,rgba(8,12,20,.2) 40%,rgba(8,12,20,.62) 100%);
@@ -100,7 +107,7 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #sheet button{flex:none}
 #panel #again{height:48px;min-width:170px;font-size:16px;color:#d5cdb9}
 #pair,#pair2{flex-wrap:wrap;display:flex;gap:10px;justify-content:center}
-#panel #brush,#brush2,#panel #mute,#mute2,#panel #fitBtn,#fitBtn2,#learn,#panel #tongue,#tongue2{
+#panel #mute,#mute2,#panel #fitBtn,#fitBtn2,#learn,#panel #tongue,#tongue2{
   height:48px;min-width:118px;padding:0 14px;font-size:16px;color:#cfe3ea}
 #panel.title{background:none;align-items:flex-start;padding:20px 4vw}
 .title #sheet{width:min(37vw,560px);padding:0;border:0;border-image:none;background:none;color:#f0e6cf;text-shadow:0 1px 3px #000,0 0 8px #000;
@@ -129,7 +136,7 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #goods button.in{box-shadow:0 0 0 3px #9fd87a,0 0 14px rgba(150,230,110,.5)}#goods button.in i{color:#b6ee7e}
 #goods button.in.pick{box-shadow:0 0 0 3px #ffcf66,0 0 0 6px #9fd87a}
 #goods button.dim canvas{opacity:.6}#goods button.dim b,#goods button.dim i{color:#bdb19c}
-#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;width:min(900px,100%);overflow:hidden auto;flex:1;
+#cards{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;width:min(900px,100%);overflow:hidden auto;flex:1;
   align-content:start;
   touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#6b5a42 transparent;padding:3px;box-sizing:border-box}
 .card{border:2px solid #17110d;border-radius:8px;padding:8px;font-size:14px;line-height:1.45;color:#46362a;
@@ -165,11 +172,12 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #turn button{min-width:200px;height:54px}
 /* 배우는 쪽지가 다른 글을 덮지 않게: 넓은 화면은 옆으로, 낮은 화면은 아래로 비킨다 */
 @media (min-width:781px) and (min-height:481px){.learning #msg{right:380px}.learning #cap{left:16px;transform:none;max-width:calc(100% - 396px)}}
-@media (max-height:480px){#shut{position:absolute;top:8px;right:10px;width:92px;min-height:44px;padding:4px 8px}
-  #book{gap:6px;padding:12px 20px 8px}#book h2{align-self:flex-start;margin:2px 110px 2px 0;font-size:16px}#pair2{flex-wrap:nowrap}
+@media (max-height:480px){#pair3{position:absolute;top:8px;right:10px;gap:8px}#pair3 button{min-height:44px;padding:4px 10px}#shut{width:84px}
+  #book{gap:6px;padding:12px 20px 8px}#book h2{align-self:flex-start;margin:2px 270px 2px 0;font-size:16px}#pair2{flex-wrap:nowrap}
   #pair2 button{min-height:44px;padding:4px 10px;font-size:14px}
   #coach{top:96px}.learning #msg{left:216px;right:14px;font-size:15px}}
-@media (max-width:480px){#coach{top:96px;left:12px;right:12px;width:auto}.learning #msg{top:184px}.learning #cap{top:200px}}
+@media (max-width:480px){#coach{top:96px;left:12px;right:12px;width:auto}
+.learning #msg{top:184px}.learning #cap{top:200px}}
 @media (min-height:481px){body:has(#talk[style*=flex]) #cap{top:auto;bottom:136px}}   /* 대화창과 겹치지 않게 아래로 */
 @media (max-width:480px){#baits{width:160px}#baitLine{white-space:nowrap}#baits button{margin-bottom:5px}.drawn #baits button{height:72px;
   padding-top:28px}
@@ -207,7 +215,7 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   .drawn #talk{border-width:20px;border-image-width:20px;min-height:96px}#face{width:64px;height:64px}
   .round{width:86px;height:86px;font-size:17px}#c{width:72px;height:72px;right:124px;bottom:calc(25px + env(safe-area-inset-bottom))}
   #b{right:25px;bottom:calc(126px + env(safe-area-inset-bottom))}
-  #sheet button{flex:none}#panel.title #pair{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));flex-wrap:nowrap;gap:8px}
+  #sheet button{flex:none}#panel.title #pair{position:fixed;left:8px;right:8px;bottom:calc(14px + env(safe-area-inset-bottom));flex-wrap:nowrap;gap:8px}
   #panel.title #pair button{height:44px;min-width:0;padding:0 12px;font-size:15px;white-space:nowrap}#panel.title{padding-top:8px}
   #sheet{gap:9px}.drawn #sheet{border-width:30px;border-image-width:30px;padding:0 8px}
   #panel h1{font-size:26px}#panel p{font-size:16px}#panel button{height:48px}#panel #again{height:44px}

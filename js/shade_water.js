@@ -1,5 +1,5 @@
 // 물 쉐이더: 방금 그린 하늘과 먼 산과 달을 물에 비추고, 물살과 물결과 불빛을 한 점씩 셈한다. 못 쓰는 기기에서는 null
-import { build, quality } from './shade.js';
+import { build, quality, warm } from './shade.js';
 
 const FRAG = `
 uniform sampler2D sky; uniform vec2 res; uniform float mass, time, k, flow, wave, shade, warm, dawn; uniform vec3 top, low, rim, lampc;
@@ -59,6 +59,7 @@ export function tug(x, y, power) { tugs = [x, y, power]; }   // 줄 끝에서 �
 export const sheet = () => (wet() && laid ? laid : null);
 // 발판의 그늘이 질 자리를 알린다. 쉐이더가 그리면 true
 export function shadeDock(x, y, tall, a = 0.5) { if (!wet()) return false; if (docks.length < 2) docks.push([x, y, tall, a]); return true; }
+export const heat = () => { if (quality()) warm(FRAG); };   // 그림을 받는 동안 미리 만든다
 export const wet = () => quality() > 0 && (G || !tried);
 export const loom = (v) => { body = v; };   // 마지막 순간에 얼마나 다가왔나 (0~1)
 // 그렸으면 true. o: moon [x, 세기], lamp [x, 세기], top, low, rim 물빛, flow 물살(px/초), wave 물결의 높이

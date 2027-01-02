@@ -6,9 +6,10 @@ const soft = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 -
 const left = (M) => M.baits.reduce((a, b) => a + b, 0);
 
 export function clock(M, time) {   // 밤을 그리기 바로 전에 부른다
-  if (now.M !== M) Object.assign(now, { M, p: 0.02, dawn: 0, at: time, all: Math.max(1, left(M)) });
+  const both = M.duo && 0.04 + M.kg / M.need * 0.9;   // 함께 하는 밤은 늦게 온 사람도 같은 달과 시각을 본다
+  if (now.M !== M) Object.assign(now, { M, p: both || 0.02, dawn: 0, at: time, all: Math.max(1, left(M)) });
   const dt = Math.max(0, Math.min(0.1, time - now.at)), won = M.over?.[0] === 'clear', lost = M.over?.[0] === 'over'; now.at = time;
-  const done = Math.max(M.kg / M.need, 1 - left(M) / now.all), goal = won ? 1 : Math.min(0.94, 0.04 + done * 0.9 + Math.min(0.05, M.t * 0.002));
+  const done = Math.max(M.kg / M.need, 1 - left(M) / now.all), goal = won ? 1 : both || Math.min(0.94, 0.04 + done * 0.9 + Math.min(0.05, M.t * 0.002));
   if (!lost && goal > now.p) now.p = Math.min(goal, now.p + Math.max(0.004, (goal - now.p) * 0.35) * dt);   // 시간은 거꾸로 가지 않는다
   now.dawn += ((won ? 1 : soft((now.p - 0.72) / 0.28) * 0.7) - now.dawn) * Math.min(1, dt * 0.8);
   sky.p = now.p; sky.dawn = lost ? 0 : now.dawn; sky.dusk = 1 - soft(now.p / 0.2);

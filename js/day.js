@@ -135,7 +135,7 @@ export function makeDay({ rand, io, day, bag }) {
   }
   M.lit = play.lit;
   M.dusk = dusk;
-  const inShop = () => (M.shop ? 'shop' + (M.shop.mix?.filter(Boolean).length ?? '') : M.dough ? M.dough.phase + M.dough.n : '');
+  const inShop = () => (M.shop ? 'shop' + (M.shop.mix?.reduce((a, n) => a + n, 0) ?? '') : M.dough ? M.dough.phase + M.dough.n : '');
   M.step = () => `day${M.picked}${M.talk ? 'talk' + M.talk.i : ''}${dusk() ? 'dusk' : ''}${Math.floor(M.x / 400)}${inShop()}t${M.tries}`;
   M.progress = () => M.picked;
   M.tick = (dt, inp) => {

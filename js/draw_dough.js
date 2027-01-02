@@ -7,7 +7,7 @@ const INK = '#0b0a0d', BITS = [['worm', 0.26], ['berry', 0.56], ['firefly', 0.5]
 // 떡밥 덩이: 민 반죽에 섞은 재료를 박는다
 export function lump(g, x, y, r, mix, rot = 0) {
   g.save(); g.translate(x, y); g.rotate(rot); put(g, 'dough', 0, 0, r * 2.06, { ay: 0.5 });
-  circ(g, 0, 0, r * 0.97, 'rgba(168,108,46,.32)'); const has = BITS.filter((_, i) => mix[i]);
+  circ(g, 0, 0, r * 0.97, 'rgba(168,108,46,.32)'); const has = BITS.flatMap((b, i) => Array(+(mix[i] || 0)).fill(b));
   if (has.length) for (let i = 0; i < 7; i++) {
     const [n, s] = has[i % has.length], far = r * (i ? 0.62 : 0), a = i * 1.047;
     put(g, n, Math.cos(a) * far, Math.sin(a) * far, r * s, { ay: 0.5, rot: a - rot });

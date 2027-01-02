@@ -6,7 +6,7 @@ const eul = (w) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '을' : '를');
 export function makeVisitors({ rand, io, M, sit, both, dark, friend = '', ghosts = true, tongue = null, place = null, day = 0, mood = {},
   met = {}, bag = {} }) {
   const between = ([a, b]) => a + (b - a) * rand();
-  let wait = 0, count = 0, lied = false, forced = '', kind = '', dok = !!mood.dok, warm = !!mood.warm;
+  let wait = 0, late = 0, count = 0, lied = false, forced = '', kind = '', dok = !!mood.dok, warm = !!mood.warm;
   const key = keyOf(day, place); let W = ghostOf(day, place, 0, 0, bag.back), nth = 0, greetAs = '';   // greetAs: 불려 온 까닭이 있는 귀신은 그 말을 한다
   function come() {
     if (kind !== 'friend' && (M.sub === 'ready' || M.sub === 'wait')) M.msg = '';   // 누가 올 때는 앞 낚시의 글을 치운다
@@ -86,7 +86,8 @@ export function makeVisitors({ rand, io, M, sit, both, dark, friend = '', ghosts
     idle: () => !M.visitor && wait <= 0,
     tick(dt, hidden, busy) {   // busy: 물고기가 물었거나 끌어올리는 중. 그때는 아무도 새로 오지 않는다
       const v = M.visitor;
-      if (!v) { if (!busy && wait > 0 && (wait -= dt) <= 0) come(); return; }
+      if (!v) { if (!busy && wait > 0 && (wait -= dt) <= 0) {   // 그림이 아직 안 왔으면 조금 기다린다. 모습보다 말이 먼저 나오지 않게
+        if (io.drawn && !io.drawn() && (late += dt) < 12) wait = 0.001; else { late = 0; come(); } } return; }
       const walking = v.mode === 'come' || v.mode === 'go';
       if (walking && v.feet && (v.step += dt) > 0.55) { v.step = 0; io.sfx('step', 0.3 + v.x * 0.7); }
       v.t -= dt;

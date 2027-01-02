@@ -23,7 +23,26 @@ function place([m, cx, by, l, deep], [W, H, x0, y0, x, w]) {
       // 화면 끝에 닿은 겹은 끝이 드러나기 전에 멈춘다
   return [L + s, y0 + H * by - hh, ww, hh];
 }
-function one(g, a, box) { const q = SPOTS[a[0]]; g.drawImage(page(q[7]), q[0] + 0.5, q[1] + 0.5, q[2] - 1, q[3] - 1, ...place(a, box)); }
+// 닮은 나무 셋이 한 장에 든 그림은 나무마다 잘라 키와 사이와 기울기를 달리해 다시 세운다. 먼저 땅, 그다음 나무
+// [자를 자리 x, y, 너비, 높이, 설 자리, 가로, 세로, 기울기, 오려 낼 모양]
+const TORN = [[-0.5, 0], [-0.5, 0.5], [-0.08, 0.6], [-0.05, 0.74], [0, 0.64], [0.05, 0.69], [0.07, 0.58], [0.5, 0.5], [0.5, 0]],
+  TALL = [[-0.2, 0], [-0.2, 0.27], [-0.5, 0.27], [-0.5, 0.42], [-0.2, 1], [0.2, 1], [0.36, 0.45], [0.46, 0.36], [0.4, 0.27], [0.2, 0.27], [0.2, 0]],
+  SMALL = [[-0.5, 0], [-0.5, 0.4], [-0.2, 1], [0.2, 1], [0.3, 0.5], [0.4, 0.36], [0.5, 0.28], [0.5, 0.18], [0.3, 0.18], [0.3, 0]];
+const CUT = {
+  tm_prop: [[0, 0.82, 1, 0.18, 0.5, 1, 1, 0], [0.67, 0.04, 0.33, 0.83, 0.8, -1.3, 0.6, 0.05], [0.35, 0, 0.31, 0.87, 0.35, 1, 1.08, -0.02],
+    [0.04, 0.03, 0.31, 0.84, 0.13, 1.05, 0.84, -0.05]],
+  ns_prop: [[0, 0.8, 1, 0.2, 0.5, 1, 1, 0], [0.66, 0.06, 0.34, 0.83, 0.79, 1.02, 0.92, 0.1, TORN], [0.295, 0, 0.385, 0.87, 0.45, 0.94, 1.06, 0.015, TALL],
+    [0, 0.25, 0.325, 0.63, 0.12, -1.1, 0.86, -0.06, SMALL]],
+};
+function one(g, a, box) {
+  const q = SPOTS[a[0]], im = page(q[7]), [L, T, W, H] = place(a, box), cut = CUT[a[0]];
+  if (!cut) { g.drawImage(im, q[0] + 0.5, q[1] + 0.5, q[2] - 1, q[3] - 1, L, T, W, H); return; }
+  for (const [x, y, w, h, at, sx, sy, rot, shape] of cut) {
+    g.save(); g.translate(L + at * W, T + (y + h) * H); g.rotate(rot); g.scale(sx, sy); const l = w * W, t = h * H;
+    if (shape) { g.beginPath(); for (const [u, v] of shape) g.lineTo(u * l, -v * t); g.clip(); }
+    g.drawImage(im, q[0] + 0.5 + x * (q[2] - 1), q[1] + 0.5 + y * (q[3] - 1), w * (q[2] - 1), h * (q[3] - 1), -l / 2, -t, l, t); g.restore();
+  }
+}
 // 먼 풍경 그림 속의 한 점(u, v)이 화면의 어디인지. 집의 창에 불을 켤 때 쓴다
 export function spotOn(n, i, u, v, w, h, fx) { const [x, y, W, H] = place(LAYERS[n][i], boxOf(n, -20, 0, w + 40, h, fx)); return [x + u * W, y + v * H, W]; }
 export function skyOf(g, n, x, y, w, h, fx) {

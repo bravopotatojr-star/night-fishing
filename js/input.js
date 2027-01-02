@@ -4,15 +4,16 @@ import { makeSlide } from './slide.js';
 import { ease, flat } from './ease.js';
 export const KEYS = {
   Space: 'a', Enter: 'ok', KeyX: 'b', KeyC: 'c', ArrowDown: 'down', ArrowUp: 'up', ArrowLeft: 'left', ArrowRight: 'right', KeyA: 'left', KeyD: 'right',
-  KeyB: 'book', Digit1: 'bait0', Digit2: 'bait1', Digit3: 'bait2',
+  KeyB: 'book', KeyI: 'bag', Digit1: 'bait0', Digit2: 'bait1', Digit3: 'bait2',
   Digit4: 'bait3', Digit5: 'buy4', Digit6: 'buy5', Digit7: 'buy6', Digit8: 'buy7', Digit9: 'buy8', Digit0: 'buy9', Minus: 'buy10', KeyQ: 'buy10',
     KeyW: 'buy11', KeyE: 'buy12', KeyT: 'trap',
 };
-const BUTTONS = { a: 'a', b: 'b', c: 'c', left: 'left', right: 'right', ok: 'ok', again: 'again', bookBtn: 'book', shut: 'book', bait0: 'bait0',
+const BUTTONS = { a: 'a', b: 'b', c: 'c', left: 'left', right: 'right', ok: 'ok', again: 'again', bookBtn: 'book', bagBtn: 'bag', leaf: 'leaf',
+  shut: 'book', bait0: 'bait0',
   bait1: 'bait1', bait2: 'bait2', bait3: 'bait3' };
 BUTTONS.trap = 'trap';
 for (let i = 0; i < 13; i++) BUTTONS['buy' + i] = 'buy' + i;
-export const PAD = { 0: 'a', 2: 'b', 1: 'c', 3: 'book', 12: 'up', 13: 'down', 14: 'left', 15: 'right', 9: 'ok', 4: 'trap', 7: 'a' };
+export const PAD = { 0: 'a', 2: 'b', 1: 'c', 3: 'book', 8: 'bag', 12: 'up', 13: 'down', 14: 'left', 15: 'right', 9: 'ok', 4: 'trap', 7: 'a' };
     // 7은 오른쪽 방아쇠: 엄지는 스틱에 둔 채 챔질한다
 const SPIN = 9, EASE = 0.1;   // 오른쪽 스틱: 1초에 이만큼(라디안) 돌리면 온 힘으로 감는다. 멈추면 EASE초쯤에 힘이 빠진다
 const by = (how) => { if (document.body.dataset.by !== how) document.body.dataset.by = how; };   // 단추에 어떤 글쇠를 적을지
@@ -29,8 +30,8 @@ function spin(x = 0, y = 0) {
   stick.v += (d / dt - stick.v) * (1 - Math.exp(-dt / EASE));
   return Math.abs(stick.run) < 0.6 ? 0 : Math.min(1, Math.abs(stick.v) / SPIN);
 }
-export function listen({ press, letGo, side, menu, crank, water, paint, quiet, tilt }) {
-  addEventListener('keydown', (e) => { if (e.repeat) return; if (e.code === 'KeyP') paint(); if (e.code === 'KeyM') quiet(); });
+export function listen({ press, letGo, side, menu, crank, water, quiet, tilt }) {
+  addEventListener('keydown', (e) => { if (e.repeat) return; if (e.code === 'KeyM') quiet(); });
   const rod = makeStick(press, water), slide = makeSlide(press, () => (ease.tap ? null : water())), cut = { id: null, x: 0, y: 0 };   // cut: 끊기를 누르고 있는 손가락
   if (matchMedia('(pointer: coarse)').matches) by('touch');
   addEventListener('keydown', (e) => { const k = KEYS[e.code]; if (!k) return; e.preventDefault(); by('key'); if (!e.repeat) press(k, true); });
@@ -43,7 +44,8 @@ export function listen({ press, letGo, side, menu, crank, water, paint, quiet, t
     if (![...down.values()].includes(k)) press(k, false);
   };
   for (const [id, k] of Object.entries(BUTTONS)) {
-    const el = document.getElementById(id), late = ['ok', 'again', 'bookBtn', 'shut'].includes(id) || id.startsWith('buy');   // 화면을 바꾸는 단추는 뗄 때
+    const el = document.getElementById(id), late = ['ok', 'again', 'bookBtn', 'bagBtn', 'leaf', 'shut'].includes(id) || id.startsWith('buy');
+        // 화면을 바꾸는 단추는 뗄 때
     el.addEventListener(late ? 'click' : 'pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
       if (late) { if (e.detail === 0) return; press(k, true); press(k, false); return; }   // 키보드로 눌린 click은 이미 처리했다
@@ -76,8 +78,7 @@ export function listen({ press, letGo, side, menu, crank, water, paint, quiet, t
   return function poll() {
     const p = [...navigator.getGamepads()].find(Boolean);
     if (!p) { crank(0, 0, false, Math.max(rod.lift(), slide.lift(), tilt(water(), press))); return; }
-    const now = {}, wind = spin(p.axes[2], p.axes[3]), lift = haul(p.axes[0], p.axes[1]), view = !!p.buttons[8]?.pressed;
-    if (view && !was.view) paint(); was.view = view;
+    const now = {}, wind = spin(p.axes[2], p.axes[3]), lift = haul(p.axes[0], p.axes[1]);
     for (const [i, k] of Object.entries(PAD)) now[k] ||= p.buttons[i]?.pressed;
     if (!water() || menu()) {   // 밤에는 왼쪽 스틱이 낚싯대다. 미끼는 십자키로만 고른다
       if (p.axes[0] < -0.4) now.left = true;

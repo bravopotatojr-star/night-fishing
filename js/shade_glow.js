@@ -1,5 +1,5 @@
 // 온 화면의 빛 쉐이더: 밝은 곳이 번지고, 안개가 흐르고, 물속에는 빛 기둥이 내려온다. 못 쓰는 기기에서는 아무 일도 하지 않는다
-import { build, quality } from './shade.js';
+import { build, quality, warm } from './shade.js';
 
 const BRIGHT = `uniform sampler2D pic; uniform vec2 one; uniform float cut; void main() { vec3 c = vec3(0.);
   for (int i = 0; i < 4; i++) { vec2 o = vec2(i < 2 ? -1. : 1., i == 0 || i == 2 ? -1. : 1.); c += texture2D(pic, uv + o * one).rgb; } c *= .25;
@@ -39,6 +39,7 @@ void main() {
   c += (hash(p + fract(time) * 91.) - .5) * .012; gl_FragColor = vec4(c, 1.); }`;
 
 let live = false, G = null, tried = false, A = [], key = '';
+export const heat = () => { if (quality() > 1) warm(BRIGHT, BLUR, LAST); };   // 그림을 받는 동안 미리 만든다
 export const lit = () => live;   // 지금 이 빛이 켜져 있나
 export function finish(cv, w, h, time, o) {
   if (!tried && quality() > 1) { tried = true; G = build(BRIGHT, BLUR, LAST);

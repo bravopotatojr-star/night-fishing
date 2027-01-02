@@ -1,5 +1,5 @@
 // 미시시피강: 낡은 집배의 현관. 지붕과 기둥이 틀이 되고, 안개 속으로 증기선의 창이 지나간다. 걸어오는 이의 발과 그림자가 보이게 마루를 밝게 둔다
-import { painted } from './paint.js';
+import { deck } from './finale.js';
 import { put, strip, wide } from './art.js';
 import { afar, bank, lapping, waters } from './draw_world.js';
 import { mist } from './scene.js';
@@ -17,10 +17,10 @@ export const BOAT = {
   back(g, P) {
     const { w, h, k, c, time, dim, wy } = P;
     afar(g, P); waters(g, P);
-    if (P.show) arrival(g, P); else passing(g, P);
-    const hgt = Math.min(wy * 0.94, 330 * k); if (!P.show && !painted()) put(g, 'cypress', w * 0.97, wy + 30 * k, hgt, { flip: true,
+    if (P.show) arrival(g, P); const boat = !P.show && passing(g, P);
+    const hgt = Math.min(wy * 0.94, 330 * k); if (!P.show) put(g, 'cypress', w * 0.97, wy + 30 * k, hgt, { flip: true,
       rot: Math.sin(time * 0.4) * 0.005 });
-    mist(g, w, wy + 12 * k, k, time, 0.34); mist(g, w, wy + 70 * k, k * 1.3, time * 0.7 + 20, 0.16);
+    mist(g, w, wy + 12 * k, k, time, 0.34); mist(g, w, wy + 70 * k, k * 1.3, time * 0.7 + 20, 0.16); if (boat) deck(g, ...boat, k, time);
     if (dim < 1) box(g, -20, 0, w + 40, h + 20, `rgba(2,4,12,${(1 - dim) * 0.5})`);
   },
   floor(g, P) {
@@ -63,6 +63,7 @@ function passing(g, { w, k, wy, time }) {
   for (let i = 0; i < 10; i++) { const q = (time * 0.16 + i * 0.1) % 1, c = i % 2 ? -0.2 : 0.08;
     glow(g, x + l * (c + q * 0.34), y - (106 + q * 64) * k, (9 + q * 26) * k, '206,214,214', 0.34 * (1 - q)); }
   for (let i = 0; i < 4; i++) glow(g, x + l * (i * 0.14 - 0.24), y - 30 * k, 16 * k, '150,255,210', 0.24 + 0.16 * Math.sin(time * 2 + i));
+  return [x, y, l, hgt];
 }
 // 한 장면: 증기선이 코앞에 서고, 창문의 손님이 모두 나를 본다
 // 증기선 그림에서 창의 자리: [x, y, 크기]

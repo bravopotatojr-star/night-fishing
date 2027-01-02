@@ -27,7 +27,7 @@ export const ready = new Promise((done) => {
       const add = (v) => { const k = Math.min(skip, v.length); skip -= k; if (k < v.length) more(v.subarray(k)); };
       if (!r.body) { add(new Uint8Array(await r.arrayBuffer())); return; }
       for (const q = r.body.getReader(); ;) { const { done: over, value } = await q.read(); if (over) break; add(value);
-        if (got >= end) { q.cancel().catch(() => {}); break; } }   // 뒤에 이어진 화가 모드의 그림은 받지 않는다
+        if (got >= end) { q.cancel().catch(() => {}); break; } }
     };
     await take(need); await first;
     for (let i = 0; got < all && i < 30; i++) {   // 중간에 끊기면 받은 데서부터 다시
@@ -38,7 +38,8 @@ export const loaded = () => pages.has('');
 // 그 장이 있으면 돌려주고, 없으면 풀어 달라고 해 둔다
 export function page(n = '') {
   const p = pages.get(n); if (p) { used.set(n, performance.now()); return p; }
-  if (bytes && SHEETS[n] && !asked.has(n) && got >= SHEETS[n][0] + SHEETS[n][1]) { asked.add(n); unfold(n).catch(() => {}); }
+  if (bytes && SHEETS[n] && !asked.has(n) && got >= SHEETS[n][0] + SHEETS[n][1]) { asked.add(n);
+    unfold(n).catch(() => setTimeout(() => asked.delete(n), 800)); }   // 풀지 못했으면 잠시 뒤 다시 푼다. 그러지 않으면 말만 나오고 귀신은 안 보인다
   return null;
 }
 export const waiting = () => [...asked].some((n) => !pages.has(n));
