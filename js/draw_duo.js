@@ -32,7 +32,9 @@ export function drawDuo(g, P, M, D, time, fx) {
   // 작은 가로 화면에서는 단추를, 바이칼호에서는 얼음 위의 썰매를 비켜 선다
   const { w, h, k, tall } = P, F = D.far, [low, size, deck] = SPOT[P.place.id] || [20, 1, 1], c = k * (tall ? 0.72 : 0.92) * size, y = P.wy + low * k,
     x = tall ? w * 0.8 : Math.min(w * 0.84, h < 480 ? w - 176 : w,
-      deck || w <= P.hole[0] + 250 * P.c ? w : P.hole[0] + 153 * P.c - 24 * c), tip = x - 30 * c, fog = D.fog, s = D.sign, wave = s && s.t >= 0 &&
+      deck || w <= P.hole[0] + 250 * P.c ? w : P.hole[0] + 153 * P.c - 24 * c), tip = x - 30 * c, s = D.sign, L = Math.min(1, D.come / 1.2), B = Math.max(0,
+        Math.min(1, D.come - 1.2)),   // 등불이 먼저 켜지고, 그 빛에 사람이 보인다
+    wave = s && s.t >= 0 &&
         s.t < DUO.sign ? s : null,
     sw = wave ? Math.sin(wave.t * 9) * Math.min(1, (DUO.sign - wave.t) * 2) : 0, hang = [x - 16 * c + sw * 13 * c, y - (wave ? 52 : 17) * c];
       // 흔들 때는 머리 위로 든다
@@ -41,37 +43,34 @@ export function drawDuo(g, P, M, D, time, fx) {
   const bend = F.o === 4 ? F.p / 100 : 0, far = Math.min(1, F.d / 100), sx = mix(x - 74 * c, x - 130 * c, far), sy = y + (30 + far * 14) * c,
     under = P.water + 34 * k,   // 얼음 위에서는 물고기가 얼음 밑으로 다닌다
     his = deck ? [x - 92 * c, y + 34 * c] : [x - 30 * c, under], mine = [P.near[0], Math.max(P.near[1], P.water + 12 * k)];
-  if (!fog) {   // 물에 비친 등불
-    if (deck) { g.save(); g.translate(hang[0] + sw * 4 * c, y + 56 * c); g.scale(0.34, 1); glow(g, 0, 0, 58 * c, '255,170,80', wave ? 0.75 : 0.5);
+  if (L) {   // 물에 비친 등불
+    if (deck) { g.save(); g.translate(hang[0] + sw * 4 * c, y + 56 * c); g.scale(0.34, 1); glow(g, 0, 0, 58 * c, '255,170,80', (wave ? 0.75 : 0.5) * L);
       g.restore();
       for (let i = 0; i < 16; i++) { const q = i / 16, yy = y + (16 + i * 5.2) * c,
         wob = Math.sin(time * 2.6 + i * 2.1) * (2 + q * 6) * c + sw * 9 * c * (1 - q);
         oval(g, hang[0] + wob, yy, (4 + seedy(i + 2) * 12) * c * (1 - q * 0.5), (0.9 + seedy(i + 9) * 0.9) * c,
-          `rgba(255,206,128,${(wave ? 0.9 : 0.6) * (1 - q)})`); } }
-    glow(g, x - 22 * c, y - 18 * c, 120 * c, '255,170,80', 0.34);
+          `rgba(255,206,128,${(wave ? 0.9 : 0.6) * (1 - q) * L})`); } }
+    glow(g, x - 22 * c, y - 18 * c, 120 * c, '255,170,80', 0.34 * L);
   }
-  g.save(); g.globalAlpha = fog ? 0.25 : 1;
-  if (deck) ground(g, P, tip, y, c, time);
-  else if (!fog) { oval(g, sx, y + 7 * c, 15 * c, 3.6 * c, 'rgba(160,196,214,.5)'); oval(g, sx, y + 7.6 * c, 12 * c, 2.6 * c, 'rgba(4,10,20,.95)'); }
+  if (deck) ground(g, P, tip, y, c, time); g.save(); g.globalAlpha = B;
+  if (!deck && B) { oval(g, sx, y + 7 * c, 15 * c, 3.6 * c, 'rgba(160,196,214,.5)'); oval(g, sx, y + 7.6 * c, 12 * c, 2.6 * c, 'rgba(4,10,20,.95)'); }
     // 친구의 얼음 구멍
   const still = time * 0.9 + 2, away = !!F.z;
-  doll(g, 'hero', x, y + 3 * c, 54 * c, { dir: -1, breathe: still, rot: -bend * 0.16, wear: wear(P.place, 'me'), dye: apricot,
-    tone: fog ? '#10131c' : null });
+  if (B) doll(g, 'hero', x, y + 3 * c, 54 * c, { dir: -1, breathe: still, rot: -bend * 0.16, wear: wear(P.place, 'me'), dye: apricot });
   // 친구의 대와 줄. 당기는 힘이 그대로 보인다
   const line = F.o >= 2 && F.o <= 4, hx = x - 12 * c, hy = y - 21 * c, tx = deck ? x - (58 - bend * 12) * c : sx + 3 * c,
     ty = y - (64 - bend * 34) * c, ey = deck ? sy : y + 7 * c;
-  if (!fog && !away) { stroke(g, [hx, hy, (hx + tx) / 2 - bend * 6 * c, (hy + ty) / 2 - (4 + bend * 10) * c, tx, ty], 2 * c, '#a8763c', 'rgba(8,8,12,.8)');
+  if (B && !away) { stroke(g, [hx, hy, (hx + tx) / 2 - bend * 6 * c, (hy + ty) / 2 - (4 + bend * 10) * c, tx, ty], 2 * c, '#a8763c', 'rgba(8,8,12,.8)');
     if (line) { g.lineWidth = Math.max(0.8, c); g.strokeStyle = 'rgba(235,240,250,.55)'; g.beginPath(); g.moveTo(tx, ty); g.lineTo(sx, ey); g.stroke();
       if (F.o === 2) circ(g, sx, ey, 2.4 * c, '#e8664a'); else if (deck) rings(g, sx, ey, (F.o === 3 ? 20 : 12 + bend * 20) * c, time, 0.5); } }
   g.restore();
-  const big = F.g === 2 && !fog, by = deck ? sy + 20 * c : under, lit = D.call && D.call.t < 2.6 ? Math.min(1, D.call.t * 4, 2.6 - D.call.t) : 0;
+  const big = F.g === 2, by = deck ? sy + 20 * c : under, lit = D.call && D.call.t < 2.6 ? Math.min(1, D.call.t * 4, 2.6 - D.call.t) : 0;
   if (big) { const r = 17 * c, f = P.place.fish.find((q) => q.big);   // 큰 물고기가 물었다: 물 밑의 그림자. 등불을 비추면 제 빛깔이 보인다
     if (lit) glow(g, sx, by, 80 * c, '255,206,120', 0.6 * lit);
     swimmer(g, f.id, sx, by, r, 1, time * (3 + bend * 5), 0.85, lit < 0.3); }
-  if (!fog) { put(g, 'lantern', hang[0], hang[1] + 15 * c, 30 * c, { rot: sw * 0.3 }); glow(g, hang[0], hang[1] + 3 * c, (wave ? 46 : 26) * c,
-    '255,206,120', wave ? 0.95 : 0.7); glow(g, hang[0], hang[1] + 3 * c, 8 * c, '255,246,214', 0.8); }
-  else for (let i = 0; i < 5; i++) { g.save(); g.translate(x + Math.sin(time * 0.3 + i * 2) * 40 * c, y - (i * 20 - 14) * c); g.scale(1, 0.3);
-    glow(g, 0, 0, (130 - i * 10) * c, '186,206,222', 0.5); g.restore(); }
+  if (L) { g.save(); g.globalAlpha = L; put(g, 'lantern', hang[0], hang[1] + 15 * c, 30 * c, { rot: sw * 0.3 }); glow(g, hang[0], hang[1] + 3 * c,
+    (wave ? 46 : 26) * c,
+    '255,206,120', wave ? 0.95 : 0.7); glow(g, hang[0], hang[1] + 3 * c, 8 * c, '255,246,214', 0.8); g.restore(); }
   // 놓아준 물고기가 물 밑으로 건너간다. 지나간 자리에 불빛이 남는다
   for (const q of D.swims) { const t = ease(q.t / DUO.swim), a = Math.min(1, q.t * 2, (DUO.swim - q.t) * 3), at = (u) => { const v = q.to ? u : 1 - u;
     return [mix(mine[0], his[0], v), mix(mine[1], his[1], v) + Math.sin(u * 7) * 6 * k + Math.sin(u * Math.PI) * 26 * k, mix(20, 9, v) * k]; };

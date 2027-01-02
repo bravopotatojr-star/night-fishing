@@ -1,5 +1,4 @@
 /* 함께 하기의 단추와 말풍선. 집 안 서버가 내준 판에서만 duo_ui.js가 불러온다 */
-#panel #duoBtn{height:50px;min-width:190px;font-size:18px;color:#cfe9ff}
 #lamp{display:none;position:fixed;z-index:3;right:20px;bottom:calc(234px + env(safe-area-inset-bottom));width:82px;height:60px;padding:0;
   font-size:17px;color:#ffe08a}
 #lamp::after{display:block;font-size:13px;font-weight:normal;opacity:.8}
@@ -22,10 +21,9 @@ body[data-by=key] #lamp::after{content:attr(data-key)}body[data-by=pad] #lamp::a
   font:bold 17px sans-serif;font-family:inherit;touch-action:auto;user-select:text;-webkit-user-select:text}
 #write button{flex:none;min-width:76px;height:48px;font-size:16px}
 .lefty #lamp{right:auto;left:20px}.lefty #signs{right:auto;left:112px}
-@media (max-height:480px){#panel #duoBtn{position:fixed;top:calc(8px + env(safe-area-inset-top));right:92px;height:46px;min-width:120px;
-  padding:0 14px;font-size:16px}#lamp{right:112px;bottom:calc(20px + env(safe-area-inset-bottom));width:78px;height:54px}
+@media (max-height:480px){#lamp{right:112px;bottom:calc(20px + env(safe-area-inset-bottom));width:78px;height:54px}
   #signs{right:16px;bottom:calc(112px + env(safe-area-inset-bottom));grid-template-columns:repeat(2,132px)}#signs button{height:46px;font-size:15px}
-  .lefty #lamp{right:auto;left:112px}.lefty #signs{right:auto;left:16px}}
+  .lefty #lamp{left:112px}.lefty #signs{left:16px}}
 @media (orientation:portrait) and (max-width:780px){#lamp{bottom:calc(236px + env(safe-area-inset-bottom))}
   #signs{right:12px;left:12px;bottom:calc(304px + env(safe-area-inset-bottom));grid-template-columns:repeat(2,minmax(0,1fr))}.lefty #signs{left:12px;
     right:12px}}
@@ -49,9 +47,7 @@ body[data-by=key] #lamp::after{content:attr(data-key)}body[data-by=pad] #lamp::a
 @media (orientation:portrait) and (max-width:780px){#caught{flex-direction:column;gap:2px;align-items:center}
   #caught figure{display:flex;align-items:center;gap:8px;flex:none;width:100%}#caught canvas{flex:none;width:136px}#caught figcaption{flex:1;
     text-align:left}#caught span{text-align:left;padding:0}}
-/* 기다리는 화면: 친구가 그대로 칠 주소 */
-#addr{display:none;padding:8px 20px;border-radius:10px;background:#2a1b12;color:#ffe08a;font-size:clamp(24px,6.4vw,40px);letter-spacing:.04em;
-  user-select:text;-webkit-user-select:text;touch-action:auto}
+#addr{display:none;font-size:15px;color:#4a3626;user-select:text;-webkit-user-select:text}
 /* 방 고르기 */
 #rooms{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
 #panel #rooms button{min-width:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -60,5 +56,5 @@ body[data-by=key] #lamp::after{content:attr(data-key)}body[data-by=pad] #lamp::a
 #rooms [data-n='1'] span{color:#ffd678;font-weight:bold}#rooms [data-n='1']{box-shadow:0 0 0 3px #ffcf66,0 0 16px rgba(255,190,80,.7)}
 #rooms [data-n='2']{opacity:.6}#rooms button.pick{filter:brightness(1.35);outline:3px solid #ffe08a}
 .duorooms #panel h1{font-size:clamp(22px,4vw,34px)}.duorooms #panel #line{margin:0}
-@media (max-height:480px){#rooms button{min-height:60px}.duorooms #sheet{gap:6px}}
+@media (max-height:480px){#panel #rooms button{min-height:48px;padding:2px 4px}#rooms{gap:5px}.duorooms #sheet{gap:3px}#addr{font-size:14px}}
 @media (orientation:portrait) and (max-width:780px){#rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}

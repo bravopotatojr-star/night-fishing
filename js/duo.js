@@ -21,7 +21,7 @@ export const WATERS = ['medi', 'titicaca', 'coral', 'tumen', 'mekong', 'baikal']
 // 그곳의 밤에서 찾아오는 이와 저절로 나오는 장면을 뺀다. 물의 성질과 그곳의 낚시는 그대로 둔다
 export const waterOf = (i) => {
   const p = PLACES.find((q) => q.id === WATERS[i % WATERS.length]);
-  return { ...p, visits: [], rule: '건너편에 친구가 있다. 서두를 것 없다.', view: p.scene, scene: null };
+  return { ...p, visits: [], rule: '서두를 것 없다. 동이 틀 때까지 쉬어 가자.', view: p.scene, scene: null };
 };
 const SUB = ['ready', 'after', 'wait', 'bite', 'fight', 'revive'], calmSub = (o) => o < 2;
 const SAY = {
@@ -32,9 +32,9 @@ const SAY = {
   lit: '친구의 등불이 물속을 비춘다. 물고기가 순해진다.',
   sign: '친구도 지금 같은 낌새를 보고 있다.',
   took: '친구가 내 선물을 낚았다!',
-  half: '둘이 가만히 쉬고 있으면, 물이 무언가 보여 준다.',
+  half: '가만히 쉬고 있으면, 물이 무언가 보여 준다.',
   dawn: '동이 튼다.',
-  fog: '건너편에 안개가 꼈다. 혼자라도 아침까지 이어진다.', clear: '안개가 걷혔다. 친구가 돌아왔다.',
+  here: '건너편에 친구의 등불이 켜졌다.', gone: '친구가 등불을 끄고 돌아갔다.',
 };
 
 // 줄이 터지는 소리와 흔들림을 스르르 풀리는 것으로 바꾼다. 바구니를 채운 칸도, 놓친 놈도 적지 않는다
@@ -43,20 +43,20 @@ export const softIo = (io, end) => Object.create(io, { end: { value: end }, shak
   sfx: { value: (n, ...a) => io.sfx(n === 'snap' ? 'bubble' : n, ...a) }, feel: { value: (n, ...a) => io.feel(n === 'snap' ? 'cut' : n, ...a) },
   fx: { value: (n, o) => io.fx(n === 'snap' ? 'cut' : n, { ...o, kg: 0 }) } });
 
-// sea: 둘이 나눠 가진 물의 씨앗. told: 한 번 말한 것은 다시 말하지 않는다. was: 돌아왔을 때 이어받는 것 { t 시간, mine 내가 만난 물고기 }
+// sea: 둘이 나눠 가진 물의 씨앗. told: 한 번 말한 것은 다시 말하지 않는다. was: 이어받는 것 { t 시각(0.1초), v 본 풍경의 수, mine 내가 만난 물고기 }
 export function pairUp({ M, io, seed, sea = 0, send, round, was = {}, told = {} }) {
   const rand = rng(seed), tick = M.tick, place = M.place, small = place.fish.filter((f) => !f.big), whale = place.fish.find((f) => f.big);
   const say = (k, always) => { if (always || !told[k]) { told[k] = true; io.say(SAY[k]); } };
   // mine, his: 둘이 만난 물고기 [이름, 길이, 선물인가]
-  const D = { M, round, time: was.t || 0, mine: was.mine || [], his: [], far: { o: 0, d: 0, p: 0, n: 0, z: 0, g: 0, y: 0 }, gifts: [], help: 0,
-    fog: false, calm: false, over: null, sign: null, call: null, swims: [], pops: [], stat: { sent: 0, got: 0, big: 0, bigGot: 0, lit: 0, view: 0 } };
-  let n = M.n, late = 0, stay = 0, lastBig = -9, calm = 0, wait = DUO.rest, views = was.t ? 1 : 0, big = false, owe = [], owed = 0, slot = -1,
+  const D = { M, round, time: (was.t || 0) / 10, mine: was.mine || [], his: [], far: { o: 0, d: 0, p: 0, n: 0, z: 0, g: 0, y: 0 }, gifts: [], help: 0,
+    here: false, come: 0, calm: false,   // here 친구가 있다, come 온 뒤로 지난 시간(등불이 먼저 켜지고 사람이 보인다)
+    over: null, sign: null, call: null, swims: [], pops: [], stat: { sent: 0, got: 0, big: 0, bigGot: 0, lit: 0, view: 0 } };
+  let n = M.n, late = 0, stay = 0, lastBig = -9, calm = 0, wait = DUO.rest, views = was.v || 0, met = false, big = false, owe = [], owed = 0, slot = -1,
     turn = -1, seen = 0;
   M.duo = D; M.need = DUO.night; M.kg = Math.min(DUO.night, D.time); M.baits = [9, 9, 9, 0]; M.cutOpen = () => true;
   const LURE = ['무엇이든 잘 문다.', '이곳 낚시꾼의 미끼다.', '큰 놈이 온다.'], baitOf = M.bait; M.bait = (i) => ({ ...baitOf(i), line: LURE[i] || '' });
   // 손님이 없는 밤이라 잠잠한 물도 수상하지 않다. 이것도 둘이 같은 때에 본다
   M.water = () => (M.chose ? '' : M.sign ? M.sign.say : D.calm ? '물이 잠잠하다. 아무 미끼나 좋다.' : '');
-  say('start');
 
   function bite(f, q, came = false) {
     return heft({ kind: 'fish', fish: f, rest: f.rest, tells: [], i: -1, s: null, bait: M.pick, came }, f, q, f.tire ?? (F.tire[0] + F.tire[1]) / 2);
@@ -73,7 +73,7 @@ export function pairUp({ M, io, seed, sea = 0, send, round, was = {}, told = {} 
     return bite(list[Math.floor(rand() * list.length)], read ? Math.max(rand(), rand(), rand()) : rand());
   }
   function go(b) {   // 물을 건너간다
-    if (D.fog) return false;
+    if (!D.here) return false;
     send({ k: 'x', f: b.fish.id, q: Math.round(Math.max(0, Math.min(1, b.q)) * 100) });
     D.swims.push({ to: 1, t: 0, f: b.fish.id }); D.stat.sent++; return true;
   }
@@ -96,12 +96,12 @@ export function pairUp({ M, io, seed, sea = 0, send, round, was = {}, told = {} 
     const now = Math.floor(D.time / DUO.tell), had = M.sign;
     const r = rng(sea * 31 + now + 1), on = r() < DUO.signs, i = Math.floor(r() * 3); M.sense(on ? i : -1); D.calm = !M.sign;
     if (now !== turn) { turn = now; M.chose = false; }   // 물이 새로 말하면 미끼의 말 대신 그것을 보여 준다
-    if (now !== slot && M.sign && !had) { slot = now; if (++seen === 2 && !D.fog) say('sign'); }
+    if (now !== slot && M.sign && !had) { slot = now; if (++seen === 2 && D.here) say('sign'); }
   }
-  const tell = (i) => { const [f, q, g] = D.mine[i]; send({ k: 'f', n: i, f, q, g }); };
-  // 둘 다 쉬고 있으면 그곳의 풍경이 함께 보인다. 처음은 그곳만의 장면, 그다음은 별똥별
+  const tell = (i) => { const [f, q, g] = D.mine[i]; if (D.here) send({ k: 'f', n: i, f, q, g }); };
+  // 쉬고 있으면(둘이면 둘 다) 그곳의 풍경이 보인다. 처음은 그곳만의 장면, 그다음은 별똥별
   function view(dt) {
-    const both = calmSub(SUB.indexOf(M.sub)) && (D.fog || (calmSub(D.far.o) && !D.far.z)); calm = both && D.time > DUO.soon ? calm + dt : 0;
+    const both = calmSub(SUB.indexOf(M.sub)) && (!D.here || (calmSub(D.far.o) && !D.far.z)); calm = both && D.time > DUO.soon ? calm + dt : 0;
     if (!calm) { wait = DUO.rest; return; } if (calm < wait) return; wait = calm + DUO.view; D.stat.view++;
     if (!views++) { M.scene = 0.01; M.sub = 'after'; M.t = TRIP.show; M.msg = ''; io.say(place.view[0]); io.sfx(place.view[1], 1); io.feel('rise'); return; }
     M.meteor = 0.01; M.msg = ''; io.say(WARM.away[1][(round + views) % 3]); io.sfx('glass', 2);
@@ -120,12 +120,15 @@ export function pairUp({ M, io, seed, sea = 0, send, round, was = {}, told = {} 
     if (D.time < DUO.night) return;
     late += dt; if (!['ready', 'after', 'wait'].includes(M.sub) && late < DUO.late) return;
     M.close('clear'); M.trace = []; D.over = 'clear'; say('dawn', true); M.msg = '';
-    M.over = ['clear', D.mine.length + D.his.length ? '오늘 밤 둘이 만난 물고기들.' : '찌만 바라본 밤도 좋다.'];
+    M.over = ['clear', D.his.length ? '오늘 밤 둘이 만난 물고기들.' : D.mine.length ? '오늘 밤 만난 물고기들.' : '찌만 바라본 밤도 좋다.'];
   };
   // 그림과 밤의 시간: 내가 쉬거나 글을 쓰는 동안에도 흐른다
   D.clock = (dt) => {
     if (!D.over) D.time += dt; for (const k of ['sign', 'call']) if (D[k] && (D[k].t += dt) > DUO.sign) D[k] = null;
     for (const g of D.gifts) g.t += dt;
+    const c = D.come; D.come = D.here ? Math.min(8, c + dt) : Math.max(0, Math.min(3, c) - dt * 1.3);
+    if (D.here && !met) { met = true; if (!D.over) { say('here', true); io.sfx('glass', 1); } } else if (D.here && c < 5 && D.come >= 5) say('start');
+    if (met && !D.come) { met = false; if (!D.over) say('gone', true); }   // 잠깐 끊긴 것은 말하지 않는다
     for (const [k, t] of [['swims', DUO.swim], ['pops', 2.4]]) { for (const q of D[k]) q.t += dt; D[k] = D[k].filter((q) => q.t < t); }
     if (owe.length && (owed += dt) > 0.3) { owed = 0; tell(owe.shift()); }
   };
@@ -135,11 +138,11 @@ export function pairUp({ M, io, seed, sea = 0, send, round, was = {}, told = {} 
       p: Math.round(Math.max(0, Math.min(1, M.pull)) * 100), z: rest ? 1 : 0, g: !fight ? 0 : M.bite.fish.big ? 2 : 1,
       y: fight && M.bite.came ? 1 : 0 }; };
   D.hear = (m) => {
-    if (m.k === 's') { if (m.i !== round) return; D.far = m; if (!D.over && m.t > D.time + 1) D.time = m.t;   // 늦은 쪽이 앞선 쪽의 시간을 따라간다
+    if (m.k === 's') { if (m.i !== round) return; D.far = m; if (!D.over && m.t > D.time) D.time = m.t;   // 늦은 쪽이 앞선 쪽의 시간을 따라간다
       if (m.g === 2 && !big && !D.over) { say('big'); io.sfx('nibble'); } big = m.g === 2;
     } else if (m.k === 'x') { io.sfx('bubble'); D.swims.push({ to: 0, t: 0, f: m.f }); if (D.gifts.length < DUO.wait) { D.gifts.push({ f: m.f, q: m.q,
       t: 0 }); say('came'); }
-    } else if (m.k === 'f') { const old = D.his[m.n]; D.his[m.n] = [m.f, m.q, m.g]; if (old || D.fog) return;
+    } else if (m.k === 'f') { const old = D.his[m.n]; D.his[m.n] = [m.f, m.q, m.g]; if (old || D.come < 8) return;   // 오기 전에 낚은 것은 장에만 적는다
       D.pops.push({ t: 0, f: m.f }); if (m.g) { say('took'); io.sfx('bell'); }
     } else if (m.k === 'w' || m.k === 'c' || m.k === 't') {
       D.sign = { t: m.k === 't' ? -2 : 0, i: m.k === 'c' ? m.i : -1, s: m.s }; io.sfx('glass', 1); io.feel('bell');
@@ -149,8 +152,10 @@ export function pairUp({ M, io, seed, sea = 0, send, round, was = {}, told = {} 
   D.wave = (i = -1, s) => { D.call = { t: 0, i, s }; io.sfx('tick'); };
   D.link = (on) => {
     if (on) owe = D.mine.map((_, i) => i);   // 떨어져 있던 동안의 것도 하나씩 알려 준다
-    if (D.fog === !on) return; D.fog = !on; if (!on) D.far = { ...D.far, o: 0, z: 0, g: 0, y: 0 }; if (!D.over) say(on ? 'clear' : 'fog', true);
+    if (D.here === on) return; D.here = on; calm = 0; wait = DUO.rest; if (!on) D.far = { ...D.far, o: 0, z: 0, g: 0, y: 0 };
   };
-  D.save = () => ({ i: round, t: Math.floor(D.time), mine: D.mine });
+  // 줄은 그대로 두고 물의 시각과 낌새만 먼저 있던 친구의 밤에 맞춘다
+  D.tune = (m) => { sea = m.e; round = D.round = m.i; D.time = m.t / 10; views = m.v; turn = slot = -1; };
+  D.save = () => ({ t: Math.min(9999, Math.round(D.time * 10)), v: Math.min(99, views), mine: D.mine });
   return D;
 }

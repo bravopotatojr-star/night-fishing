@@ -35,7 +35,7 @@ const home = makeHome({ title: () => S.phase === 'title' && S.lock <= 0 });
 let duo = null; if (document.querySelector('meta[name="duo"]')) import('./duo_ui.js').then((m) => { duo = m.makeTogether({ game }); });
 const poll = listen({
   paint: panels.turn, quiet: panels.hush,
-  water, press: (k, on) => duo?.key(k, on) || hand.press(k, on), letGo: () => { hand.letGo(); game.letGo(); }, crank: game.crank, tilt,
+  water, press: (k, on) => duo?.key(k, on) || home.key(k, on) || hand.press(k, on), letGo: () => { hand.letGo(); game.letGo(); }, crank: game.crank, tilt,
     menu: () => S.phase === 'book' || !!S.M?.shop,
   side: (x) => (S.phase === 'play' && S.M.kind !== 'night' && !S.M.talk ? (x < view.meX() ? 'left' : 'right') : 'a'),
 });

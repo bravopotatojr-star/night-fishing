@@ -193,7 +193,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     begin(from);
   }
   S.canGoOn = () => due() > 0 || roam();
-  S.goOn = () => (due() ? `이어 하기 (${DAYS[due()]})` : roam() ? '낚시 여행' : '시작');
+  S.goOn = () => (due() ? `혼자 이어 하기 (${DAYS[due()]})` : roam() ? '혼자 낚시 여행' : '혼자 하기');
   S.anew = () => (S.ask ? (roam() ? '그래, 네 밤 다시' : '그래, 처음부터') : !roam() ? '처음부터' : redo() ? `첫 호수 이어 하기 (${DAYS[redo()]})` : '첫 호수의 네 밤 다시');
   S.travels = roam;
   S.was = () => {   // 첫 화면의 한마디: 지난번 물에서 아직 모르는 것, 돌려줄 것, 오늘 밤의 물때 차례로
