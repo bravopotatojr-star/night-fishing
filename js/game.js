@@ -190,15 +190,28 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5, dra
   const pair = {
     show(who, phase, head, line, ok, no) { two = who; show(phase, head, line, ok); S.panel.no = no; },
     open(who, water, salt, tries) {   // who.io: 부드럽게 바꾼 소리와 떨림
-      two = who; who.bag ||= { signs: { nod: 1 }, fish: bag.fish, odd: bag.odd, back: bag.back, tips: bag.tips, money: 0, bottles: 0, haul: [] };
-      S.bag = Object.assign(who.bag, { helped: {}, asked: {}, bell: false, rod: {}, story: {}, feed: null, set: null }); place = null;
+      const P = purse(); two = who; place = null;
+      S.bag = who.bag = { signs: { nod: 1 }, fish: bag.fish, odd: bag.odd, back: bag.back, tips: bag.tips, money: P.money || 0, rod: { ...P.rod },
+        cake: P.cake || 0,
+        bottles: 0, haul: [], helped: {}, asked: {}, bell: false, story: {}, feed: null, set: null };
       S.day = S.tries = 0; S.fx.length = 0; hush('user');
-      const at = who.io(io);
-      S.M = makeNight({ rand: rng(salt), io: at, day: 0, bag: S.bag, baits: [9, 9, 9, 0], dark: 0.5, place: water, tries });   // 달이 없는 날에도 찾아오는 이가 없다
+      const at = Object.create(who.io(io), { wallet: { value: count }, tidied: { value(p) { if (saved.world) io.tidied(p); } } });
+      S.M = makeNight({ rand: rng(salt), io: at, day: 0, bag: S.bag, baits: [...TRIP.baits], dark: 0.5, place: water, tries });   // 달이 없는 날에도 찾아오는 이가 없다
       S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear(); note('start', { at: S.at }); return at;
+    },
+    // 동틀 녘: 간직한 물고기를 팔고, 여행 중이면 같은 기준으로 도장을 찍는다. mine: [이름, 길이]
+    dawn(id, mine) {
+      const p = PLACES.find((q) => q.id === id), kept = mine.filter(([f]) => wild(f) && !wild(f).free), pay = kept.reduce((a, q) => a + worth(q), 0),
+        kg = mine.reduce((a, [f]) => a + (wild(f)?.kg || 0), 0), new1 = saved.world && kg >= p.need && !saved.world.done[id];
+      if (saved.world && kg >= p.need) saved.world.done[id] = Math.max(saved.world.done[id] || 0, kg); S.bag.money += pay; count();
+      return (pay ? ` 물고기를 ${pay}냥에 팔았다.` : '') + (new1 ? ` ${p.name} 도장을 찍었다.` : '');
     },
     home: title,
   };
+  // 함께 하기의 지갑: 세계를 여행하는 중이면 여행 가방을 같이 쓴다. 아직 첫 호수의 네 밤이면 그 이야기의 돈과 섞이지 않게 따로 둔다
+  const purse = () => (saved.world ? (saved.bag ||= pack()) : (saved.duo ||= { money: SHOP.start, rod: {}, cake: 0 }));
+  function count() { const P = purse(), { money, rod, cake } = S.bag; Object.assign(P, { money, rod: { ...rod }, cake });
+    if (saved.world && !twice) Object.assign(bag, { money, rod: { ...rod }, cake }); keep(); }
   function fresh(from) {
     twice = roam(); const old = twice ? saved.again?.bag : saved.bag, b = from && old ? JSON.parse(JSON.stringify(old)) : {}; S.ask = false;
     Object.assign(bag, { helped: {}, asked: {}, bell: false, money: SHOP.start, bottles: 0, rod: {}, haul: [], trap: false, set: null, suit: false,

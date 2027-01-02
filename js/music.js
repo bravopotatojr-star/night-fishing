@@ -1,5 +1,6 @@
-// 배경음악: 파일 없이 그 자리에서 연주한다. 곳마다 음계와 악기가 다르고, 겁나는 것이 다가오면 음이 틀어지고 사라진다
+// 배경음악: 파일 없이 그 자리에서 연주한다. 밤에는 날씨로 고른 녹음(tape.js)이 먼저이고, 못 받으면 여기 곡이 난다. 곳마다 음계와 악기가 다르고, 겁나는 것이 다가오면 음이 틀어지고 사라진다
 import { rng as makeRng } from './rng.js';
+import * as tape from './tape.js';
 
 // 음계는 바탕음에서의 반음 수
 const S = { pyeong: [0, 2, 5, 7, 9], gye: [0, 3, 5, 7, 10], dorian: [0, 2, 3, 5, 7, 9, 10], hijaz: [0, 1, 4, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11],
@@ -48,7 +49,8 @@ let ctx = null, bus = null, wet = null, lead = null, pads = null, now = '', tune
 const kept = new Map();
 export const names = Object.keys(TUNE);
 export function start(c, out) {
-  ctx = c; kept.clear(); now = ''; pads = null; bus = c.createGain(); bus.gain.value = 0; bus.connect(out); lead = c.createGain(); lead.connect(bus);
+  tape.start(c, out); ctx = c; kept.clear(); now = ''; pads = null; bus = c.createGain(); bus.gain.value = 0; bus.connect(out);
+  lead = c.createGain(); lead.connect(bus);
   const n = Math.floor(c.sampleRate * 2.4), b = c.createBuffer(2, n, c.sampleRate), r = makeRng(7); wet = c.createConvolver();
   for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (r() * 2 - 1) * (1 - i / n) ** 3.2; }
   wet.buffer = b; const g = c.createGain(); g.gain.value = 0.3; lead.connect(wet); wet.connect(g).connect(bus);   // 물가의 메아리
@@ -133,9 +135,10 @@ function beat(u, t, unit) {
   for (const [w, deg, len] of part) if (w === v) PLAY[T.lead](note(T, deg) + 12 * (T.high - 1) + (T.root < 50 && T.high === 1 ? 12 : 0),
     t, unit * len * 0.96, 0.85 * feel, 0.12);
 }
-/* 프레임마다 부른다. id 곡, level 크기 0~1, bend 틀어짐 0~1(겁나는 것이 가까울수록). 화면이 멎으면 음악도 멎는다 */
-export function score(id, level, bend = 0) {
-  if (!ctx || ctx.state !== 'running') return;
+/* 프레임마다 부른다. id 곡, level 크기 0~1, bend 틀어짐 0~1(겁나는 것이 가까울수록). 화면이 멎으면 음악도 멎는다.
+   air는 밤의 날씨: 있으면 녹음된 곡이 맡는다 */
+export function score(id, level, bend = 0, air = null) {
+  if (!ctx || ctx.state !== 'running') return; if (tape.roll(air, level, bend)) id = '';
   const t = ctx.currentTime;
   if (id !== now) { now = id; tune = TUNE[id] || null; bed(tune); if (tune) song = compose(tune, names.indexOf(id) * 97 + 5); at = 0; next = t + 1; }
   bus.gain.setTargetAtTime(tune ? level * 0.55 * VOL[id] : 0, t, 0.5); drop = -bend * 46;

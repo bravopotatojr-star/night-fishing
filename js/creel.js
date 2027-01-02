@@ -10,7 +10,7 @@ export const fits = (id) => !!id && id !== 'juin' && !id.startsWith('odd_') && !
 // 지금 가진 물고기: 오늘 밤 잡은 것이 먼저, 그다음은 비싼 차례
 export function held(S) {
   const M = S.M, now = M?.haul || [], old = M?.place || M?.duo ? [] : S.bag.haul || [];
-  const row = ([id, cm], tonight) => ({ id, cm, tonight, f: FISH.find((f) => f.id === id) || wild(id), price: M?.duo ? 0 : worth([id, cm]) });
+  const row = ([id, cm], tonight) => ({ id, cm, tonight, f: FISH.find((f) => f.id === id) || wild(id), price: worth([id, cm]) });
   const sort = (a) => a.sort((p, q) => q.price - p.price || q.cm - p.cm);
   return [...sort(now.filter(([id]) => fits(id)).map((q) => row(q, true))), ...(now === old ? [] : sort(old.filter(([id]) => fits(id)).map((q) => row(q,
     false))))];

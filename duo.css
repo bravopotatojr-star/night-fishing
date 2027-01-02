@@ -69,5 +69,7 @@ body[data-by=key] #lamp::after{content:attr(data-key)}body[data-by=pad] #lamp::a
 #tally span{flex:1;min-width:38px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tally b{color:#ffe08a;font-size:18px}
 #lamp.now{color:#fff3c4;box-shadow:0 0 0 3px #ffcf66,0 0 20px rgba(255,190,80,.9);animation:lampNow .7s ease-in-out infinite alternate}
 @keyframes lampNow{to{filter:brightness(1.45)}}
-@media (orientation:portrait) and (max-width:780px){#tally{flex-flow:row wrap;gap:2px 12px;
-  max-width:calc(100vw - 150px)}#tally span{max-width:64px;min-width:0}}
+@media (orientation:portrait) and (max-width:780px){#hud{max-width:calc(100vw - 158px)}#tally{flex-flow:row wrap;gap:2px 12px;
+  max-width:calc(100vw - 150px)}#tally span{max-width:64px;min-width:0}
+  body:has(#tally[style*=flex] div:nth-child(4)) #cap{top:116px}}   /* 넷이면 명단이 두 줄이라 말이 그 아래로 */
+body:has(#shop[style*=flex]) :is(#lamp,#signs){display:none!important}   /* 가게와 반죽대의 칸을 덮지 않게 */

@@ -8,7 +8,7 @@ import { WARM } from './ghosts.js';
 import { rng } from './rng.js';
 
 export const DUO = {
-  night: 420, late: 20, stay: 8,   // 하룻밤의 길이(초), 동이 텄을 때 하던 싸움을 기다려 주는 시간, 동튼 물가를 보여 주는 시간
+  night: 540, late: 20, stay: 8,   // 하룻밤의 길이(초), 동이 텄을 때 하던 싸움을 기다려 주는 시간, 동튼 물가를 보여 주는 시간
   swim: 3, sign: 3,                // 물고기가 물을 건너는 시간, 등불 신호가 보이는 시간
   light: 5, tame: 1.2,             // 한 번 비춘 등불이 머무는 시간, 그동안 물고기가 1초에 더 지치는 만큼
   big: 0.3, gap: 2,                // 큰 물고기가 물 확률, 그 사이의 줄 수
@@ -175,7 +175,7 @@ export function pairUp({ M, io, seed, sea = 0, send, round, was = {}, told = {} 
     const Q = D.crew.find((q) => q.w === m.w);
     if (m.k === 'l') { if (m.e !== sea || !Q) return; const T = Q.town ||= { at: m.x, walk: 0, clap: 0 }; Object.assign(T, { x: m.x, dir: m.d ? 1 : -1,
       move: !!m.m }); return; }
-    if (m.k === 'v') { D.town?.know(m.j, m.n); return; }
+    if (m.k === 'v') { D.town?.know(m.j, m.n, m.w); return; }
     if (m.k === 'a') { D.town?.hear(m, Q); return; }
     if (m.k === 's') { if (m.e !== sea || !Q) return; if (Q.town) { Q.town = null; if (D.town) io.say('친구가 먼저 물가에 앉았다.'); } Q.far = m;
      

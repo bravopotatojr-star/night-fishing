@@ -65,7 +65,7 @@ export function makeTogether({ game, at: base, nick = () => '' }) {   // at: 집
       ready = true; net.send({ k: 'r', i: now.i }); again(); },
     no() { const out = S.phase === 'pair'; net.stop(); leave(); shut(); if (!out) rooms(); else if (location.hash === '#in') history.back();
       else pair.home(); },
-    end(how, line) { ready = false; drawn = ''; pair.show(who, 'clear', '아침이 왔다', line, '다음 물가로', '그만하기'); again(); },
+    end(how, line) { ready = false; drawn = ''; pair.show(who, 'clear', '아침이 왔다', line + pair.dawn(WATERS[now.d], D.mine), '다음 물가로', '그만하기'); again(); },
     io: (io) => softIo(io, who.end),
   };
   const net = makeNet({
@@ -74,8 +74,8 @@ export function makeTogether({ game, at: base, nick = () => '' }) {   // at: 집
       const { gone, came } = room.set(net.seat, list); for (const w of gone) { D?.link(w, false); delete names[w];
         } if (came.length || !linked) setTimeout(mine1, 200);
       if (linked) { again(); return; } linked = true;   // 방금 들어왔다. 서버에 지금의 밤을 묻는다. 하던 밤이 있으면 함께 알려 준다
-      const old = live() ? sync() : !now && back && kept(); net.send(old ? { k: 'sync', d: old.d, e: old.e, i: old.i, t: old.t, v: 0, b: 1 } : { k: 'j' });
-        if (!now) setTimeout(alone, 2500);
+      const old = now ? sync() : back && kept(); net.send(old ? { k: 'sync', d: old.d, e: old.e, i: old.i, t: old.t, v: 0, b: 1 } : { k: 'j' });
+        if (ready) net.send({ k: 'r', i: now.i }); if (!now) setTimeout(alone, 2500);
     },
     lost() { linked = false; for (const w of room.set(net.seat, []).gone) D?.link(w, false); if (!now) alone(); again(); },
     say(m) {
@@ -113,8 +113,10 @@ export function makeTogether({ game, at: base, nick = () => '' }) {   // at: 집
   function begin({ d, e, i, t = 0, v = 0 }) {
     const o = kept(), salt = e * 4 + net.seat; now = { d, e, i }; ready = false; next = null; shut(); const io = pair.open(who, waterOf(d), salt, DUO.kind);
     D = pairUp({ M: S.M, io, seed: salt * 7, sea: e, send: net.send, round: i, was: { t, v, seat: net.seat, mine: o?.e === e ? o.mine : [] }, told });
-    if (!skip && o?.e !== e) { const night = S.M; D.town = makeWalk({ io, place: night.place, D, seat: net.seat, send: net.send, go: (n) => { D.town = null;
-      D.bonus = n; S.fx.length = 0; S.M = night; game.letGo(); } }); S.M = D.town; const walk = S.M; walk.mates = (...a) => drawMates(a[0], walk,
+    if (!skip && o?.e !== e) { const night = S.M; D.town = makeWalk({ io, bag: S.bag, place: night.place, D, seat: net.seat, send: net.send, go: (n,
+      baits, feed) => { D.town = null;
+      D.bonus = n; night.baits = [...baits]; if (feed) Object.assign(night.feed, feed); S.fx.length = 0; S.M = night; game.letGo(); } }); S.M = D.town;
+        const walk = S.M; walk.mates = (...a) => drawMates(a[0], walk,
       ...a.slice(1)); }
     const at = D; at.draw = (g, P, M, time, fx) => drawDuo(g, P, M, at, time, fx);   // 밤이 끝나고 D를 비운 뒤에도 뒤에 남아 그려진다
     if (window.__game) window.__duo = D;   // 시험할 때만
@@ -122,8 +124,8 @@ export function makeTogether({ game, at: base, nick = () => '' }) {   // at: 집
   // 끝 화면: 혼자면 바로, 여럿이면 모두 "다음 물가로"를 누르면 간다. 오래 쉬는 사람이 있으면 누른 사람끼리 먼저 가고, 그 사람은 누를 때 따라온다
   function again() {
     if (!panel()) return;
-    const p = S.panel; p.base ??= p.line; p.ok = ready ? '' : '다음 물가로';
-    p.line = p.base + (ready ? ' 친구와 함께 가려고 잠깐 기다린다.' : next ? ' 친구는 다음 물가에 먼저 가 있다.' : '');
+    const p = S.panel; p.base ??= p.line; p.ok = ready && linked ? '' : '다음 물가로';   // 끊긴 동안에는 혼자 갈 수 있다
+    p.line = p.base + (ready && linked ? ' 친구와 함께 가려고 잠깐 기다린다.' : next ? ' 친구는 다음 물가에 먼저 가 있다.' : '');
   }
   setInterval(again, 250);
   // 동틀 녘의 한 장: 물고기마다 내가 만난 것과 친구가 만난 것 가운데 가장 큰 것이 마주 본다. 몇 마리인지는 세지 않는다
@@ -189,9 +191,11 @@ export function makeTogether({ game, at: base, nick = () => '' }) {   // at: 집
       const pic = s ? q.i : -1, boast = pic === 8 && list ? best1(list) : ''; put(e, drawn1(pic) ? boast : say); thumb(e, pic);
       e.classList.toggle('boast', !!boast); const w = innerWidth, wide1 = e.offsetWidth,
         tall = e.offsetHeight, half = wide1 / 2 + 8, top = tall + 50;
-    const x = Math.round(Math.max(half, Math.min(w - half - (w > innerHeight && !panel() ? 104 : 0), at[0]))); let y = Math.round(Math.max(top, at[1]));
+    let x = Math.round(Math.max(half, Math.min(w - half - (w > innerHeight && !panel() ? 104 : 0), at[0]))); let y = Math.round(Math.max(top, at[1]));
     const hit = () => used.find((u) => Math.abs(u.x - x) < (u.w + wide1) / 2 + 4 && y > u.y - u.h - 4 && y - tall < u.y + 4);
-    for (let i = 0, way = -1; i < 6; i++) { const u = hit(); if (!u) break; const up1 = u.y - u.h - 5; if (way < 0 && up1 < tall + 20) way = 1;
+    for (let i = 0, way = -1; i < 6; i++) { const u = hit(); if (!u) break; const up1 = u.y - u.h - 5, flat = innerHeight < 480 && !panel();
+      if (way < 0 && flat && up1 < top + 40) { x = Math.round(u.x - (u.w + wide1) / 2 - 6); y = u.y; continue; }   // 낮은 화면에서는 위의 글을 가리지 않게 옆으로
+      if (way < 0 && up1 < tall + 20) way = 1;
       y = way < 0 ? up1 : u.y + tall + 5; }
     used.push({ x, y, w: wide1, h: tall }); e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
   }

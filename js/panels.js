@@ -6,10 +6,11 @@ import { isGrand } from './next.js';
 import { ease } from './ease.js';
 import { held, LORE } from './creel.js';
 import { thing } from './draw_odd.js';
-import { lureOn } from './lures.js';
+import { lureName, lureOn } from './lures.js';
 import { LANGS, lang, onLang, setLang, sweep, t } from './lang.js';
 import * as sound from './sound.js';
-import { utter } from './voice.js';
+import { fetchVoice, utter } from './voice.js';
+import { TONGUE } from './tongue.js';
 import { ASKS, BAITS, DAYS, FISH, SEATS_MAX, TIPS } from './rules.js';
 import { has, hear, shown, swim, wide } from './art.js';
 import { wear } from './stage.js';
@@ -24,7 +25,7 @@ const tr = t, $ = (id) => document.getElementById(id), put = (id, s0) => { const
 const see = (id, on, how = 'block') => { const v = on ? how : 'none', e = $(id); if (e.style.display !== v) e.style.display = v; };
 const DARK = '#2b2622';   // 아직 모르는 것은 그림자만
 const USE = { worm: '파기', berry: '흔들기', fly: '잡기', shop: '들르기', dive: '잠수', trap: '통발', npc: '말 걸기', shoe: '줍기', dock: '낚시',
-  clue: '살펴보기', bowl: '떡밥', man: '말 걸기', kin: '말 걸기', catch: '줍기', stall: '들르기', shore: '낚시' };
+  clue: '살펴보기', bowl: '떡밥', man: '말 걸기', kin: '말 걸기', catch: '줍기', stall: '들르기', shore: '낚시', lamp: '켜기', mate: '짝!' };
 const KNEAD = { pour: '물 붓기', knead: '누르기' };
 
 // 말하는 이의 얼굴과 상점 물건의 그림
@@ -154,7 +155,9 @@ export function makePanels() {
       const e = $('buy' + i), s = `${o.name}\n${o.state ? o.state : o.done ? '샀다' : o.price ? o.price + '냥' : o.kind === 'tip' ? '공짜' : ''}\n${o.line}`;
       if (e.dataset.s !== s + lang()) { e.dataset.s = s + lang(); const [a, b, c] = s.split('\n'); e.replaceChildren(...[['b', a], ['i', b], ['span',
         c]].filter((q) => q[1]).map(([t, v]) => { const d = document.createElement(t); d.textContent = tr(v); return d; }));
-      e.prepend(icon(o.kind === 'bait' || o.kind === 'mix' ? BAIT[o.i] : GOODS[o.id === 'tip' ? 'tip1' : o.id || o.kind])); }
+      const at = M.kind === 'trip' && M.to;
+        e.prepend(icon(o.kind === 'bait' || o.kind === 'mix' ? (at && o.i < 3 ? lureName(at,
+          o.i) : BAIT[o.i]) : GOODS[o.id === 'tip' ? 'tip1' : o.id || o.kind])); }
       e.classList.toggle('leave', e === door); e.classList.toggle('pick', i === M.shop.sel); e.classList.toggle('in', !!o.on);
       e.classList.toggle('dim', !!(o.done || o.off || o.price > bag.money));
     });
@@ -178,10 +181,9 @@ export function makePanels() {
         still = night && (M.sub === 'climb' || M.sub === 'stare');
       const under = () => `잡은 물고기 ${M.got.length} · 깊이 ${Math.round(M.y / 40)}m`;
       const more = () => `${S.bag.feed ? ` · 떡밥 ${S.bag.feed.n}` : ''}${S.bag.cake ? ` · 깻묵 ${S.bag.cake}` : ''}`;
+      const chores = () => `미끼 ${M.baits.reduce((a, n) => a + n, 0)}개 · 등불 ${M.lit()}/4${M.clean < 1 ? ` · 쓰레기 ${4 - M.left()}/4` : ''}`;
       const townly = () => M.duo
-        ? `${hourWord(M)} · ${M.to.name}\n쓰레기 ${Math.round(M.clean * 4)}/4 · 떡밥 ${M.batter}/8` :
-         `${M.to.name} · ${S.bag.money}냥${M.junk ? ` · 쓰레기 ${M.junk}` : ''}${more()}\n미끼 ${
-        M.baits.reduce((a, n) => a + n, 0)}개 · ${M.to.bait} ${M.baits[1]}개`;
+        ? `${hourWord(M)} · ${M.to.name} · ${S.bag.money}냥\n${chores()}` : `${M.to.name} · ${S.bag.money}냥${more()}\n${chores()}`;
       put('hud', !play || store || deep || M.calm || M.taste ? '' : dive ? under() : town ? townly()
         : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
         S.bag.bottles}` : ''}${M.baits[3] ? ` · 팥알 ${M.baits[3]}` : ''}${S.bag.feed ? ` · 떡밥 ${S.bag.feed.n}` : ''}${S.bag.cake ? ` · 깻묵 ${
@@ -193,7 +195,9 @@ export function makePanels() {
       see('talk', talk, 'flex'); if (talk) { const l = M.talk.lines[M.talk.i], two = Array.isArray(l); put('who', two ? l[0] : M.talk.who);
         const far = two && l[3] && l[2], own = far && lang() !== 'ko' && l[3].startsWith(lang());   // 그곳 말이 내가 고른 말이면 한 번만 보여 준다
         put('said', own ? l[2] : two ? l[1] : l); see('local', far && !own); if (far && !own) { put('local', l[2]); $('local').lang = l[3]; }
-        speak(two ? l[0] : M.talk.who, M.to); utter(far, M.to?.id); } else utter('');
+        speak(two ? l[0] : M.talk.who, M.to); utter(far, M.to?.id); } else if (night && M.place) { const s = S.cap?.text, T = TONGUE[M.place.id];
+            // 밤에 다가온 이의 말
+          for (const q of [T.good, T.home]) if (s?.startsWith(`"${q}"`)) utter(q, M.place.id); } else { utter(''); if (town) fetchVoice(M.to.id); }
       see('shop', store, 'flex'); if (store) shop(M, S.bag);
       const chart = store && trip && !M.stab && !M.shop.items()[M.shop.sel].off;
       const may = play && !still && !store && M.sub !== 'part' && M.sub !== 'pass' && !M.still && (!deep || M.talk);
@@ -202,8 +206,7 @@ export function makePanels() {
       const nightly = () => (M.over ? '계속' : night && M.watching() ? '…' : idle
         ? ['던지기', '담기', '보내 주기'][M.holds?.() || 0] : fight ? '감기' : (night && NOW[M.sub]) || '…');
       const where = () => (M.shop.items()[M.shop.sel].kind === 'home' ? '가기' : '핀 꽂기'),
-        work = () => (M.dough ? KNEAD[M.dough.phase] : M.dig ? '찌르기' : M.near ? (M.duo && { bowl: '반죽!',
-          mate: '짝!' }[M.near.type]) || USE[M.near.type] : '…');
+        work = () => (M.dough ? KNEAD[M.dough.phase] : M.dig ? '찌르기' : M.near ? USE[M.near.type] : '…');
       if (play) put('a', chart ? where() : talk ? '다음' : dive ? '떠오르기' : !day ? nightly() : work());
       $('a').dataset.pad = fight || M?.sub === 'revive' ? '오른쪽 스틱' : 'A'; $('a').classList.toggle('now', night && M.sub === 'bite');
       const rope = day && !talk && !store && M.near?.type === 'trap' && M.ready();
@@ -222,7 +225,7 @@ export function makePanels() {
       if (idle) {
         const say = M.water(), heard = say && S.cap?.left > 0 && S.cap.text.startsWith(say.split('.')[0]), wet = heard ? '' : say;
             // 위에서 말하는 동안은 여기서 또 말하지 않는다
-        put('baitLine', wet || M.tease?.() || M.bait(M.pick).line); $('baitLine').classList.toggle('sign', !!wet); lureOn($('bait1'), M.place);
+        put('baitLine', wet || M.tease?.() || M.bait(M.pick).line); $('baitLine').classList.toggle('sign', !!wet); lureOn($('baits'), M.place);
         BAITS.forEach((b, i) => { put('bait' + i, M.duo ? M.bait(i).name : `${M.bait(i).name}\n${M.baits[i]}개`);
           $('bait' + i).classList.toggle('pick', i === M.pick);
           $('bait' + i).disabled = !M.baits[i]; });

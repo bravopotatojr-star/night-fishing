@@ -81,9 +81,10 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
 #baitLine{font-size:14px;color:#e6dcc4;margin-bottom:6px;text-shadow:0 1px 2px #000,0 0 5px #000}
 #baits button{width:74px;height:60px;padding:0;margin-right:4px;font-size:14px;line-height:1.13;white-space:pre-line;vertical-align:bottom}
 .drawn #baits button{height:82px;padding-top:32px;background:var(--worm) center 14px/42px auto no-repeat,var(--plank) center/100% 100% no-repeat}
-.drawn #baits #bait1{background:var(--lure,var(--berry)) center 8px/auto 25px no-repeat,var(--plank) center/100% 100% no-repeat}
+.drawn #baits[style*="--lure0"] #bait0{background:var(--lure0) center 8px/auto 25px no-repeat,var(--plank) center/100% 100% no-repeat}
+.drawn #baits #bait1{background:var(--lure1,var(--berry)) center 8px/auto 25px no-repeat,var(--plank) center/100% 100% no-repeat}
 .drawn #baits #bait3{background:var(--redbean) center 9px/auto 23px no-repeat,var(--plank) center/100% 100% no-repeat}
-.drawn #baits #bait2{background:var(--firefly) center 8px/auto 25px no-repeat,var(--plank) center/100% 100% no-repeat}
+.drawn #baits #bait2{background:var(--lure2,var(--firefly)) center 8px/auto 25px no-repeat,var(--plank) center/100% 100% no-repeat}
 #baits button.pick{box-shadow:0 0 0 3px #ffcf66,0 0 14px rgba(255,190,80,.6)}
 #baits button:disabled{opacity:.45}
 #talk{position:fixed;left:50%;transform:translateX(-50%);width:min(600px,calc(100% - 24px));box-sizing:border-box;top:92px;padding:16px 20px;
@@ -277,7 +278,7 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   #msg{left:232px;right:96px;font-size:15px;line-height:1.35}}
 /* 물 위의 낌새는 미끼 칸 바로 위에 적는다 */
 /* 물고기를 담거나 보내고 나면 미끼 칸이 바로 떠오른다 */
-#baits{animation:baitUp .32s ease-out}@keyframes baitUp{from{opacity:0;transform:translateY(26px)}60%{opacity:1;transform:translateY(-5px)}}
+#baits{animation:baitUp .32s ease-out}@keyframes baitUp{from{opacity:0;transform:translateY(16px)}60%{opacity:1;transform:translateY(-5px)}}
 #baitLine.sign{color:#ffe08a;font-size:15px;font-weight:bold}
 /* 함께 하기: 집 안 주소를 적어 둔 기기에서만 첫 화면에 단추가 나온다 */
 #panel #duoBtn{height:54px;min-width:190px;font-size:19px;color:#cfe9ff}
@@ -323,3 +324,7 @@ button.focus,.drawn button.focus{box-shadow:0 0 0 3px #ffcf66,0 0 18px rgba(255,
   #menuBox h2,#menuTip,#menuTally,#menu_go{grid-column:1/3}
   #menuTally{font-size:15px;line-height:1.3}
   #menuBox button{min-height:46px;font-size:17px}}
+#menuPaper{display:none;grid-column:1/3;order:-1;margin:0;max-height:62vh;overflow:auto;
+  white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 inherit;font-family:inherit;color:#e8dcc0;
+  background:rgba(10,14,24,.8);border-radius:10px;padding:10px 12px;user-select:text}
+#menuBox.thanks #menuPaper{display:block}#menuBox.thanks #menuHead,#menuBox.thanks #menuTally{display:none}

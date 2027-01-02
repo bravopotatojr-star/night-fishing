@@ -10,7 +10,8 @@ import { mist, vignette } from './scene.js';
 import { box, circ, ease, fade, oval, seedy, slab, text } from './shapes.js';
 import { LOCAL, wear } from './stage.js';
 
-const WIDE = 1500, SHOP = 180, NAMES = { man: '말 걸기', kin: '말 걸기', catch: '미끼 줍기', stall: '가게', bowl: '떡밥 만들기', shore: '낚시하러 가기' };
+const WIDE = 1500, SHOP = 180, NAMES = { man: '말 걸기', kin: '말 걸기', catch: '미끼 줍기', stall: '가게', bowl: '떡밥 만들기', shore: '낚시하러 가기', lamp: '등불 켜기',
+  mate: '손뼉 마주치기' };
 // 그림의 자리. 물가 그림(860)은 안쪽 길 그림의 0.70부터 겹친다. U는 그림 한 점이 걸음 몇인가, SOLE은 그림에서 발 딛는 높이
 const PIC = [1462, 506], FROM = 602, U = WIDE / PIC[0], SOLE = 0.86 * PIC[1];
 // 곳마다: join 이음새 앞 물건의 [자리, 키], lamps 길의 등불 [자리, 키, 그림], spots 그림 속 불빛 [x, y, 크기](그림의 점), front 앞 어둠에 선 것 [자리, 그림, 키],
@@ -72,13 +73,16 @@ export function drawVillage(g, S, w, h, time, fx) {
   for (const [x, y, r] of set.spots) { const [a, b] = at(x, y); if (a > -r * 2 * s && a < w + r * 2 * s) orb(g, a, b, r * s, r * s, '255,190,104',
     (0.2 + 0.22 * dark) * (1 + Math.sin(time * 5 + x) * 0.04)); }
   tidy(g, w, X, Y, c, time, set, neat, 0);
-  for (const [x, size, n] of set.lamps) if (on(X(x))) lamp(g, X(x), Y(-10), size * c, n, ease((M.x - x + 330) / 190), time, c, x);
+  M.things.filter((o) => o.type === 'lamp').forEach((o, i) => { const [, size, n] = set.lamps[i > 2 ? 1 : 0];
+    o.glow = Math.min(1, (o.glow || 0) + (o.left ? 0 : 0.05));   // 사람이 켜는 등불
+    if (on(X(o.x))) lamp(g, X(o.x), Y(-10), size * c, n, ease(o.glow), time, c, o.x); });
   for (const o of M.things) if (on(X(o.x))) thing(g, o, X(o.x), Y, c, p, set, M, S, time);
   M.mates?.(g, X, Y, c, time);
   orb(g, me, Y(-34), 104 * c, 92 * c, '255,190,112', 0.16 + 0.26 * dark);   // 내가 든 불빛
   doll(g, 'hero', me, Y(5 - (M.clap > 0 ? Math.sin(M.clap / 0.7 * Math.PI) * 13 : 0)), 68 * c, { breathe: time, wear: wear(M.to,
     'me'), dir: M.dir, walk: M.moving ? { beat: 0.36, pace: DAY.speed * c,
     sum: M.walk } : null });
+  if (M.errand === 1) put(g, 'basket', me - M.dir * 17 * c, Y(-14 + Math.sin(M.walk * 9) * 1.2), 21 * c);   // 맡은 물건
   set.stir?.(g, at, s, time, 1); tidy(g, w, X, Y, c, time, set, neat, 1);
   front(g, w, h, gy, c, cam, time, set);
   if (fx) { events(S, fx); fx.draw(g, X, Y, c); }
@@ -138,7 +142,8 @@ function lamp(g, x, y, size, n, lit, time, c, seed) {   // 다가가면 켜지�
     orb(g, x, y + 2 * c, 80 * c * f, 13 * c, '255,200,120', 0.45 * lit); }
   put(g, n, x, y + 2 * c, size); if (lit > 0) orb(g, x, y - size * 0.42, size * 0.7 * f, size * 0.7 * f, '255,222,150', 0.7 * lit);
 }
-const height = (o, set) => ({ man: set.tall[0] + 20, kin: set.tall[1] + 20, catch: 62, stall: SHOP + 14, bowl: 74, shore: 100 })[o.type] || 96;
+const height = (o, set) => ({ man: set.tall[0] + 20, kin: set.tall[1] + 20, catch: 62, stall: SHOP + 14,
+  bowl: 74, shore: 100, lamp: 66, mate: 92 })[o.type] || 96;
 function thing(g, o, x, Y, c, p, set, M, S, time) {
   if (o.type === 'catch') { if (!o.left) return; const n = `${p}_catch`, a = 0.5 + 0.5 * Math.sin(time * 3 + o.x);
     orb(g, x, Y(-16), 46 * c, 34 * c, '255,226,150', 0.22 + 0.16 * a); oval(g, x, Y(2), 20 * c, 4 * c, 'rgba(0,0,0,.42)');

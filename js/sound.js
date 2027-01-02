@@ -10,7 +10,7 @@ const buf = {}, FILES = { lake: 'assets/lake.mp3', steps: 'assets/wet_steps.mp3'
   rise: 'assets/rise.mp3', click: 'assets/click.mp3', whisper: 'assets/whisper.mp3', breath: 'assets/breath.mp3', crawl: 'assets/crawl.mp3' };
 
 try { on = localStorage.getItem(NAME) !== '0'; } catch { /* 저장을 못 하면 늘 켜진 채로 시작한다 */ }
-export const isOn = () => on;
+export const isOn = () => on, mouth = () => (on && ctx?.state === 'running' ? ctx : null);   // mouth: 사람의 목소리는 다른 소리를 낮추는 문을 거치지 않는다
 export function flip() {
   on = !on; try { localStorage.setItem(NAME, on ? '1' : '0'); } catch { /* 이번에만 바뀐다 */ }
   if (gate) gate.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.03);
@@ -28,6 +28,12 @@ function loud() {
   const a = new Audio(URL.createObjectURL(new Blob([v], { type: 'audio/wav' }))); a.loop = true; a.playsInline = true; a.play().catch(() => {});
   document.addEventListener('visibilitychange', () => { if (document.hidden) a.pause(); else a.play().catch(() => {}); });
 }
+function roof() {   // 지붕: 작은 소리는 그대로 두고, 한꺼번에 겹쳐 커지면 둥글게 눌러 -1dB를 넘지 않는다
+  const g = ctx.createGain(), w = ctx.createWaveShaper(), n = 4097, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = (i / (n - 1) * 2 - 1) * 4, a = Math.abs(x);
+    c[i] = Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.28 * Math.tanh((a - 0.6) / 0.28)); }
+  g.gain.value = 0.25; w.curve = c; g.connect(w).connect(ctx.destination); return g;
+}
 export function setup(muted) {
   if (muted) return;
   window.AudioUnlock.install({
@@ -35,8 +41,8 @@ export function setup(muted) {
     create: () => {
       try { loud(); } catch { /* 못 알려도 소리는 낸다 */ }
       ctx = new (window.AudioContext || window.webkitAudioContext)(); wire = heavy = lake = null; quiet = 0;
-      gate = ctx.createGain(); gate.gain.value = on ? 1 : 0; gate.connect(ctx.destination);
-      out = ctx.createDynamicsCompressor(); out.connect(gate); music.start(ctx, gate); nature.start(ctx, out);
+      gate = ctx.createGain(); gate.gain.value = on ? 1 : 0; gate.connect(roof());
+      out = ctx.createDynamicsCompressor(); out.connect(gate); music.start(ctx, gate); nature.start(ctx, out, gate);
       for (const [k, f] of Object.entries(FILES)) {
         fetch(f).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).then((b) => { buf[k] = b; if (k === 'lake') bed();
           if (k === 'click') split(b); });

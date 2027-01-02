@@ -1,0 +1,50 @@
+NIGHT FISHING - SOUND CREDITS / 밤낚시 - 소리를 나눠 준 사람들
+
+Every recording below was modified for this game: trimmed, filtered, denoised, levelled, mixed or looped, and converted to MP3.
+아래 녹음은 모두 이 게임에 맞게 고쳐 썼습니다: 잘라 내고, 거르고, 잡음을 깎고, 크기를 맞추고, 섞거나 이어 붙여 MP3로 바꿈.
+
+Licenses / 사용 조건
+  CC BY 4.0   https://creativecommons.org/licenses/by/4.0/
+  CC BY       Creative Commons Attribution. iNaturalist marks these "CC BY" without a version / 아이내추럴리스트에 판 번호 없이 "CC BY"로 적혀 있음
+              https://creativecommons.org/licenses/by/4.0/
+  CC0         https://creativecommons.org/publicdomain/zero/1.0/
+
+RAIN, WIND, THUNDER / 비, 바람, 천둥
+assets/rain.mp3     "Rain on leaves" (잎에 듣는 비) - Gravity Sound - CC BY 4.0
+                    https://commons.wikimedia.org/wiki/File:Rain_on_leaves_(Gravity_Sound).wav
+assets/puddle.mp3   "Rain on puddle" (웅덩이에 듣는 비) - Joseph SARDIN, BigSoundBank.com - CC0
+                    https://bigsoundbank.com/rain-on-puddle-s1290.html
+assets/breeze.mp3   "Forest: wind in the trees" (나무 위의 바람) - Joseph SARDIN, BigSoundBank.com - CC0
+                    https://bigsoundbank.com/forest-wind-in-the-trees-s0904.html
+assets/grass.mp3    "Wind in tall grass" (키 큰 풀밭의 바람) - Joseph SARDIN, BigSoundBank.com - CC0
+                    https://bigsoundbank.com/wind-in-tall-grass-s0908.html
+assets/gale.mp3     "Strong wind and trees 1" (폭풍 때 나무 바람) - Joseph SARDIN, BigSoundBank.com - CC0
+                    https://bigsoundbank.com/strong-wind-and-trees-1-s1450.html
+assets/thunder.mp3  "Thunder 8" (천둥) - Joseph SARDIN and Axeline T., BigSoundBank.com - CC0
+                    https://bigsoundbank.com/thunder-8-s3181.html
+
+EVENING BIRDS / 저녁 새 (assets/birds.mp3)
+Indian cuckoo, Cuculus micropterus (검은등뻐꾸기) - anonymous iNaturalist observer (이름 없이 공개) - CC0
+                    https://www.inaturalist.org/observations/241495332
+Tawny owl, Strix aluco (올빼미) - Richard Littauer - CC BY
+                    https://www.inaturalist.org/observations/109154756
+Little owl, Athene noctua (금눈쇠올빼미) - randomusername_ - CC BY
+                    https://www.inaturalist.org/observations/142908531
+Band-winged nightjar, Systellura longirostris (띠날개쏙독새) - Christoph Moning - CC BY
+                    https://www.inaturalist.org/observations/157665056
+Bush stone-curlew, Burhinus grallarius (덤불돌물떼새) - Richard Littauer - CC BY
+                    https://www.inaturalist.org/observations/394910729
+Common potoo, Nyctibius griseus (회색포투) - Richard Ranft / The British Library Board - CC BY 4.0
+                    https://commons.wikimedia.org/wiki/File:Common_Potoo_(Nyctibius_griseus)_(W1CDR0000523_BD1).ogg
+Great grey owl, Strix nebulosa (큰회색올빼미) - Gustav Haapalahti - CC BY 4.0
+                    https://commons.wikimedia.org/wiki/File:XC1086961_-_Great_Grey_Owl_-_Strix_nebulosa.ogg
+Black-legged kittiwake, Rissa tridactyla (세가락갈매기) - Jeff Ward - CC BY
+                    https://www.inaturalist.org/observations/29960459
+Chuck-will's-widow, Antrostomus carolinensis (척윌스위도) - kirk gardner - CC BY
+                    https://www.inaturalist.org/observations/41762855
+
+The Oriental scops owl, Eurasian scops owl and large-tailed nightjar are synthesized, not recordings.
+소쩍새, 유럽소쩍새, 큰꼬리쏙독새는 녹음이 아니라 만든 소리입니다.
+
+MUSIC AND OTHER SOUNDS / 음악과 다른 소리
+Made for this game. / 이 게임을 위해 만들었습니다.

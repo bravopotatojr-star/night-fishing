@@ -1,0 +1,23 @@
+// 마을의 부탁: 또 한 사람이 가게 주인에게 전해 달라는 것. what 물건, ask 부탁 [그곳 말, 뜻], ty 가게 주인의 인사 [그곳 말, 뜻]
+export const FAVOR = {
+  tumen: { what: '감자떡', ask: ['이 감자떡 우리 할마이한테 갖다 주겠슴둥?', '이 감자떡 우리 할머니한테 갖다 줄래요?'], ty: ['아이구, 우리 손주가 보냈슴둥? 고맙스꾸마.', '아이고, 우리 손주가 보냈어요? 고마워요.'] },
+  medi: { what: '말린 문어', ask: ['Πας το χταπόδι στο μαγαζί; Εγώ δεν αφήνω τον ήλιο μόνο του.', '이 문어 좀 가게에 갖다 줄래? 나는 해를 혼자 두고 못 가.'],
+    ty: ['Α, το χταπόδι! Να \'σαι καλά, παιδί μου.', '아, 문어 왔구나! 고맙다, 얘야.'] },
+  ness: { what: '털목도리', ask: ['Would ye take this scarf to the shop? He\'s aye cold.', '이 목도리 가게에 좀 갖다 줄래요? 주인이 늘 춥대요.'],
+    ty: ['A scarf! Och, she shouldnae have. Ta, pal.', '목도리네! 뭘 이런 걸 다. 고마워요.'] },
+  mekong: { what: '찹쌀밥', ask: ['เอาข้าวเหนียวนี่ไปให้ป้าที่เรือหน่อยนะ', '이 찹쌀밥 쪽배 아주머니한테 갖다 줄래요?'], ty: ['ข้าวเหนียวยังอุ่นอยู่เลย ขอบใจจ้ะ',
+    '찹쌀밥이 아직 따뜻하네. 고마워요.'] },
+  nile: { what: '찬물 한 병', ask: ['ممكن توصّل المية دي لعم الدكان؟', '이 물을 가게 아저씨한테 갖다 줄래요?'], ty: ['مية ساقعة! تسلم إيدك.', '시원한 물이네! 고마워요.'] },
+  titicaca: { what: '갈대배 장난감', ask: ['¿Le lleva este barquito de totora a la casera? Es para su nieto.', '이 갈대배 장난감을 가게 아주머니한테 갖다 줄래요? 손자 거예요.'],
+    ty: ['¡Ay, qué lindo el barquito! Dios se lo pague.', '어머, 배가 참 예쁘네! 고마워요.'] },
+  coral: { what: '큰 조개', ask: ['Take this shell up to the shop for me, would ya? My knees are shot.', '이 조개 좀 가게에 갖다 줄래? 내 무릎이 다 됐거든.'],
+    ty: ['Ah, the old fella\'s shell! Good on ya.', '아, 영감님 조개구나! 고맙다.'] },
+  amazon: { what: '카사바 빵', ask: ['Leva esse beiju pro moço da loja, meu bem? Ele esquece de comer.', '이 빵 좀 가게 주인한테 갖다 줄래? 먹는 걸 잊어버린다니까.'],
+    ty: ['Beiju da vovó! O papagaio já está de olho. Valeu!', '할머니 빵이네! 앵무새가 벌써 노려봐요. 고마워요!'] },
+  baikal: { what: '털장갑', ask: ['Отнесите дедушке варежки, пожалуйста! Он опять забыл.', '할아버지한테 이 장갑 좀 갖다 주세요! 또 두고 갔어요.'],
+    ty: ['Варежки! А я-то думаю, чего руки мёрзнут. Спасибо!', '장갑이구나! 어쩐지 손이 시리더라. 고맙다!'] },
+  bering: { what: '뜨거운 커피', ask: ['Run this coffee over to the shop, will ya? Before it freezes.', '이 커피 좀 가게에 갖다 줘. 얼기 전에.'],
+    ty: ['Coffee! You just saved a life, friend.', '커피네! 방금 사람 하나 살렸어요.'] },
+  missi: { what: '메기 튀김', ask: ['Carry this catfish plate to the shop for me, sugar? Don\'t you go eatin\' it.', '이 메기 튀김 좀 가게에 갖다 줄래요? 먹으면 안 돼요.'],
+    ty: ['Is that her catfish? Well, bless your heart!', '그 집 메기 튀김이잖아? 아이고, 고마워라!'] },
+};

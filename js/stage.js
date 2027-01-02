@@ -31,6 +31,7 @@ export function stageOf(M, w, h, time) {
     show: M.watching?.() ? M.scene : 0, dim: 1, out: false };
   P.tip = Math.max(w * 0.45, P.home + 44 * c); P.gy = P.water = P.wy; set.lay(P, M);
   P.rod ||= [P.tip + 32 * c, P.gy - 81 * c]; P.near ||= [P.tip + 46 * c, P.gy + 18 * c]; P.far ||= [w * 0.94, P.gy + 18 * c + h * 0.12];
+  if (!P.hole && !P.down) P.far = [P.far[0], P.far[1] + h * (tall ? 0.035 : 0.05)];   // 찌는 물가가 아니라 그 앞의 트인 물에 뜬다
   P.sway ??= Math.min(34 * c, (P.far[0] - P.near[0]) * 0.12); P.lamp ||= [P.tip, P.gy - 26 * c, 0.6];
   // 줄 끝의 자리: d는 남은 거리(0~1), side는 옆으로 끄는 정도
   P.end = (d, side = 0) => [mix(P.near[0], P.far[0], d) + side * P.sway * (P.down ? 0.3 + d * 0.7 : 1), mix(P.near[1], P.far[1], d)];

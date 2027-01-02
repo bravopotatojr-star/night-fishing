@@ -1,7 +1,7 @@
 // 물 건너의 친구: 작은 선착장, 등불과 물에 비친 빛, 건너가는 물고기, 도와주는 불빛. 새 그림 없이 있는 조각으로 그린다
 import { DUO } from './duo.js';
 import { WALK } from './duo_town.js';
-import { DAY } from './rules.js';
+import { DAY, FIGHT } from './rules.js';
 import { doll } from './doll.js';
 import { wear } from './stage.js';
 import { afloat, bank, lapping } from './draw_world.js';
@@ -43,6 +43,10 @@ export function drawDuo(g, P, M, D, time, fx) {
     x = mix(right, tall ? side : Math.min(side, w - 110 - step * 2 - 18 * c), ease(D.wide)), under = P.water + 34 * k,
     mine = [P.near[0], Math.max(P.near[1], P.water + 12 * k)], lit = D.call && D.call.t < 2.6 ? Math.min(1, D.call.t * 4, 2.6 - D.call.t) : 0;
   const crew = D.crew.filter((q) => !q.town).sort((a, b) => b.slot - a.slot);
+  // 내 찌는 친구들이 선 데가 아니라, 그 앞의 트인 물에 떨어진다. 친구가 오는 동안 천천히 비켜 난다
+  if (!P.hole && !P.down) { const u = ease(Math.max(0, ...D.crew.map((q) => (q.town ? 0 : q.come))) / 1.6), [nx, ny] = P.near, d = FIGHT.startDist,
+    to = tall ? [Math.max(nx + 30 * c, w * 0.6), P.water + h * 0.075] : [Math.max(nx + 46 * c, x - 168 * c), P.water + Math.min(66 * c, (h - P.water) * 0.42)];
+    P.far = [mix(P.far[0], nx + (to[0] - nx) / d, u), mix(P.far[1], ny + (to[1] - ny) / d, u)]; }
   D.me = [P.lamp[0], P.lamp[1] - 40 * k]; D.box = null; const S = { g, P, c, y, deck, under, time, lit, many: crew.length > 1, lines: D.lines };
   for (const q of D.crew) if (q.town) q.at = [64 * c, h * 0.3];   // 아직 마을에 있는 친구의 말은 왼쪽에 뜬다
   for (const Q of crew) { place(S, Q, x + Q.slot * step); light(S, Q);   // D.box: 단추가 가리면 안 되는 친구들의 자리 (시험이 본다)
