@@ -22,7 +22,8 @@ export function small(bag, place) {
   const f = place.fish.find((q) => !isGrand(q, bag.fish[q.id])), far = (q) => (bag.fish[q.id][1] - q.cm[0]) / (q.cm[1] - q.cm[0]);
   if (!f) {   // 모두 큰 놈까지 만났으면 금빛으로 못 낚은 하나(쉬운 큰 것부터), 그다음은 끝까지 가장 먼 기록 하나
     const g = [...place.fish].sort((a, b) => b.size - a.size).find((q) => !bag.fish[q.id][2]); if (g) return `${g.name}, 금빛으로는 아직이다. 당길 때마다 손을 떼 보자.`;
-    const q = [...place.fish].sort((a, b) => far(a) - far(b))[0]; return far(q) < 0.97 ? `${q.name} ${bag.fish[q.id][1]}cm. 이 물에는 ${q.cm[1]}cm까지 산다.` : ''; }
+    const q = [...place.fish].sort((a, b) => far(a) - far(b))[0]; return far(q) < 0.97 ? `${q.name} ${bag.fish[q.id][1]}cm. 이 물에는 ${q.cm[1]}cm까지 산다.`
+      : '기록이 다 찼다. 그래도 하루에 한 번, 책에 없는 크기가 온다.'; }
   return f ? `${f.name}, 아직 작은 것만 만났다. ${grandOf(f)}cm부터 큰 놈이다.` : ''; }
 // 오늘 밤의 물: 날마다 갈 수 있는 물 한 곳에서 물고기 하나가 크게 든다. 진짜 날짜로 정해져 누구에게나 같다
 const roll = (a, b) => { let h = (a * 2654435761 + b * 40503) >>> 0; h = ((h ^ (h >>> 15)) * 2246822519) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
@@ -36,13 +37,15 @@ export function mineOf(places, night, world) {
   if (world.mine?.[0] !== night) { const all = places.filter((p) => world.lost?.[p.id]), l = all.length > 1 ? all.filter((p) => p.id !== world.was) : all,
     p = l[night % l.length]; world.mine = p ? [night, p.id, world.lost[p.id][0]] : [night]; }
   const p = places.find((q) => q.id === world.mine[1]), fish = p?.fish.find((f) => f.id === world.mine[2]), o = p && world.lost?.[p.id];
-  return fish ? { place: p, fish, cm: o?.[0] === fish.id ? o[1] : 0 } : null;   // 낚고 나면 cm이 0이다
+  return fish ? { place: p, fish, cm: o?.[0] === fish.id ? o[1] : 0, saw: !!o?.[2] } : null;   // 낚고 나면 cm이 0이다
 }
-export const tideLine = (T, mate = '') => (T.cm ? `오늘 밤 ${T.place.name}: 지난번에 놓친 ${T.fish.name} ${T.cm}cm.`
+export const tideLine = (T, mate = '') => (T.cm && T.saw
+  ? `오늘 밤 ${T.place.name}: 배 밑을 지나간 ${T.fish.name} ${T.cm}cm.`
+  : T.cm ? `오늘 밤 ${T.place.name}: 지난번에 놓친 ${T.fish.name} ${T.cm}cm.`
   : `오늘 밤 ${T.place.name}: ${T.fish.name}, 큰 놈이 든다.`) + (mate || '');
 // 내가 놓친 가장 큰 놈은 그 물에 그대로 있다
 export function missed(world, p) { const o = p && world?.lost?.[p.id], f = o && p.fish.find((q) => q.id === o[0]);
-  return f ? `${p.name}에서 놓친 ${f.name} ${o[1]}cm가 아직 거기 있다.` : ''; }
+  return f ? o[2] ? `${p.name}에서 배 밑을 지나간 ${f.name} ${o[1]}cm가 아직 거기 있다.` : `${p.name}에서 놓친 ${f.name} ${o[1]}cm가 아직 거기 있다.` : ''; }
 // 누가 찾던 것이 내 가방에 있다
 export function owing(bag, id = owed(bag)) { if (!id) return ''; const o = oddOf(GIVE[id].item).name;
   return GIVE[id].where ? `${GIVE[id].where}에 이것을 찾던 이가 있다: ${o}.`

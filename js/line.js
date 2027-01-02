@@ -323,7 +323,7 @@ function events(S, fx, { x, y, k, rx, ry, wy, R, w, h, at }) {
         fx.fly = { t: 0, x, y, big, id: e.id, size: e.size,
         cm: e.cm || 0, lay: e.lay, freed: e.freed, gold: e.newGold ? 1 : e.gold ? 0.5 : 0 };
       const side = [e.newGold ? Math.min(rx + 170 * k, w - 84) : Math.min(rx + 84 * k, w - 52), Math.max(wy - 60 * k,
-        h > w ? 290 : h > 480 ? 214 : h * 0.43)];
+        h > w ? 290 : h > 480 ? 214 : h * (e.newGold ? 0.56 : 0.43))];
           // 물고기를 가리지 않는 옆자리
       if (e.kg && e.id !== 'juin') fx.word(...side, e.newGold ? `금빛! +${e.kg}칸` : `+${e.kg}칸`, e.gold ? '#ffc24a' : '#ffe27a', e.newGold ? 26 : 22,
         e.newGold ? 0.3 : 0.8);

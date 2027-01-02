@@ -1,6 +1,7 @@
 // 화면의 흐름(첫 화면, 낮, 밤, 사전, 끝)과 공통 상태. 놀이는 day.js와 night.js에 있다
 import { nightNo } from './moon.js';
 import { FRIEND, friendOf } from './ghosts.js';
+import { FEAST, feast, soon } from './almanac.js';
 import { after, hintOf, mineOf, missed, owing, tideLine, tideOf } from './next.js';
 import { ASKS, DAYS, FEEL, FIRST, FISH, MIN_TEXT_MS, MS_PER_CHAR, NIGHT, PANEL_LOCK, SHAKE_SEC, SHOP, STARTS } from './rules.js';
 import { rng } from './rng.js';
@@ -56,8 +57,9 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
       bag.fish[id] = n ? [o[0] + 1, Math.max(o[1], cm), n] : [o[0] + 1, Math.max(o[1], cm)];
       const L = saved.world?.lost, w = place && L?.[place.id]; if (w && w[0] === id && cm >= w[1]) delete L[place.id]; keep(); },
     topped() { saved.world.top = nightNo(); },
-    lost(id, cm) { const L = place && saved.world && (saved.world.lost ||= {}); if (L && place.fish.some((f) => f.id === id) && !(L[place.id]?.[1] >= cm)) {
-      L[place.id] = [id, cm]; keep(); } },
+    lost(id, cm, saw) { const L = place && saved.world && (saved.world.lost ||= {});
+      if (L && place.fish.some((f) => f.id === id) && !(L[place.id]?.[1] >= cm)) {
+      L[place.id] = saw ? [id, cm, 1] : [id, cm]; keep(); } },
     next: night, end, home: title,
     tasted(how) {   // 첫 줄에서 고른 것이 그날 밤까지 남는다
       const sat = how === 'land'; saved.tasted = true; bag.follow = sat && 'first'; bag.gift = !sat; keep();
@@ -104,12 +106,14 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     let gave = false;
     if (!baits) { baits = [...S.M.baits]; bell = bag.bell;   // 첫 밤을 미끼 한둘로 맞아 배울 새도 없이 지는 일은 없게 한다
       const few = place || S.day ? 0 : FIRST.least - baits.reduce((a, b) => a + b, 0); if (few > 0) { baits[0] += few; gave = true; } }
+    const day1 = place && feast(); if (day1) { (saved.world.cal ||= {})[day1] = nightNo(); if (day1 === 'long' && !S.tries) baits[3] += 3; }   // 달력의 밤
     if (place) bag.feed = { mix: [...TRIP.mix], n: TRIP.lumps + extra };
     bag.bell = bell;   // 다시 할 때 쓴 방울도 돌려준다
     S.fx.length = 0;
     S.M = makeNight({ rand: dice(), io, day: S.day, bag, baits, dark: dark(), place, seen: !!(place && saved.world?.done[place.id]), tries: S.tries,
       stamps: Object.keys(saved.world?.done || {}).length, kept: S.tries ? S.kept : 0, ...(place && tide().place === place ? { tide: tide().fish.id,
-        friend: tide().friend, hunt: !!tide().cm, top: saved.world.top !== nightNo() } : {}), lost: place && saved.world?.lost?.[place.id] });
+        friend: tide().friend, hunt: !!tide().cm } : {}), feast: day1 || '',
+      top: !!place && (!!day1 || tide().place === place) && saved.world.top !== nightNo(), lost: place && saved.world?.lost?.[place.id] });
     S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear(); if (gave) io.say('상점 아저씨가 지렁이를 조금 챙겨 주었다.');
   }
   function end(how, line) {
@@ -139,7 +143,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     saved.world ||= { done: {} }; if (saved.world.lord === undefined) saved.world.lord = bag.story.lord || null; place = null; baits = null;
     Object.assign(bag, { set: null, follow: false, cake: 0, suit: false }); S.day = DAYS.length - 1; S.at = STARTS.at(-1).id;
     S.fx.length = 0; S.M = makeTrip({ io, world: saved.world, first: !saved.world.vowed, wet: bag.story.lord === 'took',
-      seen: (id) => bag.fish[id], bag, tide: tide(), dark: dark(), from });
+      seen: (id) => bag.fish[id], bag, tide: tide(), dark: dark(), from, feast: FEAST[feast()]?.[1], soon: soon() });
     S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear();
   }
   // 여행에서 간직한 물고기는 상점 아저씨가 사고, 그 돈으로 다음 물의 떡밥을 저절로 더 싼다
@@ -186,6 +190,8 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     if (!roam() || due()) return '';
     const p = PLACES.find((q) => q.id === saved.world?.was), h = p && hintOf(saved, p);
     if (S.stampsAll() && !saved.world.last) return '찍은 적 없는 점이 하나 젖어 있다. 처음 그 호수다.';
+    const c = feast();
+    if (c) return `오늘 밤: ${FEAST[c][0]}. 한 해에 며칠 오지 않는 밤이다. 달력의 밤 ${Object.keys(saved.world?.cal || {}).length}/${Object.keys(FEAST).length}`;
     const T = tide(), m = !T.cm && missed(saved.world, p);
       return m || (T.cm ? tideLine(T, T.friend && ' ' + FRIEND[T.friend].there) : '') || (h ? `지난번 물: ${p.name}. 아직 모르는 것: ${h}` : owing(saved)
       || tideLine(T, T.friend && ' ' + FRIEND[T.friend].there));

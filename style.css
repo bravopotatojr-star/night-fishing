@@ -269,3 +269,10 @@ body[data-by=pad] #a::after{max-width:62px;margin:0 auto;line-height:1.15;letter
   #msg{left:232px;right:96px;font-size:15px;line-height:1.35}}
 /* 물 위의 낌새는 미끼 칸 바로 위에 적는다 */
 #baitLine.sign{color:#ffe08a;font-size:15px;font-weight:bold}
+/* 함께 하기: 집 안 주소를 적어 둔 기기에서만 첫 화면에 단추가 나온다 */
+#panel #duoBtn{height:50px;min-width:190px;font-size:18px;color:#cfe9ff}
+#fitBox label{align-self:center;justify-self:end;font-size:16px;color:#ffe3b8}
+#homeAt{min-width:0;height:48px;box-sizing:border-box;padding:0 4px;font:inherit;font-size:17px;text-align:center;
+  color:#2b2118;background:#efe6cf;border:2px solid #17110c;border-radius:9px}
+@media (max-height:480px){#panel #duoBtn{position:fixed;top:calc(8px + env(safe-area-inset-top));right:92px;height:46px;min-width:120px;
+  padding:0 14px;font-size:16px}}

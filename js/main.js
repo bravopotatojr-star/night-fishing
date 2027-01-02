@@ -6,6 +6,7 @@ import { hook } from './hook.js';
 import { listen } from './input.js';
 import { hum, rumble, tryBuzz } from './buzz.js';
 import * as sound from './sound.js';
+import { makeHome } from './home.js';
 import { wakeVoice } from './voice.js';
 import { firstLang, missing, setLang, t } from './lang.js';
 import { makeCoach } from './coach.js';
@@ -30,6 +31,7 @@ const water = () => (S.phase === 'play' && S.M.kind === 'night' && !S.M.over ? S
   hand = makeEase({ press: game.press, sub: water, playing: () => S.phase === 'play',
     tryBuzz, test: test && q.get('rest') !== '1' });
 // 집 안 서버가 표시를 끼운 판에서만 함께 하기를 불러온다 (docs/multi/RESEARCH.md)
+const home = makeHome({ title: () => S.phase === 'title' && S.lock <= 0 });
 let duo = null; if (document.querySelector('meta[name="duo"]')) import('./duo_ui.js').then((m) => { duo = m.makeTogether({ game }); });
 const poll = listen({
   paint: panels.turn, quiet: panels.hush,
@@ -70,7 +72,7 @@ function frame(t) {
   const rests = hand.rests(dt) || resting(); duo?.step(dt * speed, rests);
   if (!rests && !duo?.writing()) { coach.step(S, dt); for (let i = 0; i < speed; i++) game.tick(dt); }
   view.draw(S, dt);
-  panels.show(S); duo?.show();
+  panels.show(S); duo?.show(); home.show();
   if (S.phase === 'play' && S.M.hum) hum(S.M.hum());
   sound.mood(mood(), hush());
   const M = S.M, where = S.phase !== 'play' ? '' : M.kind === 'night' ? M.place?.id || 'night' : M.kind === 'day' ? 'day' : M.sub === 'arrive' ? M.to.id : '';

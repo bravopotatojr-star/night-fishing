@@ -6,7 +6,7 @@ export { score } from './music.js';
 export { wild } from './nature.js';
 const NAME = 'night-fishing-sound';
 let on = true, gate = null, ctx = null, out = null, heavy = null, lake = null, quiet = 0;
-const buf = {}, FILES = { lake: 'assets/lake.mp3', steps: 'assets/wet_steps.mp3', step: 'assets/step.wav', splash: 'assets/splash.mp3',
+const buf = {}, FILES = { lake: 'assets/lake.mp3', steps: 'assets/wet_steps.mp3', step: 'assets/step.mp3', splash: 'assets/splash.mp3',
   rise: 'assets/rise.mp3', click: 'assets/click.wav', whisper: 'assets/whisper.mp3', breath: 'assets/breath.mp3', crawl: 'assets/crawl.mp3' };
 
 try { on = localStorage.getItem(NAME) !== '0'; } catch { /* 저장을 못 하면 늘 켜진 채로 시작한다 */ }

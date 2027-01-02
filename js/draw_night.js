@@ -48,6 +48,11 @@ export function drawNight(g, S, w, h, time, fx) {
     fish(g, 'juin', w * 1.1 - M.freed / 7 * (w * 1.15 + 330 * k), wy + 124 * k, 52 * k, false, time * 3);
     if (M.young) fish(g, 'juin', w * 1.1 - 100 * k - M.freed / 7 * (w * 1.15 + 330 * k), wy + 112 * k, 20 * k, false, time * 4); g.restore();
   }
+  if (M.pass && M.pass.t < 4) {   // 밤 끝에 배 밑을 지나가는 그림자. 달빛이 등을 따라 흐른다
+    const q = M.pass, t = q.t / 4, r = Math.max(30, q.size * 2) * k, x = w * 1.1 - t * (w * 1.2 + r * 5), y = wy + 108 * k; g.save(); g.beginPath();
+      g.rect(-20, wy + 20 * k, w + 40, h); g.clip();
+    glow(g, x + r * 1.6, y - r * 0.2, r * 4, '150,190,220', 0.2); g.globalAlpha = 0.82 * Math.min(1, q.t * 2, (4 - q.t) * 2);
+      fish(g, q.id, x, y, r, true, time * 3); g.restore(); }
   for (let i = 0; i < (M.lights || 0); i++) { const x = w * (0.5 + i * 0.045), y = wy - (3 + (i % 3) * 3) * k; glow(g, x, y, 16 * k, '255,214,130',
     0.7); circ(g, x, y, 2 * k, '#fff0c0'); }   // 물속 마을에 하나씩 켜지는 불
   set.light(g, P, M); if (hush > 0.01) orb(g, P.lamp[0], P.lamp[1] + 6 * c, 44 * c, 40 * c, '6,9,20', 0.4 * hush);   // 불꽃도 반으로 잦아든다

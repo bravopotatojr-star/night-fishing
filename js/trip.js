@@ -6,14 +6,15 @@ import { TONGUE } from './tongue.js';
 import { BACK } from './last.js';
 import { BAG, PLACES, TRIP, VOW, WET } from './world.js';
 
-export function makeTrip({ io, world, first, wet, seen, bag, tide, dark = 0.5, from = false }) {
+export function makeTrip({ io, world, first, wet, seen, bag, tide, dark = 0.5, from = false, feast = '', soon = '' }) {
   const M = { kind: 'trip', sub: '', t: 0, talk: null, shop: null, to: null, stab: null, seen, hum: () => null };
   const stamps = () => Object.keys(world.done).length, open = (i) => i < stamps() + TRIP.open, all = () => stamps() === PLACES.length;
   const mate = tide?.friend ? ' ' + FRIEND[tide.friend].there : '', tonight = tide && tideLine(tide, mate);
   const word = () => {
+    if (feast && stamps() && (!all() || world.last)) return feast;   // 달력의 밤
     if (tide?.cm && world.last) return tonight;   // 내가 놓친 놈이 있는 밤
     if (stamps() && dark > MOON.none && !(all() && !world.last)) return '달이 없는 밤이다. 어느 물이든 큰 놈이 든다.';
-    if (all() && world.last) return tonight || '모두 다녀왔다. 그래도 물은 밤마다 다르다.';
+    if (all() && world.last) return (tonight && soon ? `${tonight} ${soon}` : tonight) || '모두 다녀왔다. 그래도 물은 밤마다 다르다.';
     if (all()) return '찍은 적 없는 점이 하나 젖어 있다. 처음 그 호수다.';
     if (BAG[stamps()]) return BAG[stamps()][world.lord || 'none'];
     return stamps() ? (tonight || '다음은 어느 물로 갈까?') : '호수 셋, 강 다섯, 바다 셋. 어디부터 갈까?';

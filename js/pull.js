@@ -12,7 +12,8 @@ export const PULL = {
   dive: 1.3, again: 0.25,       // 처박을 때 세우지 않으면 끌려가는 배, 이 밑으로 눕혀야 다음 당기기로 친다
   lift: 0.2,                    // 세우는 동안 감는 힘
   slow: 0.65,                   // 짧게 당기는 작은 물고기: 당김이 끝난 뒤라도 이 초 안에 떼면 읽은 것이다
-  back: [1.7, 0.14, 0.15, [0.42, 0.72]],   // 되돌아 달려오기: 초, 다가오는 거리, 늘어진 줄을 감아 들이는 빠르기, 이 사이의 거리에서
+  back: [1.7, 0.14, 0.15, { leap: [0.58, 0.85], dive: [0.34, 0.5], shake: [0.45, 0.72] }],   // 되돌아 달려오기: 초, 다가오는 거리, 늘어진 줄을 감아 들이는 빠르기,
+    // 이 사이의 거리에서. 뛰는 놈은 일찍, 처박는 놈은 발밑 가까이에서 온다
 };
 // 한 번 달릴 때의 모양. 줄의 떨림만 보고도 누구인지 알게: 뛰는 놈은 봉우리 둘, 처박는 놈은 대번에 솟아 천천히 주는 비탈,
 // 머리를 흔드는 놈은 톱니, 작은 놈은 뾰족한 산, 큰 놈은 서서히 부풀어 끝에서 가장 세다, 나머지는 윗면이 편평한 산
@@ -76,7 +77,8 @@ export function makePull({ M, io, rand, late, first = false, turns = () => false
     }
     if (b.fish.way === 'dive' && pull > 0.3) say('dive', '바닥으로 처박는다! 대를 세워 버티자.');
     hop(dt, b, s);
-    if (x > 0.45 && x < 1 && !b.back && b.i > 0 && M.dist > PULL.back[3][0] && M.dist < PULL.back[3][1]
+    const near = PULL.back[3][b.fish.way] || PULL.back[3].shake;
+    if (x > 0.45 && x < 1 && !b.back && !hopAt && b.i > 0 && M.dist > near[0] && M.dist < near[1]
         && turns(b)) {   // 큰 놈은 싸움 가운데, 당기다 말고 한 번 이쪽으로 달려온다. 떼고 있던 손이 도로 감아야 한다
       b.back = 0.01; M.slack = 0.01; s.read = true; b.from = M.time - s.t; io.sfx('splash'); io.feel('land'); io.fx('tug', { amp: 1.2 });
         say('back', '이쪽으로 달려온다! 줄이 늘어진다. 어서 감자!'); return 0; }
