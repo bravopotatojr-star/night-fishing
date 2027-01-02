@@ -21,7 +21,7 @@ function build(ko, to) {
 }
 export async function setLang(code, save = true) {
   if (code !== 'ko') { const [a, b] = await Promise.all([import('./lang_ko.js'), BOOK[code]()]); build(open(a.default), open(b.default)); }
-  now = code; tight = code === 'ja' || code === 'zh'; kept.clear(); document.documentElement.lang = code === 'zh' ? 'zh-Hans' : code;
+  now = code; tight = code === 'ja' || code === 'zh'; kept.clear(); won.clear(); lost.clear(); document.documentElement.lang = code === 'zh' ? 'zh-Hans' : code;
   if (save) try { localStorage.setItem(NAME, code); } catch { /* 이번에만 */ }
   ears.forEach((f) => f());
 }
@@ -45,9 +45,13 @@ function fit(m, deep, loose) {
   }
   return null;
 }
-// 옮기지 못하면 null
+// 옮기지 못하면 null. 한 번 뒤진 조각은 적어 둔다: 안 그러면 못 옮기는 글 하나를 쪼개는 모든 경우로 다시 뒤져 화면이 수십 초 멎는다
+const won = new Map(), lost = new Map();   // lost: 못 옮긴 조각과 그때의 깊이. 더 깊은 데서는 더 볼 것이 없다
 function turn(s, deep = 0) {
-  if (!HAN.test(s)) return s;
+  if (!HAN.test(s)) return s; if (won.has(s)) return won.get(s); if (lost.get(s) <= deep) return null;
+  const r = seek(s, deep); if (won.size + lost.size > 9000) { won.clear(); lost.clear(); } if (r == null) lost.set(s, deep); else won.set(s, r); return r;
+}
+function seek(s, deep) {
   const head = s.match(/^\s*/)[0], foot = s.match(/\s*$/)[0], m = s.trim(); if (head || foot) { const r = turn(m, deep);
     return r == null ? null : head + r + foot; }
   if (exact.has(m)) return exact.get(m);
