@@ -12,6 +12,7 @@ import { makeDive } from './dive.js';
 import { makeDeep } from './deep.js';
 import { STORY, ending } from './story.js';
 import { makeTrip } from './trip.js';
+import { makeVillage, TOWN } from './village.js';
 import { makeLast } from './last.js';
 import { PLACES, TRIP, wild } from './world.js';
 import { worth } from './shop.js';
@@ -30,10 +31,10 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5, dra
     stories: saved.stories || {}, log: [], fx: [], freeze: 0, scroll: 0, ask: false };
   const inp = { a: false, b: false, c: false, dir: 0, aHit: false, bHit: false, cHit: false }, held = { left: false, right: false };
   let two = null;   // 함께 하는 동안 판의 단추를 받는 쪽(duo_ui.js)
-  let extra = 0, clock = 0, baits = null, bell = false, back = null, place = null, twice = false;   // place: 세계 여행에서 낚시하는 곳
+  let brew = null, clock = 0, baits = null, bell = false, back = null, place = null, twice = false;   // place: 세계 여행에서 낚시하는 곳
   const note = (type, o) => { if (S.log.length < 5000) S.log.push({ type, t: Math.round(clock * 1000), ...o }); };
+  const pack = () => JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, bag[k]]))));
   const keep = (where) => {
-    const pack = () => JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, bag[k]]))));
     Object.assign(saved, { fish: bag.fish, stories: S.stories, tips: bag.tips, odd: bag.odd, back: bag.back, chat: bag.chat, signs: bag.signs });
     if (where != null && twice && where !== 'end') saved.again = { day: where, bag: pack() };
     else if (where != null) {
@@ -82,7 +83,13 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5, dra
       S.lock = PANEL_LOCK;
       clear(); note('start', { at: S.at }); },
     finale(head, line) { saved.world.last = true; keep(); show('end', head, line, '다시 물가로'); },
-    depart(p) { place = p; extra = saved.extra || 0; saved.nights = (saved.nights || 0) + 1; keep(); baits = [...TRIP.baits]; baits[3] += saved.beans || 0;
+    // 마을에 들어간다. 낚시는 마을 끝의 물가에서 시작한다
+    enter(p, lines) { const b = [...TRIP.baits]; b[1] = TOWN.few; b[3] += saved.beans || 0; S.fx.length = 0;
+      S.M = makeVillage({ io, bag, place: p, lines, baits: b, lots: [{ mix: TRIP.mix.map(Number), n: TRIP.lumps + (saved.extra || 0) }],
+        known: !!saved.world.done[p.id], tidy: !!saved.world.tidy?.[p.id] }); S.lock = PANEL_LOCK; clear(); },
+    tidied(p) { (saved.world.tidy ||= {})[p.id] = 1; keep(); },   // 한 번 치운 마을은 다시 와도 깨끗하다
+    wallet() { if (!twice) saved.bag = pack(); keep(); },   // 여행하면서 산 것을 적는다
+    depart(p, b, feed) { place = p; saved.nights = (saved.nights || 0) + 1; keep(); baits = [...b]; brew = feed;
       bell = true;
       S.tries = 0; night();
       note('start', { at: S.at }); },
@@ -111,7 +118,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5, dra
     if (!baits) { baits = [...S.M.baits]; bell = bag.bell;   // 첫 밤을 미끼 한둘로 맞아 배울 새도 없이 지는 일은 없게 한다
       const few = place || S.day ? 0 : FIRST.least - baits.reduce((a, b) => a + b, 0); if (few > 0) { baits[0] += few; gave = true; } }
     const day1 = place && feast(); if (day1) { (saved.world.cal ||= {})[day1] = nightNo(); if (day1 === 'long' && !S.tries) baits[3] += 3; }   // 달력의 밤
-    if (place) bag.feed = { mix: [...TRIP.mix], n: TRIP.lumps + extra };
+    if (place) bag.feed = brew && JSON.parse(JSON.stringify(brew));
     bag.bell = bell;   // 다시 할 때 쓴 방울도 돌려준다
     S.fx.length = 0;
     S.M = makeNight({ rand: dice(), io, day: S.day, bag, baits, dark: dark(), place, seen: !!(place && saved.world?.done[place.id]), tries: S.tries,
@@ -224,7 +231,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5, dra
   function book(leaf = 'book') {
     if (S.phase === 'book') { S.phase = back.phase; S.panel = back.panel; back = null; S.lock = PANEL_LOCK; return; }
     if (S.phase === 'play' && S.M.kind === 'night' && S.M.sub !== 'ready' && S.M.sub !== 'after') return;   // 줄을 잡고는 못 본다
-    if (S.M?.visitor || S.M?.shop || S.M?.kind === 'dive' || S.M?.kind === 'deep' || S.M?.kind === 'trip') return;
+    if (S.M?.visitor || S.M?.shop || S.M?.kind === 'dive' || S.M?.kind === 'deep' || (S.M?.kind === 'trip' && S.M.sub !== 'town') || S.M?.talk) return;
     S.scroll = 0; S.leaf = leaf;
     back = { phase: S.phase, panel: S.panel };
     S.phase = 'book'; S.panel = null; S.lock = PANEL_LOCK; clear(); io.sfx('page');
@@ -273,7 +280,9 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5, dra
   const i = STARTS.findIndex((s) => s.id === at);
   if (i > 0) { bag.haul = SHOP.sample.map((h) => [...h]); bag.set = { day: STARTS[i].day - 1, guest: false }; bag.money += SHOP.suit.price; }
   if (at === 'w1') { (saved.world ||= { done: {} }).vowed = false; travel(); note('start', { at }); } else if (i >= 0) begin(STARTS[i].day);
-  return { S, pair, inp, press, crank, letGo, tick, saved: () => (saved.day == null ? null : String(saved.day)) };
+  // 멈춤 메뉴에서: 하던 밤을 두고 세계 지도로
+  const back2map = () => { io.sfx('page'); twice = false; Object.assign(bag, JSON.parse(JSON.stringify(saved.bag || {}))); travel(); };
+  return { S, pair, home: title, roam: back2map, inp, press, crank, letGo, tick, saved: () => (saved.day == null ? null : String(saved.day)) };
 }
 const KEY = 'night-fishing';
 export const browserStore = {

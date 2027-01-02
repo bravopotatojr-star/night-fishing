@@ -6,33 +6,14 @@ import { fist, rod } from './line.js';
 import { drawMap } from './draw_map.js';
 import { box, circ, fade, fish, glow, oval, seedy, text } from './shapes.js';
 import { mist, vignette } from './scene.js';
+import { DAY } from './rules.js';
+import { drawVillage } from './draw_village.js';
 
-export function drawTrip(g, S, w, h, time) {
+export function drawTrip(g, S, w, h, time, fx) {
   const M = S.M, k = Math.max(0.8, Math.min(1.4, Math.min(w * 1.2, h) / 560));
   if (M.sub === 'vow') shop(g, M, w, h, time, k); else if (M.sub === 'map' || M.sub === 'back') drawMap(g, M, S.world(), w, h, time);
-    else village(g, M, w, h, time, k, LOCAL(M.to));
+    else return drawVillage(g, S, w, h, time, fx);
   return w / 2;
-}
-// 도착한 곳의 마을: 그곳의 집과 말해 주는 사람, 그곳 차림을 한 나
-function village(g, M, w, h, time, k, p) {
-  if (loaded() && !shown(`${p}_town`)) { box(g, -20, -20, w + 40, h + 40, '#080a10'); return; }   // 그곳의 장을 푸는 잠깐은 어둡게 둔다
-  const tall = h > w, gy = Math.round(h * (tall ? 0.76 : h > 480 ? 0.78 : 0.66)), c = k * (tall ? 1.5 : 1.7), me = w * (tall ? 0.3 : 0.34),
-    you = w * (tall ? 0.7 : 0.6), t = M.t || 0;
-  const drift = Math.sin(time * 0.12) * 0.03; cover(g, `${p}_town`, -20, 0, w + 40, gy + 34 * c, 0.5 + drift, 1, 1.04);
-  fade(g, -20, gy - 6 * c, w + 40, 41 * c, 'rgba(8,10,16,0)', 'rgba(8,10,16,1)'); fade(g, -20, gy + 34 * c, w + 40, h - gy, '#080a10', '#06070c');
-  fade(g, -20, 0, w + 40, h * 0.3, 'rgba(4,8,18,.66)', 'rgba(4,8,18,0)');
-  for (const x of [me, you]) glow(g, x, gy - 20 * c, 92 * c, '255,196,120', 0.3);
-  oval(g, me - 50 * c, gy + 5 * c, 18 * c, 3 * c, 'rgba(0,0,0,.45)'); put(g, 'bag', me - 50 * c, gy + 6 * c, 36 * c);   // 여행 가방
-  doll(g, 'hero', me, gy + 5 * c, 66 * c, { breathe: time, wear: wear(M.to, 'me') });
-  const nod = (M.talk?.i ?? 0) < 2 ? Math.abs(Math.sin(time * 5)) * 2 * c : 0; oval(g, you, gy + 5 * c, 27 * c, 5 * c, 'rgba(0,0,0,.45)');
-  put(g, `${p}_man`, you, gy + 7 * c - nod, 82 * c, { sx: 1 + Math.sin(time * 2) * 0.008, sy: 1 - Math.sin(time * 2) * 0.01 });
-  if (p === 'bk') for (let i = 0; i < 60; i++) { const q = (time * (0.05 + seedy(i) * 0.06) + seedy(i + 3)) % 1;
-    circ(g, (seedy(i + 60) * 1.2 * w - q * 50 * k + w) % w, q * (gy + 20 * c), (1 + seedy(i + 20) * 1.8) * k, 'rgba(240,248,255,.75)'); }
-  else for (const y of [0.55, 0.9]) mist(g, w, gy * y, k * 1.3, time * (1 + y) + y * 50, 0.14);
-  const a = Math.min(1, M.talk?.i ? 1 : t * 2), y = h > 480 ? 46 : h * 0.24; g.globalAlpha = a;
-  text(g, M.to.name, w / 2, y, Math.min(h > 480 ? 38 : 46, w * 0.1), '#ffe6b0'); text(g, `${M.to.land}의 ${M.to.type}`, w / 2, y + 26, 16, '#dbe6f4');
-    g.globalAlpha = 1;
-  vignette(g, w, h, 0.45);
 }
 function shop(g, M, w, h, time, k) {   // 횟집: 수족관과 도마, 아버지
   const gy = Math.round(h * 0.6), i = M.talk?.i ?? 0, brag = i === 2 || i === 4, c = k * 1.5, me = w * 0.52,

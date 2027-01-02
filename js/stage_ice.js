@@ -70,11 +70,7 @@ export const ICE = {
     glow(g, x, gy - 18 * c, 46 * c * f, '255,206,120', 0.7); glow(g, x, gy - 18 * c, 11 * c * f, '255,246,214', 0.7);
     oval(g, x, gy + 1 * c, 62 * c * f, 5 * c, 'rgba(255,206,130,.3)');
   },
-  front(g, { w, gy, k, time }) {   // 흩날리는 눈
-    for (let i = 0; i < 46; i++) { const q = (time * (0.05 + seedy(i) * 0.07) + seedy(i + 3)) % 1,
-      x = (seedy(i + 60) * 1.3 * w + Math.sin(time * 0.7 + i) * 16 * k
-      - q * 60 * k) % (w + 20); circ(g, x, q * gy, (0.9 + seedy(i + 20) * 1.7) * k, `rgba(240,248,255,${0.75 * Math.min(1, (1 - q) * 6)})`); }
-  },
+  front() {},
 };
 // 구멍에서 내려가는 빛의 원뿔. 위는 등불 빛이 섞여 따뜻하고, 내려갈수록 넓고 푸르고 옅다
 let beamed = null;

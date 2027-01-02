@@ -102,7 +102,7 @@ export const RAFT = {
     for (let i = 0; i < 9; i++) { const d = seedy(i + 3), y = wy + (20 + d * 150) * c;
       if (y < h) put(g, 'grass', (seedy(i) * 1.3 * w + time * (7 + d * 16) * k) % (w * 1.3) - w * 0.12, y, (5 + d * 7) * c, { a: 0.5, sy: 0.5,
       flip: i % 2 > 0 }); }   // 흙탕물에 떠내려오는 풀
-    if (M.rain?.()) downpour(g, P); dark(g, P);
+    dark(g, P);
   },
   floor(g, P) {
     const { w, h, gy, c, tip, time, show: t } = P, end = tip + 26 * c;
@@ -132,15 +132,3 @@ export const RAFT = {
       slab(g, x, e.top + e.tall * 0.5 + q * (gy - e.top), 1.6 * c, (7 + q * 10) * c, 1, `rgba(220,234,246,${0.7 * (1 - q * 0.6)})`); }   // 처마에서 떨어지는 물
   },
 };
-function downpour(g, { w, h, wy, k, time }) {   // 지나가는 소나기: 뒤의 가는 비와 앞의 굵은 비
-  box(g, -20, 0, w + 40, h + 20, 'rgba(14,20,34,.3)'); g.lineCap = 'round';
-  for (const [n, len, thick, c, fast] of [[90, 18, 1.1, 'rgba(190,212,232,.3)', 800], [34, 38, 2, 'rgba(216,232,246,.42)',
-    1250]]) { g.lineWidth = thick * k; g.strokeStyle = c; g.beginPath();
-    for (let i = 0; i < n; i++) { const r = 0.6 + seedy(i + 31) * 0.8, v = (seedy(i + 99 + n) * (h + 60) + time * fast * k * r) % (h + 60) - 40,
-      x = seedy(i + n) * w * 1.15 - v * 0.12; g.moveTo(x, v); g.lineTo(x - len * 0.2 * k * r, v + len * k * r); } g.stroke(); }
-  g.lineWidth = 1.4 * k;
-  for (let i = 0; i < 30; i++) { const q = (time * 2.2 + seedy(i)) % 1, d = seedy(i + 50); g.strokeStyle = `rgba(210,230,244,${0.6 - q * 0.6})`;
-    g.beginPath();
-    g.ellipse(seedy(i + Math.floor(time * 2.2 + seedy(i))) * w, wy + 10 * k + d * (h - wy), q * (8 + d * 12) * k, q * (2 + d * 4) * k, 0, 0, 7);
-      g.stroke(); }
-}

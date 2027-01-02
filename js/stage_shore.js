@@ -1,4 +1,5 @@
 // 뭍의 자리 셋: 두만강의 넓적한 바위, 나일강의 잠긴 돌계단, 티티카카호의 갈대섬
+import { sway } from './weather.js';
 import { since } from './finale.js';
 import { cover, put, shown, swim } from './art.js';
 import { doll } from './doll.js';
@@ -38,7 +39,7 @@ export const ROCK = {
   },
   floor(g, P) {
     const { h, gy, c, tip, time, wy, tx, k } = P, end = tip + 30 * c, tall = 108 * c;
-    put(g, 'tm_pine', Math.min(tx - 58 * c, 30 * c), gy + 14 * c, Math.min(gy * 0.98, 290 * c), { rot: Math.sin(time * 0.5) * 0.006 });
+    put(g, 'tm_pine', Math.min(tx - 58 * c, 30 * c), gy + 14 * c, Math.min(gy * 0.98, 290 * c), { rot: sway(time, 0.5) * 0.006 });
     mirror(g, end - 2 * c, gy + 60 * c, Math.min(h - gy, 120 * c), time, c, '6,14,22');
       afloat(g, -40, end + 90 * c, gy + 62 * c, c, time, () => { bank(g, 'tm_bank', end, gy, tall, { rise: 0.24 });
       for (const [x, y, s, f] of [[-6, 70, 50, false], [-74, 78, 30, true], [-196, 84, 40, false]]) put(g, 'tm_rock', end + x * c, gy + y * c, s * c,
@@ -128,7 +129,7 @@ export const STEPS = {
   },
   floor(g, P) {
     const { w, h, gy, c, tip, time, tx, k } = P, end = tip + 104 * c, tall = 76 * c, low = gy + 24 * c;
-    put(g, 'nl_palm', Math.min(tx - 54 * c, 20 * c), gy + 6 * c, Math.min(gy * 0.95, 270 * c), { rot: Math.sin(time * 0.6) * 0.008 });
+    put(g, 'nl_palm', Math.min(tx - 54 * c, 20 * c), gy + 6 * c, Math.min(gy * 0.95, 270 * c), { rot: sway(time, 0.6) * 0.008 });
     mirror(g, tip + 10 * c, gy + 50 * c, Math.min(h - gy, 130 * c), time, c, '20,14,18');
     g.save(); g.globalAlpha = 0.3; bank(g, 'nl_steps', end, gy, tall, { rise: 0.2 }); g.restore();   // 물에 잠긴 아랫단은 어렴풋하다
     g.save(); g.beginPath(); g.moveTo(-20, 0); g.lineTo(w, 0); g.lineTo(w, low); for (let x = end + 20 * c; x > tip + 14 * c;
@@ -147,7 +148,7 @@ export const STEPS = {
       oval(g, x - 30 * c, gy + 4 * c, 120 * c * f, 7 * c, 'rgba(255,206,130,.16)');
   },
   front(g, { w, h, k, time }) {   // 목소리가 들리면 더 흔들리는 물가의 갈대 한 무더기
-    const s = Math.min(h * 0.3, 190 * k); put(g, 'reeds', w * 0.985, h + s * 0.06, s, { flip: true, rot: Math.sin(time * 0.9) * 0.035, a: 0.95 });
+    const s = Math.min(h * 0.3, 190 * k); put(g, 'reeds', w * 0.985, h + s * 0.06, s, { flip: true, rot: sway(time, 0.9) * 0.035, a: 0.95 });
   },
 };
 // 한 장면: 물에 비친 내 그림자 곁에 그림자가 하나 더 있다
@@ -186,7 +187,7 @@ export const ISLE = {
     dark(g, P);
   },
   floor(g, P) {
-    const { h, gy, c, tip, time, k } = P, end = tip + 26 * c; put(g, 'tc_arch', 8 * c, gy + 20 * c, 128 * c, { rot: Math.sin(time * 0.7) * 0.012 });
+    const { h, gy, c, tip, time, k } = P, end = tip + 26 * c; put(g, 'tc_arch', 8 * c, gy + 20 * c, 128 * c, { rot: sway(time, 0.7) * 0.012 });
     mirror(g, end - 24 * c, gy + 50 * c, Math.min(h - gy, 90 * c), time, c, '6,10,26');
       bank(g, 'tc_isle', end, gy, 92 * c, { rise: 0.26, dy: Math.sin(time * 0.8) * 0.8 * c });
     lapping(g, -20, end - 8 * c, gy + 50 * c, c, time, '196,212,240', 10);

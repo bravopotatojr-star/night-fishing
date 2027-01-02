@@ -24,7 +24,7 @@ const tr = t, $ = (id) => document.getElementById(id), put = (id, s0) => { const
 const see = (id, on, how = 'block') => { const v = on ? how : 'none', e = $(id); if (e.style.display !== v) e.style.display = v; };
 const DARK = '#2b2622';   // 아직 모르는 것은 그림자만
 const USE = { worm: '파기', berry: '흔들기', fly: '잡기', shop: '들르기', dive: '잠수', trap: '통발', npc: '말 걸기', shoe: '줍기', dock: '낚시',
-  clue: '살펴보기', bowl: '떡밥' };
+  clue: '살펴보기', bowl: '떡밥', man: '말 걸기', kin: '말 걸기', catch: '줍기', stall: '들르기', shore: '낚시' };
 const KNEAD = { pour: '물 붓기', knead: '누르기' };
 
 // 말하는 이의 얼굴과 상점 물건의 그림
@@ -168,15 +168,20 @@ export function makePanels() {
   // 그림이 늦게 오면 사전과 얼굴과 물건을 다시 채운다
   hear((n) => { face = ''; if (n && n !== 'far') return; open = false; for (let i = 0; i < 13; i++) $('buy' + i).dataset.s = ''; });
   return {
-    turn, hush,
+    hush,
     show(S) {
-      const M = S.M, play = S.phase === 'play', day = play && M.kind === 'day', night = play && M.kind === 'night', dive = play && M.kind === 'dive',
-        trip = play && M.kind === 'trip', deep = trip || (play && M.kind === 'deep');
+      const M = S.M, play = S.phase === 'play', town = play && M.sub === 'town', day = play && (M.kind === 'day' || town),
+        night = play && M.kind === 'night', dive = play && M.kind === 'dive',
+        trip = play && M.kind === 'trip' && !town, deep = trip || (play && M.kind === 'deep');
       const talk = (day || deep) && M.talk, store = (day || trip) && M.shop, idle = night && (M.sub === 'ready' || M.sub === 'after') && !M.over,
         fight = night && M.sub === 'fight',
         still = night && (M.sub === 'climb' || M.sub === 'stare');
       const under = () => `잡은 물고기 ${M.got.length} · 깊이 ${Math.round(M.y / 40)}m`;
-      put('hud', !play || store || deep || M.calm || M.taste ? '' : dive ? under() : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
+      const more = () => `${S.bag.feed ? ` · 떡밥 ${S.bag.feed.n}` : ''}${S.bag.cake ? ` · 깻묵 ${S.bag.cake}` : ''}`;
+      const townly = () => `${M.to.name} · ${S.bag.money}냥${M.junk ? ` · 쓰레기 ${M.junk}` : ''}${more()}\n미끼 ${
+        M.baits.reduce((a, n) => a + n, 0)}개 · ${M.to.bait} ${M.baits[1]}개`;
+      put('hud', !play || store || deep || M.calm || M.taste ? '' : dive ? under() : town ? townly()
+        : day ? `${DAYS[S.day]} · ${S.bag.money}냥${S.bag.bottles ? ` · 빈 병 ${
         S.bag.bottles}` : ''}${M.baits[3] ? ` · 팥알 ${M.baits[3]}` : ''}${S.bag.feed ? ` · 떡밥 ${S.bag.feed.n}` : ''}${S.bag.cake ? ` · 깻묵 ${
           S.bag.cake}` : ''}\n지렁이 ${M.baits[0]} 산딸기 ${M.baits[1]} 반딧불이 ${M.baits[2]}`
         : M.duo ? hourWord(M) : `${hourWord(M)}\n바구니 ${M.kg}/${M.need}칸 · ${M.place?.beast ? '엉킴' : '손님'} ${
@@ -190,7 +195,7 @@ export function makePanels() {
       see('shop', store, 'flex'); if (store) shop(M, S.bag);
       const chart = store && trip && !M.stab && !M.shop.items()[M.shop.sel].off;
       const may = play && !still && !store && M.sub !== 'part' && M.sub !== 'pass' && !M.still && (!deep || M.talk);
-      see('a', chart || (M?.taste ? M.sub === 'bite' || fight : may));   // 첫 줄에서는 누를 때만 단추가 뜬다
+      see('a', chart || may); $('a').classList.toggle('rest', !!M?.taste && M.sub === 'wait');   // 첫 줄에서는 누를 때까지 흐리게 둔다
       const NOW = { revive: '붙잡기', bite: '챔질!', hooked: M?.hung === 'lure' ? '먹기' : '당기기' };
       const nightly = () => (M.over ? '계속' : night && M.watching() ? '…' : idle ? '던지기' : fight ? '감기' : (night && NOW[M.sub]) || '…');
       const where = () => (M.shop.items()[M.shop.sel].kind === 'home' ? '가기' : '핀 꽂기'),
@@ -218,8 +223,11 @@ export function makePanels() {
           $('bait' + i).classList.toggle('pick', i === M.pick);
           $('bait' + i).disabled = !M.baits[i]; });
       }
-      see('bagBtn', (day && !talk && !store && !M.dough) || (idle && !M.visitor && !M.watching() && !M.calm && !M.taste));
-      see('bookBtn', S.phase === 'title' || (day && !talk && !store && !M.dough) || (idle && !M.visitor && !M.watching() && !M.calm));
+      // 사전과 바구니: 줄을 잡은 동안은 열 수 없지만 사라지지 않고 흐려진다. 없어지면 메뉴가 사라진 줄 안다
+      const free = (day && !talk && !store && !M.dough) || (idle && !M.visitor && !M.watching() && !M.calm),
+        keep = night && !still && !M.watching() && !M.calm && !M.over;
+      see('bagBtn', (free || keep) && !M.taste); see('bookBtn', S.phase === 'title' || free || keep);
+      for (const id of ['bagBtn', 'bookBtn']) $(id).classList.toggle('rest', !free && S.phase !== 'title');
       const p = S.panel;
       see('panel', !!p || S.phase === 'title', 'flex'); $('panel').classList.toggle('title', !p);
       if (p) { put('head', p.head); put('nick', ''); put('line', p.line); put('next', p.next || ''); put('ok', p.ok || '');

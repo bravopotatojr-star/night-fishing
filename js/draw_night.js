@@ -16,6 +16,7 @@ import { gaze } from './layers.js';
 import { orb } from './keep.js';
 import { finale, waters } from './finale.js';
 import { clock, sky, still } from './sky.js';
+import { leaves } from './weather.js';
 
 export function drawNight(g, S, w, h, time, fx) {
   // 놓친 놈을 기다리는 동안 물이 숨을 죽인다: slow는 거의 멎은 물의 시계, hush는 숨죽인 만큼
@@ -23,7 +24,7 @@ export function drawNight(g, S, w, h, time, fx) {
     me = home + (tx - home) * hide;
   const out = P.out = S.phase === 'over' || (M.over && M.over[0] === 'over'), pet = M.place?.beast,
     sit = pet || M.calm ? 0 : M.seats; P.dim = out ? 0.25 : (1 - sit * 0.16) * (1 - 0.24 * hush);   // 마지막 밤과 괴담 없는 곳에서는 등불이 어두워지지 않는다
-  fx.water = P.water; fx.surf = P.water; fx.fogy = P.fogy || 0; fx.pit = P.pit || (P.hole && [P.hole[0], 30 * k]); fx.hud = null;
+  fx.tip = P.tip; fx.water = P.water; fx.surf = P.water; fx.fogy = P.fogy || 0; fx.pit = P.pit || (P.hole && [P.hole[0], 30 * k]); fx.hud = null;
     fx.look ||= [P.near[0], P.near[1]];
   finale(M, slow); clock(M, time); gaze(M, fx.side || 0, time); crowd(M); set.back(g, P, M); waters(g, P); meteors(g, M.meteor, w, h);
     hands(g, w, h, P.water, k, slow, out && !pet ? 9 : sit * 2, P.down);
@@ -85,7 +86,7 @@ export function drawNight(g, S, w, h, time, fx) {
   else if (M.sub === 'climb') climb(g, M, P);
   if (!pet && M.sub === 'stare') stare(g, M, P);
   if (out) box(g, -20, 0, w + 40, h, 'rgba(1,3,10,.42)');
-  P.time = slow; set.front(g, P, M);
+  P.time = slow; leaves(g, M, w, h, wy, k); set.front(g, P, M);
   fx.draw(g, undefined, undefined, k);
   if (out && !pet && M.seats >= 3) eyes(g, { w, h, wy: P.water, k, time, since: time - fx.outAt });
   if (hide > 0.3) inside(g, M, { w, h, k, time, a: Math.min(1, (hide - 0.3) * 1.6), fx });

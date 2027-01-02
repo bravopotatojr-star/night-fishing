@@ -67,6 +67,17 @@ export function hook({ game, muted, isReady }) {
     if (Math.abs(to.x - M.x) < 28) return to.type === 'fly' && !M.lit(to) ? null : M.near === to ? tap('a') : { act: to.x > M.x ? 'right' : 'left', ms: 40 };
     return hold(to.x > M.x ? 'right' : 'left');
   }
+  // 마을: 사람을 만나고 미끼를 줍고, 장터에서 살 수 있는 부품 하나를 사고, 물가로 간다
+  function town(M, mode) {
+    if (M.talk) return tap('a');
+    if (M.shop?.bench || M.dough) return day(M, mode);
+    if (M.shop) { const l = M.shop.items(), j = l.findIndex((o) => o.kind === 'rod' && !o.done && o.price <= S.bag.money), i = j < 0 ? l.length - 1 : j;
+      return mode !== 'pad' ? tap('buy' + i) : i === l.length - 1 ? tap('b') : M.shop.sel === i ? tap('a') : tap(M.shop.sel < i ? 'right' : 'left'); }
+    const rich = S.bag.money > 7 && M.things.some((o) => o.type === 'stall' && o.left) && !M.seen1, to = (rich && M.things[0])
+      || M.things.find((o) => o.left && ['man', 'catch', 'kin'].includes(o.type)) || M.things.find((o) => o.type === 'shore');
+    if (Math.abs(to.x - M.x) > 24) return hold(to.x > M.x ? 'right' : 'left');
+    if (M.near !== to) return { act: to.x > M.x ? 'right' : 'left', ms: 40 }; if (to.type === 'stall') M.seen1 = true; return tap('a');
+  }
   let tired = false;
   function night(M, win) {
     if (M.calm) return M.sub === 'ready' ? tap('a') : M.sub === 'part' ? tap('b') : null;
@@ -104,6 +115,7 @@ export function hook({ game, muted, isReady }) {
       left: { key: 'ArrowLeft', pad: 'LEFT', touch: '#left' }, right: { key: 'ArrowRight', pad: 'RIGHT', touch: '#right' },
       trap: { key: 'KeyT', pad: 'LB', touch: '#trap' },
       ok: { key: 'Enter', pad: 'A', touch: '#ok' }, book: { key: 'KeyB', pad: 'Y', touch: '#bookBtn' },
+      menu: { key: 'Escape', pad: 'START', touch: '#menuBtn' },
       shut: { key: 'KeyB', pad: 'Y', touch: '#shut' }, bag: { key: 'KeyI', pad: 'BACK', touch: '#bagBtn' },
         leaf: { key: 'ArrowRight', pad: 'RIGHT', touch: '#leaf' },
       bait3: { key: 'Digit4', pad: 'RIGHT', touch: '#bait3' },
@@ -116,6 +128,7 @@ export function hook({ game, muted, isReady }) {
       if (S.lock > 0) return null;
       if (S.phase === 'book') return tap('shut');
       if (S.phase !== 'play') return tap('ok');
+      if (S.M.sub === 'town') return town(S.M, mode);
       if (S.M.kind === 'trip') {
         const W = S.M.shop, l = W?.items(), i = l && l.findIndex((o) => !o.on && !o.off);   // 아직 도장이 없는 첫 곳으로
         if (W?.still()) return null;

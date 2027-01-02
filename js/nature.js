@@ -20,17 +20,23 @@ function pip(f, t, sec, v, pan) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + sec * 0.3); g.gain.linearRampToValueAtTime(0, t + sec);
   o.connect(g).connect(p).connect(bus); o.start(t); o.stop(t + sec + 0.01);
 }
-// 프레임마다 부른다. id 곳, hush 0~1 조용해지는 정도, rain 비가 오는가
-export function wild(id, hush = 0, rain = false) {
+// 먼 천둥. 번개보다 한참 늦게 낮게 구른다
+function thunder(t) { const g = parts.roll, s = t + 1.6; g.setValueAtTime(0, s); g.linearRampToValueAtTime(0.5, s + 0.35);
+  g.linearRampToValueAtTime(0.16, s + 1.3);
+  g.linearRampToValueAtTime(0.3, s + 1.8); g.linearRampToValueAtTime(0, s + 4.6); }
+// 프레임마다 부른다. id 곳, hush 0~1 조용해지는 정도, air 날씨(weather.js)
+export function wild(id, hush = 0, air = null) {
   if (!ctx || ctx.state !== 'running') return;
   const P = PLACE[id], t = ctx.currentTime, R = Math.random; // rng-ok
   if (id !== now) { now = id; if (P) parts ??= { wave: noise('lowpass', 700, 0.3, 0.11, 0.75), wind: noise('bandpass',
     420, 1.6, 0.07, 0.6), stream: noise('bandpass', 1500, 0.6, 0.9, 0.12),
-    rain: noise('highpass', 2400, 0.3, 0.2, 0.1) }; }
+    rain: noise('highpass', 2400, 0.3, 0.2, 0.1), roll: noise('lowpass', 110, 0.5, 3.1, 0.3) }; }
   if (!parts) return;
   const still = 1 - hush * 0.9, to = (g, v) => g.setTargetAtTime(v, t, 0.9), [bug, frog, wave, wind, stream] = P || [0, 0, 0, 0, 0];
-  to(parts.wave, wave * 0.12 * still); to(parts.wind, wind * 0.17); to(parts.stream, stream * 0.11 * still); to(parts.rain, rain ? 0.13 : 0);
-  if (bug && hush < 0.25 && t > chirp) {   // 귀뚜라미는 세 번에서 다섯 번을 잇달아 비빈다
+  to(parts.wave, wave * 0.12 * still); to(parts.wind, Math.min(1.5, wind + (air ? air.gust * 0.9 + air.wind * 0.3 : 0)) * 0.17);
+    to(parts.stream, stream * 0.11 * still); to(parts.rain, (air?.rain || 0) * 0.13);
+  if (air?.clap) thunder(t); const rain = (air?.rain || 0) > 0.5;
+  if (bug && !rain && hush < 0.25 && t > chirp) {   // 귀뚜라미는 세 번에서 다섯 번을 잇달아 비빈다
     const f = 3900 + R() * 700, n = 3 + Math.floor(R() * 3), pan = R() * 1.6 - 0.8, v = (0.021 + R() * 0.03) * bug; for (let i = 0; i < n;
       i++) pip(f, t + i * 0.062, 0.045, v, pan);
     chirp = t + 0.35 + R() * 1.5 / bug;

@@ -7,7 +7,7 @@ export { wild } from './nature.js';
 const NAME = 'night-fishing-sound';
 let on = true, gate = null, ctx = null, out = null, heavy = null, lake = null, quiet = 0;
 const buf = {}, FILES = { lake: 'assets/lake.mp3', steps: 'assets/wet_steps.mp3', step: 'assets/step.mp3', splash: 'assets/splash.mp3',
-  rise: 'assets/rise.mp3', click: 'assets/click.wav', whisper: 'assets/whisper.mp3', breath: 'assets/breath.mp3', crawl: 'assets/crawl.mp3' };
+  rise: 'assets/rise.mp3', click: 'assets/click.mp3', whisper: 'assets/whisper.mp3', breath: 'assets/breath.mp3', crawl: 'assets/crawl.mp3' };
 
 try { on = localStorage.getItem(NAME) !== '0'; } catch { /* 저장을 못 하면 늘 켜진 채로 시작한다 */ }
 export const isOn = () => on;
@@ -77,6 +77,14 @@ function hiss(sec, v, freq) {   // 숨소리: 걸러 낸 잡음
   s.connect(f).connect(g).connect(out); s.start();
 }
 const later = (ms, f) => setTimeout(() => { if (ctx.state === 'running') f(); }, ms);
+// 그곳 말로 텐트 앞에서 부르는 소리: whisper.mp3 안의 [처음, 길이]. 0은 부르는 말, 1은 꾀는 말. 그리스말과 타이말은 제대로 된 녹음이 없어 숨소리만 낸다
+const SAY = { ness0: [4.5, 1.7], amazon0: [6.4, 0.9], amazon1: [7.5, 2.85], nile1: [10.5, 3.45], missi0: [14.1, 1.2], missi1: [15.45,
+  3.6], baikal0: [19.2, 2.3],
+  bering0: [21.7, 1.8], coral0: [23.65, 1.5], titicaca0: [25.3, 1.45], tumen0: [26.9, 1.3] };
+function local(n) { const own = SAY[n], c = own || SAY[n.slice(0, -1) + '0'];   // 꾀는 말이 따로 없으면 부르는 말을 더 가까이서 느리게 한 번 더
+  if (!c) { file('breath', 0.6, 0.8, false, 0.2); return; }
+  if (!n.endsWith('0')) file('whisper', 0.95, own ? 0.97 : 0.88, false, 0.35, c[0], c[1]); else later(700, () => file('whisper', 0.75,
+    0.97, false, 0.1, c[0], c[1])); }
 const PLAY = {
   tick: () => tone(620, 520, 0.05, 0.06, 'triangle'),
   page: () => hiss(0.25, 0.2, 2600),
@@ -147,7 +155,8 @@ const PLAY = {
   // 무서운 소리: 큰 소리로 놀래기보다 조용해진 다음 가까이에서 난다
   breath: () => file('breath', 0.75, 0.86, false, 0.15),
   behind: (n) => file('breath', 0.14 + n * 0.06, 0.74, false, -0.75, 1.7, 1.6),
-  whisper: (n) => (n ? file('whisper', 0.95, 0.94, false, 0.35, 1.2, 3.1) : later(700, () => file('whisper', 0.7, 0.94, false, 0.1, 0, 1.15))),
+  whisper: (n) => (typeof n === 'string' ? local(n) : n ? file('whisper', 0.95, 0.94, false, 0.35, 1.2, 3.1) : later(700,
+    () => file('whisper', 0.7, 0.94, false, 0.1, 0, 1.15))),
   scare: () => { for (const [f, l] of [[311, 0], [329, 0.01], [466, 0.02], [494, 0.03]]) tone(f, f * 0.72, 0.9, 0.06, 'sawtooth', l); hiss(0.7, 0.45, 1800);
     },
   out: () => { hiss(0.5, 0.4, 1500); tone(82, 27, 2.6, 0.34, 'triangle', 0.15); later(1500, () => file('breath', 0.5, 0.7, false, -0.5)); },

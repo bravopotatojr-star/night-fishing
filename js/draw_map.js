@@ -64,7 +64,11 @@ function chart(s) {   // 움직이지 않는 바탕은 한 번만 그려 둔다
 }
 export const HOME = { id: 'home', at: [128, 36.5] };   // 처음 그 호수. 찍은 적 없는 젖은 점
 // 화면 크기에 맞춘 지도의 자리. 가까운 곳끼리는 손가락이 겹치지 않게 조금씩 비켜 둔다 (단추도 이 자리에 놓인다)
+let laid = null, laidKey = '';   // 창 크기와 고른 곳이 그대로면 다시 셈하지 않는다
 export function layout(w, h, sel, home) {
+  const key = [w, h, sel, !!home].join(); if (key !== laidKey) { laidKey = key; laid = lay(w, h, sel, home); } return laid;
+}
+function lay(w, h, sel, home) {
   const tall = h > w, low = h <= 480, top = low ? 8 : 34, foot = tall ? 236 : low ? 124 : 158, room = h - foot, k = clamp(Math.min(w, h * 1.5) / 820, 0.72,
     1.25),
     s = tall ? Math.min(3.4, (room - top) / 104) : Math.min((w - 44) / 354, (room - top) / 88), list = home ? [...PLACES, HOME] : PLACES,

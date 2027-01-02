@@ -90,9 +90,9 @@ export function makeTrip({ io, world, first, wet, seen, bag, tide, dark = 0.5, f
       const p = M.to; M.stab = null; M.shop = null; io.sfx('page');
       const say = p.say.map((q, i) => [p.who, q, TONGUE[p.id].say[i], TONGUE[p.id].lang]), h = hintOf(bag, p);
       // 다시 온 곳에서는 한마디만 듣고 바로 간다. 내 말은 그곳에서 아직 모르는 것
-      if (world.done[p.id]) { world.calls = (world.calls || 0) + 1; talk('arrive', [say[world.calls % say.length],
+      if (world.done[p.id]) { world.calls = (world.calls || 0) + 1; io.enter(p, [say[world.calls % say.length],
         ['나', p === tide?.place || missed(world, p) ? note(p) : h ? `아직 모르는 것: ${h}` : small(bag, p) || p.rule]]); return; }
-      talk('arrive', [...say, ['나', p.rule]]); return;
+      io.enter(p, [...say, ['나', p.rule]]); return;
     }
     if (!M.talk || !inp.aHit) return;
     io.sfx('tick'); M.t = 0;
@@ -100,7 +100,7 @@ export function makeTrip({ io, world, first, wet, seen, bag, tide, dark = 0.5, f
       if (M.sub === 'vow' && M.talk.i === 2) { io.sfx('fish', 24); io.feel('land'); io.shake(); }   // 나는 강태공이 될 거야!
       return;
     }
-    if (M.sub === 'back') io.last(); else if (M.sub === 'arrive') io.depart(M.to); else { world.vowed = true; map(); }
+    if (M.sub === 'back') io.last(); else { world.vowed = true; map(); }
   };
   if (first) talk('vow', wet ? [...VOW, WET] : VOW); else map();
   return M;

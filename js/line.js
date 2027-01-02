@@ -184,16 +184,21 @@ function deepOne(g, M, R, { x, y, rx, ry, sx, sy, k, time, fx, o }) {
   if (R.snap) fx.burst(sx, sy, 10, { up: 120 * k, wide: 50 * k, r: 2 * k });
   if (M.pull > 0.5 && Math.sin(time * 40) > 0.4) fx.burst(sx, sy, 1, { up: (90 + M.pull * 60) * k, wide: 40 * k, r: 2.2 * k });
 }
+// 물고기 몸길이를 화면에 옮기는 자 하나. 뛰어오를 때도, 매달 때도, 발밑에 눕힐 때도 같아서 큰 놈은 크고 작은 놈은 작다
+const span = (cm) => Math.max(46, Math.min(330, 40 * (cm / 10) ** 0.62));
+const cmOf = (b) => b.cm || b.fish.cm[0] + (b.fish.cm[1] - b.fish.cm[0]) * (b.q ?? 0.5);
 function fight(g, M, R, { x, y, rx, ry, k, h, time, fx, o, sx, sy }) {
   if (o.down && !(M.hop > 0)) { deepOne(g, M, R, { x, y, rx, ry, sx, sy, k, time, fx, o }); return; }
   if (o.down) { x = sx; y = sy; o = { ...o, down: false }; }   // 옆에서 본 물에서도 뛰는 동안에는 물 위로 나온다
   let ex = x, ey = y;   // 줄 끝. 뛰는 동안에는 물고기의 입에 달려 있다
   if (M.hop > 0) {   // 물 위로 뛰어오른다. 뛰는 것은 물고기뿐이다
-    const f = M.bite.fish, s = Math.min(44, f.size) * k, u = Math.sin(Math.PI * M.hop), a = (M.hop - 0.5) * 2.2, cx = x + (M.hop - 0.5) * 40 * k,
-      cy = y - u * 74 * k;
+    const f = M.bite.fish, W = g.canvas.width / g.getTransform().a, l = Math.min(W * 0.5, span(cmOf(M.bite)) * 0.86 * k), s = l / long(f.id) / 0.95,
+      u = Math.sin(Math.PI * M.hop), a = (M.hop - 0.5) * 2.2, cx = Math.min(x, W - l * 0.56) + (M.hop - 0.5) * (30 * k + l * 0.3),
+      cy = Math.max(y * 0.34, y - u * (54 * k + l * 0.3));   // 큰 놈도 화면 안에서 뛴다
     ex = cx - Math.cos(a) * s * 0.9; ey = cy - Math.sin(a) * s * 0.9; g.save(); g.translate(cx, cy); g.rotate(a);
       caught(g, f.id, 0, 0, s * 0.95, { wag: time * 20, time, live: 1 }); g.restore();
-    if (u > 0.3) fx.burst(x, y - u * 50 * k, 1, { up: 120 * k, wide: 90 * k, r: 2.6 * k });
+    if (u > 0.3) fx.burst(x, y - u * 50 * k, l > 150 * k ? 3 : 1, { up: 90 * k + l * 0.4, wide: 60 * k + l * 0.4, r: 2.6 * k });
+    if (u < 0.35 && l > 130 * k) fx.ring(x, y, 30 + l / k * 0.2);
   }
   const run = lim(R.sideV, -2, 2), deep = h * 0.07;
   if (!M.hop) {
@@ -229,7 +234,7 @@ function cradle(g, f, { rx, ry, k, time, M, near, w, fx }) {
   if (f.t < 0.75) fx.look = [f.x + (near[0] - f.x) * ease(f.t / 0.7), near[1] - 24 * k];
   const p = ease(f.t / 0.7), down = f.gone == null ? 0 : Math.max(0, time - f.gone),
     up = down || !f.was ? 1 : Math.min(1, M.ease / TRICK.revive), flat = f.id === 'neopchi';   // 넙치는 눈이 오른쪽이라 머리를 오른쪽에 둔다
-  const L = Math.min(w * 0.86, Math.max(110, Math.min(330, 20 + 60 * Math.log2((f.cm || f.size * 5) / 10))) * k), r = L / long(f.id);
+  const L = Math.min(w * 0.86, Math.max(150, span(f.cm || f.size * 5)) * k), r = L / long(f.id);
       // 길이는 잰 cm를 따른다. 큰 놈은 정말 크다
   const ex = Math.min(near[0] + 6 * k, w * 1.04 - L) + (flat ? L - r * 2.04 : r * 0.9), x = f.x + (ex - f.x) * p - down * 20 * k,
     y = near[1] + (6 + Math.sin(time * 1.7) * 1.5 + down * down * 46) * k - r * 0.34 * p * up;
@@ -253,7 +258,7 @@ function cradle(g, f, { rx, ry, k, time, M, near, w, fx }) {
 function mouthUp(g, f, { rx, ry, k, time, M, clear, near: [x, y], fx }) {
   if (M.sub !== 'revive' && f.freed) f.gone ??= time + 1.2;
   const p = ease(f.t / 0.6), down = f.gone == null ? 0 : Math.max(0, time - f.gone), r = Math.max(Math.min(40,
-    9 + f.size * 0.95), f.cm >= 100 ? Math.min(330, 20 + 60 * Math.log2(f.cm / 10)) * 0.9 / long(f.id) : 0) * k,
+    9 + f.size * 0.95), f.cm >= 60 ? span(f.cm) / long(f.id) : 0) * k,
     top = y - Math.min(r * 2.1, Math.max(r * 0.7, y - ry - r * 0.7)) * p + Math.sin(time * 2.2) * 2 * k + down * down * 70 * k,
       a = Math.PI / 2 + Math.sin(time * 9) * 0.05 * Math.max(0.3, 1.6 - f.t);
   if (f.t < 0.75) fx.look = [x, y - 30 * k];
@@ -285,7 +290,7 @@ function spout(g, x, y, k, t, big) {
 // 물기둥 속에서 머리부터 곧게 솟고, 꼭대기에서 잠깐 느려졌다가 대 끝에 매달린다
 function catchOf(g, f, { rx, ry, wy, k, time, fx, lamp }) {
   const live = f.id && !f.id.startsWith('odd_'), R = [0.32, 0.5, 0.95], t = f.t,
-    r = f.cm && live ? (12 + 30 * Math.log2(1 + f.cm / 3.2)) * k / long(f.id) : Math.min(40, 9 + f.size * 0.95) * k,
+    r = f.cm && live ? span(f.cm) * k / long(f.id) : Math.min(40, 9 + f.size * 0.95) * k,
     ex = live ? rx + 2 * k : rx + 20 * k, ey = live ? ry + 14 * k + r * 1.45 : wy - 34 * k,
     rise = ease(Math.sqrt(Math.min(1, t / R[0]))), home = ease((t - R[1]) / (R[2] - R[1])), drift = lim((t - R[0]) / (R[1] - R[0]), 0, 1),
     topX = f.x + (ex - f.x) * 0.34, topY = Math.min(ey, f.y - r * 2) - 10 * k, down = r * 2.6,

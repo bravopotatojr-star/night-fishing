@@ -12,10 +12,13 @@ import { firstLang, missing, setLang, t } from './lang.js';
 import { makeCoach } from './coach.js';
 import { makeTurn, tilt } from './phone.js';
 import { makeEase } from './ease.js';
+import { makeMenu } from './menu.js';
+import { makeWake } from './wake.js';
 import { pinMoon, theMoon } from './moon.js';
 import { dressed, share, shown } from './art.js';
 import { heat as heatWater } from './shade_water.js';
 import { heat as heatGlow } from './shade_glow.js';
+import { air } from './weather.js';
 
 const q = new URLSearchParams(location.search), test = q.get('test') === '1', muted = q.get('mute') === '1';
 const seed = test && q.has('seed') ? +q.get('seed') : Date.now() % 100000;
@@ -27,24 +30,27 @@ sound.setup(muted); wakeVoice(muted);
 const speed = test ? Math.max(1, Math.min(6, +q.get('speed') || 1)) : 1;   // 시험할 때만 빨리 돌린다
 let isReady = false, last = 0;
 if (test) hook({ game, muted, isReady: () => isReady });
-const view = makeView(), panels = makePanels();
+const view = makeView(), awake = makeWake(), panels = makePanels();
 const coach = makeCoach(), resting = makeTurn(test && q.get('turn') !== '1');
 document.getElementById('learn').addEventListener('click', () => { coach.again(); document.getElementById('learn').textContent = t('첫날 밤에 다시 알려 준다'); });
 const water = () => (S.phase === 'play' && S.M.kind === 'night' && !S.M.over ? S.M.sub : null),
   hand = makeEase({ press: game.press, sub: water, playing: () => S.phase === 'play',
     tryBuzz, test: test && q.get('rest') !== '1' });
 // 집 안 서버가 표시를 끼운 판에서만 함께 하기를 불러온다 (docs/multi/RESEARCH.md)
-const home = makeHome({ title: () => S.phase === 'title' && S.lock <= 0 });
-let duo = null; if (document.querySelector('meta[name="duo"]')) import('./duo_ui.js').then((m) => { duo = m.makeTogether({ game }); });
+let duo = null; const together = (at) => import('./duo_ui.js').then((m) => { duo = m.makeTogether({ game, at }); });
+const home = makeHome({ title: () => S.phase === 'title' && S.lock <= 0, here: together }); if (document.querySelector('meta[name="duo"]')) together();
+const menu = makeMenu({ game, duo: () => duo });
 const poll = listen({
   quiet: panels.hush,
-  water, press: (k, on) => duo?.key(k, on) || home.key(k, on) || hand.press(k, on), letGo: () => { hand.letGo(); game.letGo(); }, crank: game.crank, tilt,
-    menu: () => S.phase === 'book' || !!S.M?.shop,
+  water, press: (k, on) => menu.key(k, on) || duo?.key(k, on) || home.key(k, on) || hand.press(k, on), letGo: () => { hand.letGo(); game.letGo();
+    }, crank: game.crank, tilt,
+    menu: () => S.phase !== 'play' || menu.on || !!S.M?.shop,
   side: (x) => (S.phase === 'play' && S.M.kind !== 'night' && !S.M.talk ? (x < view.meX() ? 'left' : 'right') : 'a'),
 });
 const sat = (M) => (M.place?.beast || M.calm ? 0 : M.seats);   // 겁나는 손님만 센다
 // 호수가 조용해지는 정도. 사람이 와도 똑같이 조용해져서 소리만으로는 가리지 못한다
-function hush() {
+const hush = () => Math.max(still(), duo?.hush() || 0);
+function still() {
   const M = S.M, v = M?.kind === 'night' && M.visitor;
   if (M?.kind === 'deep') return M.sub === 'drag' ? 1 : 0.6;
   if (M?.kind !== 'night') return 0;
@@ -63,7 +69,7 @@ function mood() {
 function tune() {
   const M = S.M; if (!M) return ['title', 0.9, 0];
   if (M.kind === 'day') return ['day', M.talk || M.shop ? 0.5 : 0.8, 0];
-  if (M.kind === 'trip') return [M.sub === 'arrive' ? M.to.id : 'map', 0.7, 0];
+  if (M.kind === 'trip') return [M.sub === 'town' ? M.to.id : 'map', 0.7, 0];
   if (M.kind !== 'night' || M.over?.[0] === 'over') return ['', 0, 0];
   const away = 1 - Math.min(1, hush() * 1.25), busy = { wait: 0.5, bite: 0.3, fight: 0.32, climb: 0, stare: 0 }[M.sub] ?? 0.8;
   return [M.calm ? 'last' : M.place?.id || 'night', busy * away, Math.min(1, sat(M) * 0.3 + (M.visitor ? 0.15 : 0))];
@@ -71,15 +77,15 @@ function tune() {
 function frame(t) {
   const dt = Math.min(0.05, last ? (t - last) / 1000 : 0);
   last = t;
-  poll();
-  const rests = hand.rests(dt) || resting(); duo?.step(dt * speed, rests);
+  poll(); awake(dt);
+  const rests = hand.rests(dt) || resting() || menu.open; duo?.step(dt * speed, rests);
   if (!rests && !duo?.writing()) { coach.step(S, dt); for (let i = 0; i < speed; i++) game.tick(dt); }
   view.draw(S, dt);
-  panels.show(S); duo?.show(); home.show();
+  panels.show(S); duo?.show(); home.show(); menu.show();
   if (S.phase === 'play' && S.M.hum) hum(S.M.hum());
   sound.mood(mood(), hush());
-  const M = S.M, where = S.phase !== 'play' ? '' : M.kind === 'night' ? M.place?.id || 'night' : M.kind === 'day' ? 'day' : M.sub === 'arrive' ? M.to.id : '';
-  sound.score(...tune()); sound.wild(where || (M ? '' : 'night'), hush(), !!(M?.kind === 'night' && M.rain?.()));
+  const M = S.M, where = S.phase !== 'play' ? '' : M.kind === 'night' ? M.place?.id || 'night' : M.kind === 'day' ? 'day' : M.sub === 'town' ? M.to.id : '';
+  sound.score(...tune()); sound.wild(where || (M ? '' : 'night'), hush(), M?.kind === 'night' ? air : null);
   sound.strain(S.phase === 'play' && S.M.kind === 'night' && S.M.sub === 'fight' && S.M.hide === 0 ? S.M.tension : 0);
   requestAnimationFrame(frame);
 }

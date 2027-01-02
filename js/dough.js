@@ -7,8 +7,9 @@ export function makeBench({ M, bag, io, start }) {
   const mix = D.items.map(() => 0), have = (i) => (i < 4 ? M.baits[i] : bag.cake || 0), many = () => lumps(mix);
   const W = { bench: true, name: '떡밥 반죽대', sel: 0, cols: 3, mix, have, line: HELP };
   let lock = 0.3;
+  const called = (i) => M.bait?.(i)?.name || D.items[i].name;   // 여행지에서는 그곳 미끼의 이름으로
   W.items = () => [
-    ...D.items.map((o, i) => ({ kind: 'mix', i, name: o.name, line: o.line, state: mix[i] ? `${mix[i]}/${have(i)} 넣음` : `${have(i)}개`,
+    ...D.items.map((o, i) => ({ kind: 'mix', i, name: i < 4 ? called(i) : o.name, line: o.line, state: mix[i] ? `${mix[i]}/${have(i)} 넣음` : `${have(i)}개`,
       on: mix[i], off: !have(i), price: 0 })),
     { kind: 'knead', name: '반죽하기', line: many() ? `재료 ${many()}/${D.most} · ${D.balls[many()]}덩이까지` : '재료를 먼저 넣자', price: 0, off: !many() },
     { kind: 'leave', name: '나가기', line: '다음에 만들자', price: 0 },

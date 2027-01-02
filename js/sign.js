@@ -14,7 +14,7 @@ export function makeSign({ M, io, rand, place, day, bag, first, taste, tries = 0
   const text = (i) => (place && i === 1 ? `떠내려온 ${place.bait}. 무언가 채 갔다.` : i === 2 && place?.id === 'baikal' ? '얼음 밑 불빛에 새우가 모인다.' : SAY[i]);
   // 낌새 하나를 물 위에 띄운다. 처음 보는 낌새만 답까지 말해 준다
   const lay = (i, quiet) => { const told = (bag.signs ||= {})[i]; M.sign = { i, say: text(i) }; if (!quiet) bag.signs[i] = 1;
-    if (!told && !quiet && !(place && i === 1)) io.say(text(i) + ' ' + TRY[i]); };
+    if (!told && !quiet && !(place && i === 1)) io.say(text(i) + ' ' + (place ? `${M.bait(i).name}, 지금이 어떨까?` : TRY[i])); };
   const tell = () => {   // 잠잠한 물의 답은 한 번 따를 때까지만 말해 준다. 여행지의 답(팥알)은 따로 배운다
     const key = place ? 'away' : 'calm', i = (place ? [3] : [1, 3]).find((k) => M.baits[k] > 0);
       if (!calm() || M.over || !bag.signs || bag.signs[key] === 2 || !i) return;

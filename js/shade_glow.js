@@ -1,5 +1,6 @@
 // 온 화면의 빛 쉐이더: 밝은 곳이 번지고, 안개가 흐르고, 물속에는 빛 기둥이 내려온다. 못 쓰는 기기에서는 아무 일도 하지 않는다
 import { build, quality, warm } from './shade.js';
+import { SKY_GLSL, air } from './weather.js';
 
 const BRIGHT = `uniform sampler2D pic; uniform vec2 one; uniform float cut; void main() { vec3 c = vec3(0.);
   for (int i = 0; i < 4; i++) { vec2 o = vec2(i < 2 ? -1. : 1., i == 0 || i == 2 ? -1. : 1.); c += texture2D(pic, uv + o * one).rgb; } c *= .25;
@@ -13,6 +14,7 @@ float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 float cloud(vec2 p) { return noise(p) * .5 + noise(p * 2.1 + 7.) * .3 + noise(p * 4.3 + 3.) * .2; }
+${SKY_GLSL}
 void main() {
   vec2 p = vec2(uv.x, 1. - uv.y) * res, v = uv; float y = p.y - surf, wet = under * smoothstep(0., 10., y + .1);
   if (hole.z > 0.) wet *= exp(-pow((p.x - hole.x) / (hole.y + max(0., y) * .36), 2.));   // 얼음 구멍으로만 빛이 든다
@@ -25,7 +27,7 @@ void main() {
     float a = cloud(q * vec2(.8, 2.1) + vec2(time * .035, time * .012)),
       e = cloud(q * vec2(1.5, 3.3) - vec2(time * .05, 0.)); float f = low * smoothstep(.34, .82, a * .6 + e * .4) * fog;
     c = mix(c, fogc + b * .55, f); } }   // 안개가 닿지 않는 높이는 건너뛴다
-  c += b * bloom;
+  c += b * bloom; if (air.x + air.y + air.z + air.w + drift.w > .02) c = weather(c, b, p, surf);
   if (wet > 0.) {   // 위에서 비쳐 드는 빛 기둥과 어른거리는 물무늬
     float x = p.x + p.y * .34, r = noise(vec2(x / 62., time * .17)) * noise(vec2(x / 23. + 9., time * .23)); float up = exp(-y / (res.y * .62));
     c += vec3(.34, .66, .72) * smoothstep(.2, .62, r) * up * .42 * wet;
@@ -58,5 +60,7 @@ export function finish(cv, w, h, time, o) {
   G.use(2); G.bind('light', A[0].t, 1); G.bind('wide', A[3].t, 2); G.again('pic');
   G.set({ res: [w, h], time: time % 1000, bloom: o.bloom ?? 0.4, fog: o.fog || 0, fogy: o.fogy || h / 2,
     fogc: o.fogc || [0.3, 0.37, 0.44], look: o.look || [w / 2, h / 2],
-    near: o.near || 0, split: o.split || 0, under: o.under || 0, surf: o.surf || 0, hole: o.hole || [0, 1, 0], hud: o.hud || [0, 0, 0, 0] }); G.draw();
+    near: o.near || 0, split: o.split || 0, under: o.under || 0, surf: o.surf || 0, hole: o.hole || [0, 1, 0], hud: o.hud || [0, 0, 0, 0],
+    air: [air.rain, air.snow, air.wind + air.gust * 0.6, air.dust], drift: [air.fall % 600, air.run % 900,
+      0.1 + air.gust * 0.55, air.flash], tip: o.tip || 0 }); G.draw();
 }

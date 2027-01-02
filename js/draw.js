@@ -13,7 +13,8 @@ import { doll } from './doll.js';
 import { shown, waiting } from './art.js';
 import { pace } from './shade.js';
 import { late, loom } from './shade_water.js';
-import { finish } from './shade_glow.js';
+import { finish, lit } from './shade_glow.js';
+import { air, blow, plain } from './weather.js';
 import { view } from './draw_world.js';
 import { orb } from './keep.js';
 import { box, ease, glow, guest, put, tent } from './shapes.js';
@@ -47,7 +48,7 @@ export function makeView() {
   }
   function draw(S, dt) {
     // 물과 안개의 시계. 놓친 놈을 기다리는 동안(lull)에는 거의 멎었다가, 물면 한꺼번에 도로 흐른다. 빠르기만 바꾸므로 튀지 않는다
-    time += dt; flow += dt * (1 - 0.93 * (S.M?.lull || 0)); fx.flow = flow; late(time - flow); pace(dt);
+    time += dt; flow += dt * (1 - 0.93 * (S.M?.lull || 0)); fx.flow = flow; late(time - flow); blow(S.M, dt * (1 - 0.93 * (S.M?.lull || 0))); pace(dt);
     const w = innerWidth, h = innerHeight, q = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)) {
       cv.width = Math.round(w * q); cv.height = Math.round(h * q); cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -64,7 +65,7 @@ export function makeView() {
     eye = [cx, cy, z]; fx.flat = () => g.setTransform(q, 0, 0, q, 0, 0);
     g.setTransform(q * z, 0, 0, q * z, (Math.sin(time * 90) * 14 * S.shake + cx) * q, cy * q);
     if (!S.M) title(w, h);
-    else meX = S.M.kind === 'trip' ? drawTrip(g, S, w, h, time) : S.M.kind === 'deep' ? drawDeep(g, S, w, h, time,
+    else meX = S.M.kind === 'trip' ? drawTrip(g, S, w, h, time, fx) : S.M.kind === 'deep' ? drawDeep(g, S, w, h, time,
       fx) : S.M.kind === 'dive' ? drawDive(g, S, w, h, time,
       fx) : S.M.kind === 'day' ? drawDay(g, S, w, h, time, fx) : drawNight(g, S, w, h, time, fx);
     // 낮에서 밤으로, 다른 물로 넘어갈 때는 한 숨 어두웠다가 걷힌다. 그곳의 그림이 다 풀릴 때까지 기다린다
@@ -72,7 +73,9 @@ export function makeView() {
     if (S.M?.kind === 'day' && S.M.dusk()) shown('hm2_hill');   // 해가 기울면 밤 그림을 미리 푼다
     if (veil > 0) { since += dt; if (since > 0.12 && (since > 1.6 || !waiting())) veil -= dt / 0.6;
       g.setTransform(q, 0, 0, q, 0, 0); box(g, 0, 0, w, h, `rgba(5,7,13,${ease(veil)})`); }
-    finish(cv, w, h, flow, light(S, w, h, dt));
+    const shine = light(S, w, h, dt); if (!lit() && S.M?.kind === 'night') { g.setTransform(q, 0, 0, q, 0, 0);
+      plain(g, w, h, shine.surf, Math.max(0.9, Math.min(1.5, h / 560)), shine.under > 0); }
+    finish(cv, w, h, flow, shine);
   }
   // 곳과 순간마다 다른 빛: 번짐, 안개, 물속, 마지막 순간의 어둠
   // 다 끌려온 마지막 순간. 그 밤의 넷째 줄부터는 반만 다가가 물리지 않게 한다. 물고기인지는 보지 않는다
@@ -92,7 +95,9 @@ export function makeView() {
     const V = M.place ? view(M.place) : null; return { bloom: V?.bloom ?? 0.5, cut: 0.68, hud: fx.hud,
       under: V?.under ? V.under * (1 - M.hide) : 0, surf: (fx.surf || 0) * eye[2] + eye[1],
       hole: V?.pit && fx.pit ? [fx.pit[0] * eye[2] + eye[0], fx.pit[1] * eye[2], 1] : null,
-      fog: (V?.fog ?? 0.5) * (1 - M.hide) * (M.place?.id === 'ness' ? 1 - 0.8 * grown(7) : 1), fogy: (fx.fogy || fx.water || h * 0.5) * eye[2] + eye[1],
+      tip: (fx.tip || 0) * eye[2] + eye[0],
+      fog: ((V?.fog ?? 0.5) + air.rain * 0.05 + air.snow * 0.1) * (1 - M.hide) * (M.place?.id === 'ness' ? 1 - 0.8 * grown(7) : 1),
+      fogy: (fx.fogy || fx.water || h * 0.5) * eye[2] + eye[1],
       near: gloom, look: fx.look && [fx.look[0] * eye[2] + eye[0], fx.look[1] * eye[2] + eye[1]],
       split: Math.max(0, M.tension - 0.75) * 3 + (fx.scare > 0 ? 2 : 0) };
   }

@@ -42,7 +42,7 @@ export function makeWater({ place, M, io, rand }) {
     if (q === 'voice' && !called && M.time > at) {   // 손님일 때 훨씬 자주 부르지만, 물고기일 때도 가끔 들린다
       called = true; if (rand() < (M.bite.kind === 'guest' ? 0.75 : 0.2)) { W.hush = 2.8;
         io.say('"얘야… 회는 누가 뜨고?" 물가에서 여자가 나를 부른다. 아버지 말투다.' + (M.heard() ? '' : ' 손을 떼자.'));
-        io.sfx('whisper', 1); }
+        io.sfx('whisper', place.id + 1); }
     }
     W.gauge = NAMES[q] ? [NAMES[q], left] : null;
     return out;

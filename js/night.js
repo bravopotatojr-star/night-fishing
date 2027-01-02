@@ -8,7 +8,8 @@ import { STORY } from './story.js';
 import { makeWater } from './water.js';
 import { makeTrick, TRICK } from './trick.js';
 import { TONGUE } from './tongue.js';
-import { heft, makePull, raise } from './pull.js';
+import { baitName } from './local.js';
+import { heft, makePull, raise, heavyOf } from './pull.js';
 import { FRIEND, MOOD, WARM, moodOf } from './ghosts.js';
 import { HOOKED, makeHooked } from './hooked.js';
 import { ODD, feelOf, makeOdd } from './odd.js';
@@ -174,7 +175,8 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
   function cast() {
     if (feast === 'star' && M.n % 2) { M.sharp = true; M.meteor = 0.01; io.sfx('glass', 2); }   // 별이 쏟아지는 밤
     if (M.last1) M.last1 = 2; M.sub = 'wait'; M.hasty = 0;
-      M.t = between(F.wait) * (M.fed ? feed.now().fast ?? DOUGH.wait : 1) * (M.sharp ? 0.4 : feast === 'haji' ? 0.6 : 1);
+      M.t = between(taste || (!place && day === 0 && M.n < 2) ? F.soon : F.wait) * (M.fed ? feed.now().fast ?? DOUGH.wait : 1)
+        * (M.sharp ? 0.4 : feast === 'haji' ? 0.6 : 1);
       const read = sign.hit(), eased = sign.eased(), bold = sign.bold();
       M.air = F.air;
       M.mark = 0; M.bite = makeBite(); const [nib, slow] = F.nibble[tapOf(M.bite.fish)];
@@ -341,19 +343,20 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
     io.sfx('bite'); io.feel('bite'); io.fx('bite');
   }
   function fight(dt, inp, free) {
-    const b = M.bite; if (b.twin && !M.watcher && M.time > 2.6) { M.watcher = 0.01; io.say('네시가 저기 있다. 멀리서 내 줄을 보고 있다. 그럼 줄 끝에 있는 것은?'); io.sfx('breath'); }
+    const b = M.bite; M.heavy = b.heavy ??= heavyOf(b); if (b.twin && !M.watcher && M.time > 2.6) { M.watcher = 0.01;
+      io.say('네시가 저기 있다. 멀리서 내 줄을 보고 있다. 그럼 줄 끝에 있는 것은?'); io.sfx('breath'); }
     const want = !free ? 0 : inp.a ? 1 : inp.wind > 0.2 ? inp.wind : 0, hold = want > 0, W = water?.fight(dt, want), K = trick.fight(dt,
       W ? W.power : want, M.lift),
       rod1 = pull.haul(dt, inp, free, K.power), power = K.power * rod1.slow;   // 단추는 온 힘, 스틱은 돌리는 만큼
     M.time += dt; if (!asked && M.time > 0.7) { asked = true; io.say(ASK, 7); } M.reeling = hold; if (!hold && M.time > 1) rested = true;
       M.angle = hold && !inp.a ? inp.turn : null;
     M.pull = b.odd ? feelOf(M, soft, b, dt, hold) : pull.pulling(dt, b, hold || rod1.up > 0, hold);
-    if (b.kind === 'guest' && !b.said && M.time > 40) { b.said = true; io.say('팔이 저리다. 이 줄은 조금도 지치지 않는다.'); }   // 안 끊으면 끝나지 않는 줄이 있다
-    const fed = b.kind === 'guest' && M.time > 70; if (fed && !b.come) { b.come = true; io.say('줄이 스스로 감긴다. 저쪽에서 줄을 타고 온다. 지금 끊자!'); io.sfx('low'); }
+    if (b.kind === 'guest' && !b.said && M.time > 65) { b.said = true; io.say('팔이 저리다. 이 줄은 조금도 지치지 않는다.'); }   // 안 끊으면 끝나지 않는 줄이 있다
+    const fed = b.kind === 'guest' && M.time > 100; if (fed && !b.come) { b.come = true; io.say('줄이 스스로 감긴다. 저쪽에서 줄을 타고 온다. 지금 끊자!'); io.sfx('low'); }
     if (b.odd && !b.said && M.time > ODD.tell) { b.said = true; io.say(b.odd.first); }
     const away = fed || b.tells.includes('comes') ? -F.creep : pull.away(b) * (b.odd ? 0.25 : 1) + (W?.loose || 0),
       mix = (tense, loose, p = power) => loose + (tense - loose) * p;
-    M.dist -= mix(F.reel * wind * (1 - 0.9 * Math.min(1, M.pull)), -away) * dt;
+    M.dist -= mix(F.reel * wind * (1 - 0.9 * Math.min(1, M.pull)), -away) * dt / M.heavy;
     if (hold) {
       click += dt * (1.2 - M.pull) * (0.3 + 0.7 * power);
       if (click > 0.1) { click = 0; io.sfx('reel', M.tension); }
@@ -481,7 +484,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
   M.water = () => (M.chose ? '' : M.sign ? M.sign.say : sign.calm() ? '물이 잠잠하다. 수상하다.' : '');
   M.bait = (i) => {
     if (!place) return BAITS[i];
-    const b = BAITS[i];
+    const b = { ...BAITS[i], name: baitName(place, i, BAITS[i].name) };
     return i === 1 ? { ...b, name: place.bait, line: '이곳 물고기가 가장 좋아하는 미끼' }
       : i === 2 ? { ...b, line: '큰 놈이 온다. 이상한 것도 꼬인다' } : i === 3 && beast ? { ...b, line: '작은 물고기가 문다. 이상한 것은 안 문다' } : b;
   }; M.rain = () => water?.rain || 0;

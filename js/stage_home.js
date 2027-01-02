@@ -1,4 +1,5 @@
 // 우리 마을의 밤들: 둘째 밤 갈대밭의 나룻배, 셋째 밤 무너진 옛 선착장, 넷째 밤 드러난 기와지붕 위. 첫째 밤의 선착장은 stage.js에 있다
+import { sway } from './weather.js';
 import { put, shown, wide } from './art.js';
 import { afloat, bank, lapping, ripple } from './draw_world.js';
 import { box, circ, fade, glow, mirror, oval, seedy } from './shapes.js';
@@ -24,12 +25,12 @@ export const FERRY = {
     for (let i = 0; i < 4; i++) mist(g, w * 1.1, wy - (i * 30 - 24) * k, k * (1.5 - i * 0.14), time * (0.5 + i * 0.2) + i * 37, 0.15); shade(g, P);
   },
   trees(g, { w, h, wy, k, time }) {   // 물길을 좁히는 갈대. 오른쪽은 가깝고 크다
-    const s = Math.min(h * 0.3, 210 * k); put(g, 'reeds2', w * 0.74, wy + 16 * k, s * 0.46, { a: 0.9, rot: Math.sin(time * 0.6) * 0.02 });
-    put(g, 'reeds', w * 1.0, wy + 54 * k, s * 1.5, { flip: true, rot: Math.sin(time * 0.7 + 1) * 0.02 });
+    const s = Math.min(h * 0.3, 210 * k); put(g, 'reeds2', w * 0.74, wy + 16 * k, s * 0.46, { a: 0.9, rot: sway(time, 0.6) * 0.02 });
+    put(g, 'reeds', w * 1.0, wy + 54 * k, s * 1.5, { flip: true, rot: sway(time, 0.7, 1) * 0.02 });
   },
   floor(g, P) {
     const { w, h, gy, c, k, tip, time, tx } = P, end = tip + 52 * c, line = gy + 38 * c;
-    put(g, 'reeds', Math.min(tx - 30 * c, w * 0.06), gy + 20 * c, 190 * c, { rot: Math.sin(time * 0.6) * 0.02 });
+    put(g, 'reeds', Math.min(tx - 30 * c, w * 0.06), gy + 20 * c, 190 * c, { rot: sway(time, 0.6) * 0.02 });
     mirror(g, end - 26 * c, line - 2 * c, Math.min(h - gy, 90 * c), time, c, '6,10,16');
     afloat(g, -40, end + 40 * c, line, c, time, () => bank(g, 'hm_ferry', end, gy, 66 * c, { rise: 0.13 }));
     lapping(g, -20, end - 8 * c, line, c, time, '186,206,222', 10); oval(g, tip - 20 * c, gy + 3 * c, 60 * k, 3 * c, 'rgba(255,206,130,.12)');
@@ -38,7 +39,7 @@ export const FERRY = {
     if (lit) glow(g, tx + x + 10 * c, gy - 26 * c, 34 * c, '255,190,104', lit); },
   light, front(g, { w, h, k, time }) { const s = Math.min(h * 0.34, 230 * k); put(g, 'reeds', w * 0.02, h + s * 0.1, s * 1.1,
     { rot: Math.sin(time * 0.8) * 0.03 });
-    put(g, 'reeds2', w * 0.17, h + s * 0.14, s * 0.42, { flip: true, rot: Math.sin(time * 0.7 + 2) * 0.03 }); },
+    put(g, 'reeds2', w * 0.17, h + s * 0.14, s * 0.42, { flip: true, rot: sway(time, 0.7, 2) * 0.03 }); },
 };
 
 // 셋째 밤: 물이 올라온 옛 선착장. 물속의 지붕이 바로 아래 보인다

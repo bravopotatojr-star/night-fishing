@@ -42,7 +42,7 @@ export function makeVisitors({ rand, io, M, sit, both, dark, friend = '', ghosts
         v.next = v.t - V.knockAt;
         v.beat = 0;
         io.sfx('breath');
-        io.sfx('whisper', 0);
+        io.sfx('whisper', place ? place.id + 0 : 0);
       io.say((tongue?.home ? `"${tongue.home}" ` : '') + (greetAs || W.peek)); greetAs = '';
     }
     else if (v.ghost) { M.visitor = null; sit(W.sat); }
@@ -59,8 +59,9 @@ export function makeVisitors({ rand, io, M, sit, both, dark, friend = '', ghosts
         amp: 1.3 });
     } else if (hidden) {
       const got = Math.min(M.kg, V.takes);
-      leave(v); M.kg -= got; if (got) M.haul.pop(); io.sfx('miss');
-      io.say(got ? `"주인 없는 물고기네?" 사람이었다. ${got}칸을 가져갔다.` : '"아무도 없나?" 사람이었다. 그냥 돌아간다.');
+      leave(v); M.kg -= got; if (got) M.haul.pop(); io.sfx('miss'); const call = tongue?.home ? `"${tongue.home}" ` : '';
+        if (call && !ghosts) io.sfx('whisper', place.id + 0);
+      io.say(call + (got ? `"주인 없는 물고기네?" 사람이었다. ${got}칸을 가져갔다.` : '"아무도 없나?" 사람이었다. 그냥 돌아간다.'));
     }
     else {
       const i = rand() < 0.4 ? 2 : rand() < 0.5 ? 1 : 0;
@@ -101,8 +102,8 @@ export function makeVisitors({ rand, io, M, sit, both, dark, friend = '', ghosts
       else if (v.knock && v.t <= v.next) {   // 똑, 똑, 똑
         v.knock--; v.next = v.t - W.knock[1];
         io.sfx(W.sfx, 1); io.feel('knock'); io.fx('knock');
-        if (!v.knock) io.sfx('whisper', 1);
-        if (!v.fooled) { v.fooled = true; io.say(W.lure); }
+        if (!v.knock) io.sfx('whisper', place ? place.id + (W.lure === tongue?.lure?.[0] ? 1 : 2) : 1);
+        if (!v.fooled) { v.fooled = true; io.say((W.lure === tongue?.lure?.[0] ? `"${tongue.lure[1]}" ` : '') + W.lure); }
       }
       else if (v.give && v.t <= 0) {
         v.given = true; v.t = V.give[1]; (bag.back ||= {})[W.id] = true; io.learned(); io.sfx('bell'); io.feel('land');

@@ -52,11 +52,13 @@ export const TELLS = {
 };
 
 export const FIGHT = {
-  wait: [1.0, 2.0], air: 0.55, nibble: { leap: [0, 1], dive: [2, 1.3], small: [2, 0.6], plain: [1, 1] }, nibbleGap: [0.45, 0.9], early: 0.8,
+  wait: [4, 8.5], soon: [1.8, 3.2], air: 0.55, nibble: { leap: [0, 1], dive: [2, 1.3], small: [2, 0.6], plain: [1, 1] }, nibbleGap: [0.45, 0.9], early: 0.8,
     earlyAll: 2, window: 1.1, quick: 0.08, late: 0.06, startDist: 0.78,
     reel: 0.115, run: 0.17, drift: 0.012, creep: 0.05,
   // 낚싯대 당기기: 세우는 데 raise초, 눕히는 데 lower초. 한 번 세우면 pump만큼 끌려오고, 눕힐 때 감지 않으면 도로 간다
   raise: 0.45, lower: 0.5, pump: 0.11, liftHold: 0.1, liftPull: 0.3, jerk: 0.16, bow: 0.14,
+  // 몸이 길수록 오래 버틴다. 진짜 낚시의 비율을 줄인 것: [기준 cm, 그때의 초, 길이에 따라 느는 굽이, 지금 재어지는 초, 작은 놈과 큰 놈의 끝]
+  heavy: [20, 7, 0.65, 8.5, 0.9, 5.2], lord: 2.4, first: 0.6, weary: 0.5,   // first 첫 달리기가 더 긴 만큼, weary 지칠수록 쉬는 시간이 느는 만큼
   grand: 0.8,   // 크기가 이보다 크면 "큰 놈"이라 한 칸 더
   // 줄이 팽팽해지는 빠르기 [첫 밤, 맨 끝], 풀리는 빠르기, 끝까지 팽팽한 채 버티는 초, 다시 할 때마다 너그러워지는 만큼과 그 끝
   mercy: [0.13, 0.5, 4],   // 첫 밤에 줄이 터질 때마다: 느려지는 팽팽함, 늘어나는 버팀, 많아야 몇 번까지

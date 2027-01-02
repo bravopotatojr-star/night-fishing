@@ -33,18 +33,26 @@ export function heft(b, f, q, tire = b.tire) {
   b.q = q; b.amp = f.amp * (PULL.big[0] + PULL.big[1] * q); b.dur = f.dur * (PULL.big[2] + PULL.big[3] * q);
   b.tire = tire + PULL.big[4] * (q - 0.4); return b;
 }
+// 몸집에 따라 끌려오는 거리를 나누는 수. 줄 끝이 손님이어도 그 물고기의 몸집을 흉내 내므로 이것으로는 알 수 없다
+export function heavyOf(b) {
+  if (b.odd || b.kind === 'thing' || !b.fish) return 1;
+  const [base, sec, bend, now, lo, hi] = F.heavy, [a, z] = b.fish.cm || [0, 0], cm = b.cm || a + (z - a) * (b.q ?? 0.5);
+  return cm > 0 ? Math.max(lo, Math.min(hi, sec * (cm / base) ** bend / now)) : F.lord;
+}
 export function makePull({ M, io, rand, late, first = false, turns = () => false, nod = () => false }) {
   const between = ([a, b]) => a + (b - a) * rand();
   let top = 0, gain = 0, held = 0, hopAt = 0, told = {};
   const say = (k, s) => { if (!told[k] && M.bite?.fish.id !== 'juin') { told[k] = true; io.say(s); } };
   const P = { cast() { top = gain = held = hopAt = 0; M.hop = M.slack = 0; }, strike(v) { M.lift = top = v; gain = 0; } };
   function surge(b, near) {
-    b.i++; b.wear = b.i ? (b.wear || 0) + PULL.tire[0] + PULL.tire[1] * Math.min(1, held / Math.max(0.1, b.s?.dur || 1)) : 0; held = 0;
+    b.i++; b.wear = b.i ? (b.wear || 0) + (PULL.tire[0] + PULL.tire[1] * Math.min(1, held / Math.max(0.1, b.s?.dur || 1))) / (M.heavy || 1) ** 0.7 : 0;
+      held = 0;
     if (near) b.wear *= PULL.last[1];
     const even = b.tells.includes('clock'), tired = b.tells.includes('same') ? 1 : b.tire ** b.wear, noise = 1 + (rand() * 2 - 1) * F.noise;
     const long = 0.8 + rand() * 0.4, gap = between(F.gap), echo = b.tells.includes('echo');
-    b.s = { t: echo ? 0 : -PULL.nudge[0], hit: false, amp: b.amp * tired * noise, dur: b.dur * (even ? 1 : long), 
-      rest: Math.max(0.15, b.rest * (even ? 1 : gap) - (echo ? 0 : PULL.nudge[0])) };   // 예고는 쉬는 시간 안에서 한다. 박자가 흐려지지 않게
+    b.s = { t: echo ? 0 : -PULL.nudge[0], hit: false, amp: b.amp * tired * noise, 
+      dur: b.dur * (even ? 1 : long * (b.i ? 1 : 1 + F.first * Math.min(1, M.heavy / 3))),   // 첫 달리기가 가장 길다
+      rest: Math.max(0.15, b.rest * (even ? 1 : gap * (1 + F.weary * (1 - tired))) - (echo ? 0 : PULL.nudge[0])) };   // 예고는 쉬는 시간 안에서 한다. 박자가 흐려지지 않게
     // 뛰는 것은 물고기뿐이다. 안 뛰었다고 손님은 아니다
     b.s.hop = b.kind === 'fish' && b.fish.way === 'leap' && b.i > 0 && rand() < PULL.hop[0];
   }
@@ -87,7 +95,8 @@ export function makePull({ M, io, rand, late, first = false, turns = () => false
   };
   // 되돌아 달려온다: 다가온 만큼 줄이 늘어진다. 감아 들인 만큼 내 것이 되고, 못 감은 만큼 도로 간다. 벌은 없다
   function run(dt, b, reel) {
-    const [time, far, take] = PULL.back; b.back += dt; M.dist = Math.max(0.06, M.dist - far * dt / time);
+    const [time, far0, take0] = PULL.back, far = far0 / M.heavy ** 0.5, take = take0 / M.heavy ** 0.5; b.back += dt;
+      M.dist = Math.max(0.06, M.dist - far * dt / time);
     b.loose = Math.max(0, (b.loose || 0) + far * dt / time - (reel ? take * dt : 0)); M.slack = Math.min(1, 0.25 + b.loose / far * 1.5);
     if (b.back < time) return 0;
     M.slack = 0; M.dist += b.loose; const good = b.loose < far * 0.4;
@@ -114,7 +123,8 @@ export function makePull({ M, io, rand, late, first = false, turns = () => false
     M.lift += Math.max(-dt / F.lower, Math.min(dt / F.raise, goal - was));
     const up = Math.max(0, M.lift - was), down = Math.max(0, was - M.lift);
     if (M.lift < PULL.again) top = M.lift;
-    if (M.lift > top) { const got = (M.lift ** 2 - top ** 2) * F.pump * (1 - 0.9 * Math.min(1, M.pull)); top = M.lift; gain += got; M.dist -= got; }
+    if (M.lift > top) { const got = (M.lift ** 2 - top ** 2) * F.pump / (M.heavy || 1) * (1 - 0.9 * Math.min(1, M.pull)); top = M.lift; gain += got;
+      M.dist -= got; }
     if (down && was > 0) { const back = gain * down / was; gain -= back; M.dist += back * (1 - Math.min(1, power * 1.4)); }
     return { up, slow: up / dt * F.raise > 0.3 ? PULL.lift : 1,
       load: M.lift * (F.liftHold + F.liftPull * M.pull) + (up / dt * F.raise) * F.jerk - (down / dt * F.lower) * F.bow };
