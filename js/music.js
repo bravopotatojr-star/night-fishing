@@ -138,7 +138,7 @@ function beat(u, t, unit) {
 /* 프레임마다 부른다. id 곡, level 크기 0~1, bend 틀어짐 0~1(겁나는 것이 가까울수록). 화면이 멎으면 음악도 멎는다.
    air는 밤의 날씨: 있으면 녹음된 곡이 맡는다 */
 export function score(id, level, bend = 0, air = null) {
-  if (!ctx || ctx.state !== 'running') return; if (tape.roll(air, level, bend)) id = '';
+  if (!ctx || ctx.state !== 'running') return; if (tape.roll(id, air, level, bend)) id = '';
   const t = ctx.currentTime;
   if (id !== now) { now = id; tune = TUNE[id] || null; bed(tune); if (tune) song = compose(tune, names.indexOf(id) * 97 + 5); at = 0; next = t + 1; }
   bus.gain.setTargetAtTime(tune ? level * 0.55 * VOL[id] : 0, t, 0.5); drop = -bend * 46;

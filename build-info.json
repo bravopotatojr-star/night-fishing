@@ -1,7 +1,7 @@
 {
-  "game": "e54df3f69711",
-  "files": 153,
-  "bytes": 7866113,
+  "game": "2990e2e64425",
+  "files": 154,
+  "bytes": 10001699,
   "list": [
     "CREDITS.txt",
     "assets/art.webp",
@@ -33,6 +33,7 @@
     "assets/splash.mp3",
     "assets/step.mp3",
     "assets/thunder.mp3",
+    "assets/title.mp3",
     "assets/wet_steps.mp3",
     "assets/whisper.mp3",
     "duo.css",
