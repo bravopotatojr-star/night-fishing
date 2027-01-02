@@ -52,15 +52,18 @@ export function theMoon() {
 }
 // 달빛의 세기: 보름이면 1, 그믐이면 희미하다
 export const moonlight = () => 0.22 + 0.78 * theMoon().lit;
-// 이미 그린 둥근 달 위에 그늘을 얹는다. 어떤 달 그림에도 쓸 수 있다
-export function moonShade(g, x, y, r, color = '12,22,44') {
-  const { lit, turn } = theMoon(), e = r + 0.3;
-  if (lit > 0.995) return;
-  g.save(); g.translate(x, y); g.rotate(turn);
-  for (const [off, a] of [[0.05, 0.4], [0, 0.55], [-0.05, 0.72]]) {   // 밝고 어두운 경계를 조금 부드럽게
-    const edge = Math.max(-1, Math.min(1, 1 - 2 * lit + off * Math.min(1, lit * 6)));
-    g.fillStyle = `rgba(${color},${a})`; g.beginPath(); g.arc(0, 0, e, -Math.PI / 2, Math.PI / 2, true);
-    g.ellipse(0, 0, Math.abs(edge) * e, e, 0, Math.PI / 2, -Math.PI / 2, edge > 0); g.fill();
+// 달빛의 명암: 점마다 공의 기울기를 셈해 해와 마주 본 만큼만 밝힌다. 어두운 쪽은 거의 비쳐 하늘이 그대로 보인다(지구에서 되비친 빛만 조금)
+// 달 모양이 바뀔 때만 한 번 만든다. 돌려주는 것은 불투명도만 있는 그림이라 어떤 달 그림에도 겹쳐 쓴다
+let mask = null, maskKey = '';
+export function moonMask(size = 192) {
+  const { lit, turn } = theMoon(), key = [size, lit, turn].join(); if (key === maskKey) return mask; maskKey = key;
+  mask ??= document.createElement('canvas'); mask.width = mask.height = size;
+  const g = mask.getContext('2d'), P = g.createImageData(size, size), d = P.data, r = size / 2, a = Math.acos(Math.max(-1, Math.min(1, 2 * lit - 1)));
+  const sx = Math.sin(a) * Math.cos(turn), sy = Math.sin(a) * Math.sin(turn), sz = Math.cos(a);
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    const x = (i + 0.5 - r) / r, y = (j + 0.5 - r) / r, q = x * x + y * y, e = Math.max(0, Math.min(1, (1 - Math.sqrt(q)) * r + 0.5)); if (!e) continue;
+    const c = x * sx + y * sy + Math.sqrt(Math.max(0, 1 - q)) * sz, t = Math.max(0, Math.min(1, (c + 0.1) / 0.3)), s = t * t * (3 - 2 * t);
+    d[(j * size + i) * 4 + 3] = 255 * e * (0.05 + 0.95 * s);
   }
-  g.restore();
+  g.putImageData(P, 0, 0); return mask;
 }

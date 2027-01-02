@@ -1,8 +1,8 @@
 // 화면의 흐름(첫 화면, 낮, 밤, 사전, 끝)과 공통 상태. 놀이는 day.js와 night.js에 있다
 import { nightNo } from './moon.js';
 import { FRIEND, friendOf } from './ghosts.js';
-import { after, hintOf, owing, tideOf } from './next.js';
-import { ASKS, DAYS, FEEL, FIRST, MIN_TEXT_MS, MS_PER_CHAR, NIGHT, PANEL_LOCK, SHAKE_SEC, SHOP, STARTS } from './rules.js';
+import { after, hintOf, missed, owing, tideOf } from './next.js';
+import { ASKS, DAYS, FEEL, FIRST, FISH, MIN_TEXT_MS, MS_PER_CHAR, NIGHT, PANEL_LOCK, SHAKE_SEC, SHOP, STARTS } from './rules.js';
 import { rng } from './rng.js';
 import { makeDay } from './day.js';
 import { makeNight } from './night.js';
@@ -50,13 +50,25 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     learned: () => keep(),
     fail: () => { S.fails++; },
     shake: () => { S.shake = SHAKE_SEC; },
-    say(text) { hush('user'); S.cap = { text, shown: 0, left: Math.max(MIN_TEXT_MS, [...text].length * MS_PER_CHAR) / 1000 }; },
-    caught(id, cm) { const o = bag.fish[id] || [0, 0]; bag.fish[id] = [o[0] + 1, Math.max(o[1], cm)]; keep(); },
+    say(text, least = 0) { hush('user'); S.cap = { text, shown: 0, left: Math.max(least * 1000, MIN_TEXT_MS, [...text].length * MS_PER_CHAR) / 1000 }; },
+    caught(id, cm) { const o = bag.fish[id] || [0, 0]; bag.fish[id] = [o[0] + 1, Math.max(o[1], cm)];
+      const L = saved.world?.lost, w = place && L?.[place.id]; if (w && w[0] === id && cm >= w[1]) delete L[place.id]; keep(); },
+    lost(id, cm) { const L = place && saved.world && (saved.world.lost ||= {}); if (L && place.fish.some((f) => f.id === id) && !(L[place.id]?.[1] >= cm)) {
+      L[place.id] = [id, cm]; keep(); } },
     next: night, end, home: title,
     tasted(how) {   // 첫 줄에서 고른 것이 그날 밤까지 남는다
       const sat = how === 'land'; saved.tasted = true; bag.follow = sat && 'first'; bag.gift = !sat; keep();
       show('clear', sat ? '그것이 뒤에 앉았다' : how === 'cut' ? '줄을 끊었다' : '그것이 줄을 놓았다',
         sat ? '돌아보지 않고 텐트까지 걸었다. 발소리가 하나 더 들렸다.' : '미끼가 그대로 떠올랐다. 줄 끝에 있던 것은 무엇이었을까?', '첫째 날로'); S.first = true; },
+    chatted() { bag.chat.day = nightNo(); },
+    recall() {   // 이름을 찾은 이들이 기억해 주는 것: 내가 만난 가장 큰 물고기, 가짓수, 떠나온 밤, 지난번 물
+      const all = [...FISH, ...PLACES.flatMap((p) => p.fish)].filter((f) => bag.fish[f.id]?.[1]),
+        f = all.sort((a, b) => bag.fish[b.id][1] - bag.fish[a.id][1])[0];
+      const was = PLACES.find((p) => p.id === saved.world?.was); if (!f || !was || was === place) return null;
+      return { top: f.name, cm: bag.fish[f.id][1], kinds: all.length, nights: saved.nights || 1,
+        names: ['하나', '둘', '셋', '넷', '다섯', '여섯'][Object.keys(bag.back).length - 1],
+        many: all.reduce((a, b) => (bag.fish[b.id][0] > bag.fish[a.id][0] ? b : a)).name, was: was.name };
+    },
     last() { place = null; S.fx.length = 0; S.M = makeLast({ io, lord: saved.world.lord, back: bag.back ||= {}, odd: bag.odd }); S.phase = 'play';
       S.panel = null;
       S.lock = PANEL_LOCK;
@@ -76,7 +88,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   function show(phase, head, line, ok) { hush('user'); S.phase = phase; S.panel = { head, line, ok }; S.lock = PANEL_LOCK; clear(); }
   // 같은 곳에 다시 가도 다른 밤이 되게, 곳과 몇 번째 여행인지를 함께 섞는다
   const tide = () => ({ ...tideOf(PLACES.slice(0, Object.keys(saved.world?.done || {}).length + TRIP.open),
-    nightNo()), friend: friendOf(saved.back, saved.chat) });
+    nightNo()), friend: saved.chat?.day === nightNo() ? '' : friendOf(saved.back, saved.chat) });
   const dice = () => rng(seed * 31 + S.day * 7 + S.tries * 977 + (place ? (PLACES.indexOf(place) + 1) * 7919 + saved.nights * 104729 : 0));
   function begin(i) {
     place = null; S.day = i; S.at = STARTS.filter((s) => s.day <= i).at(-1).id; S.tries = 0;
@@ -94,7 +106,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     S.fx.length = 0;
     S.M = makeNight({ rand: dice(), io, day: S.day, bag, baits, dark: dark(), place, seen: !!(place && saved.world?.done[place.id]), tries: S.tries,
       stamps: Object.keys(saved.world?.done || {}).length, kept: S.tries ? S.kept : 0, ...(place && tide().place === place ? { tide: tide().fish.id,
-        friend: tide().friend } : {}) });
+        friend: tide().friend } : {}), lost: place && saved.world?.lost?.[place.id] });
     S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear(); if (gave) io.say('상점 아저씨가 지렁이를 조금 챙겨 주었다.');
   }
   function end(how, line) {
@@ -110,7 +122,9 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     if (place) { stamp(line); return; }
     if (S.day === STORY.drag && !bag.story.met) { S.fx.length = 0; S.M = makeDeep({ io, day: S.day, haul: S.M.haul }); clear(); return; }
     baits = null; bag.haul.push(...S.M.haul); bag.follow = false;
-    if (S.day < last) { keep(S.day + 1); show('clear', '아침이 왔다', line, `${DAYS[S.day + 1]}로`); S.panel.next = after(bag, null, S.day).trim(); } else {
+    if (S.day < last) { keep(S.day + 1); show('clear', '아침이 왔다',
+      line + (S.day === 0 && S.M.baits.some((n) => n > 0) ? ' 남은 미끼는 물고기에게 뿌려 주었다.' : ''), `${DAYS[S.day + 1]}로`);
+        S.panel.next = after(bag, null, S.day).trim(); } else {
       const [head, tale] = ending(bag.story, Object.keys(ASKS).filter((k) => bag.helped[k]).length);
       if (saved.world) Object.assign(saved.world, { lord: bag.story.lord || null, last: false });   // 네 밤을 다시 하면 마지막 끝도 다시 정해진다
       keep('end'); show('end', head, `${tale} (모두 ${bag.earned}냥을 벌었다)`, '그런데…'); S.panel.more = true;
@@ -135,7 +149,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   function stamp(line) {
     const done = saved.world.done; baits = null;
     done[place.id] = Math.max(done[place.id] || 0, S.M.kg); saved.world.was = place.id; const sold = sell(); keep();
-    show('clear', `${place.name} 도장을 찍었다`, line + sold, '세계 지도로'); S.panel.next = after(bag, place).trim();
+    show('clear', `${place.name} 도장을 찍었다`, line + sold, '세계 지도로'); S.panel.next = missed(saved.world, place) || after(bag, place).trim();
   }
   function title() { hush('user'); S.phase = 'title'; S.at = null; S.M = null; place = null; S.panel = null; S.ask = false; S.lock = PANEL_LOCK; }
   function fresh(from) {
@@ -154,8 +168,8 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   S.was = () => {   // 첫 화면의 한마디: 지난번 물에서 아직 모르는 것, 돌려줄 것, 오늘 밤의 물때 차례로
     if (!roam() || due()) return '';
     const p = PLACES.find((q) => q.id === saved.world?.was), h = p && hintOf(saved, p);
-    const T = tide(); return h ? `지난번 물: ${p.name}. 아직 모르는 것: ${h}` : owing(saved)
-      || `오늘 밤 ${T.place.name}: ${T.fish.name}, 큰 놈이 든다.` + (T.friend ? ' ' + FRIEND[T.friend].there : '');
+    const T = tide(), m = missed(saved.world, p); return m || (h ? `지난번 물: ${p.name}. 아직 모르는 것: ${h}` : owing(saved)
+      || `오늘 밤 ${T.place.name}: ${T.fish.name}, 큰 놈이 든다.` + (T.friend ? ' ' + FRIEND[T.friend].there : ''));
   };
   S.world = () => saved.world || { done: {} };
   function confirm() {

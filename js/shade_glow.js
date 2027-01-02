@@ -21,9 +21,10 @@ void main() {
   if (split > 0.) { vec2 o = (v - .5) * split * .014; c.r = texture2D(pic, v + o).r; c.b = texture2D(pic, v - o).b; }
   vec3 b = texture2D(light, v).rgb * .62 + texture2D(wide, v).rgb * .8;
   if (fog > 0.) {   // 물낯을 따라 두 겹으로 흐르는 안개. 등불 곁에서는 그 빛을 머금는다
-    vec2 q = p / 210.; float low = exp(-pow((p.y - fogy) / (res.y * .17), 2.)), a = cloud(q * vec2(.8, 2.1) + vec2(time * .035, time * .012)),
+    vec2 q = p / 210.; float low = exp(-pow((p.y - fogy) / (res.y * .17), 2.)); if (low > .006) {
+    float a = cloud(q * vec2(.8, 2.1) + vec2(time * .035, time * .012)),
       e = cloud(q * vec2(1.5, 3.3) - vec2(time * .05, 0.)); float f = low * smoothstep(.34, .82, a * .6 + e * .4) * fog;
-    c = mix(c, fogc + b * .55, f); }
+    c = mix(c, fogc + b * .55, f); } }   // 안개가 닿지 않는 높이는 건너뛴다
   c += b * bloom;
   if (wet > 0.) {   // 위에서 비쳐 드는 빛 기둥과 어른거리는 물무늬
     float x = p.x + p.y * .34, r = noise(vec2(x / 62., time * .17)) * noise(vec2(x / 23. + 9., time * .23)); float up = exp(-y / (res.y * .62));

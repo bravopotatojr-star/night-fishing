@@ -26,108 +26,116 @@ eeds at least one ingredient.|{0}: none left. Gather some by the water.|In this 
 icky.|Good enough.|A bit crumbly.|Balls of dough: {0}! {1} Throw them in tonight.|Big, rare fish|Big fish|Rare fish|Fish|The dough is in! {0} are gath
 ering. Good for two casts only.|Dig|Shake|Fireflies|Rubber shoe|Shop|Dive|Start the night|Look closer|Make dough|Set trap|Pull up trap|Too soon|Now!|W
 ait for the glow…|Spot on! +2|Missed|Caught them all! +2|Empty bottle|Night Fishing|Breath|Let go now!|Too much!|Hold to pour water|Let go in the gree
-n|Press when the rings meet|Slap!|That First Lake|Line tremor|{1} · {0}|Left-handed layout: on|Left-handed layout: off|Big buttons: on|Big buttons: of
-f|Vibration: on|Vibration: off|Tap to reel: on|Tap to reel: off|Tilt to pull: on|Tilt to pull: off|No tilt sensor|It sat down behind me|I cut the line
-|It let go of the line|I walked to the tent without looking back. There was one extra set of footsteps.|The bait floated up untouched. What was on th
-e end of that line?|To day one|Back to the water|I woke up by the water. The basket is right where I left it.|The shopkeeper slipped me a few more wor
-ms.|Didn't Last the Night|{0} of your catch is still in the bucket.|Packed a few more worms.|Retry from {0}|Try this night again|Morning Has Come|On t
-o {0}|{0} (Coins earned in all: {1})|And yet…|Sold the fish and packed {0} extra dough for the next water.|Sold the fish for {0} coins.|Stamped: {0}|T
-o the world map|Continue ({0})|Fishing trip|Start|Yes, the four nights again|Yes, start over|New game|Continue first lake ({0})|Replay the first lake|
-Last water: {0}. Still unknown: {1}|Tonight at {0}: {1}. The big ones are in.|"Anybody in there?" It's standing outside the tent.|"Knock knock. They'v
-e gone. You can come out now."|The shadow is shrinking.|That was no person knocking. It sat down behind me.|That was no person come to watch. It sat d
-own behind me all the same.|Someone's coming. Look carefully for feet and a shadow.|"I should have put the lid on the soybean jar." It slides off towa
-rd the water. Safe to come out now.|Someone's coming, on the way home from a feast, they say.|"Have you seen my other shoe?" It's feeling along the gr
-ound outside the tent.|"Oh, here it is." Silence. …I can still hear breathing.|"The gate wouldn't open that day either." The humming fades away.|The o
-ne looking for a shoe sat down behind me. There never was a shoe.|An errand boy is coming with a lantern.|"Could I trouble you for a light?" The lante
-rn went out. It's pitch-dark outside.|"The light's on now. Do come and see." It's still dark outside.|"They say there's a fire that burns even when we
-t." A blue light walks off across the water.|The lantern went out. Behind me, someone is asking for a light.|An old gentleman in a horsehair hat is co
-ming, slowly.|"Ahem. How many are you in there?" He clears his throat.|"One, two, three… four." I'm alone in the tent.|"What time does the feast end?
-" He bows once and leaves.|"Pardon me." The old gentleman sat down behind me. There's nothing under the hat.|Someone with long hair stands outside th
-e tent. She doesn't knock.|It's Dad's voice. "It's only me, son. Come on out."|"I can't find my cat." The sound of dragging hair heads for the river.|
-It wasn't Dad calling. It sat down behind me.|A wet hat stands outside the tent. Drip, drip.|"Stay for just one dance." I can hear feet keeping time.|
-"Tickets, please." Outside the tent, the snip of a ticket punch.|"We have one empty seat. You may board now."|"The band isn't aboard, so we can't leav
-e." Footsteps go off across the water.|The ticket man sat down behind me. The ticket in his hand has my name on it.|The old gentleman in the horsehai
-r hat is back.|"Ahem. More of you than before, I see." He counts on his fingers outside the tent.|"One, two, three, four… five." The last one comes fr
-om right behind me.|The old gentleman in the horsehair hat is coming. Not even a cough this time.|He just stands there, saying nothing.|He stands a lo
-ng while, then simply goes.|"No hole in your ticket, I see." The punch clicks right outside the canvas.|"Just say your name. I'll write it down."|"I'v
-e been keeping your hat." The shadow of a straw hat slides in under the canvas.|There is no hat. Only a boat ticket, dated today.|It is my own voice
-. "Father, it's me. Let me in."|No one calls. Something outside breathes in time with me.|"A slow one this time." His feet tap in time with my heart.|
-"You were here before, weren't you?" It doesn't knock.|"There you are. I can hear you breathing."|Suni|I set the soybean jar down beside her. "…The li
-d is on." She held it a long while, then told me her name. "I'm Suni."|I slid the soybean jar under the canvas. "…The lid is on." She held it a long w
-hile, then told me her name. "I'm Suni."|Suni sat down. Her hands smell of soybean paste.|Yeonhwa|I stood the gate up beside her. It creaks open. "No
-w I can leave. I'm Yeonhwa."|I stood the gate up outside. It creaks open. "Now I can leave. I'm Yeonhwa."|Yeonhwa sat down. She's wearing both shoes.|
-Makdong|A red ember floated up into the lantern. The wet lantern glows. "They call me Makdong. Now I can see the way."|Makdong sat down. The lantern i
-s lit.|Old Yun|I held out the wall clock. "A quarter past nine. So the feast is long over." He straightens his hat and gives his name. "Yun Deoksu."|O
-ld Yun sat down. He no longer counts.|Nile River|Basma|I held out the stone cat. At its purr, the long-haired one looks up for the first time. "I'm Ba
-sma. I was looking for her."|Mississippi River|Henry|I held out the trumpet. A tune rises from the boat. "All aboard now. The name's Henry." He punche
-s the ticket and goes.|Suni is already there.|Suni got here before me.|"The soybean paste still tastes the same. Want a spoonful?" Suni licks her fing
-er and grins.|"From the bottom of the well, the sky was the size of a coin. Here there's sky to spare."|"Mom told me to close the lid. She can't scol
-d me now. I've lived longer than her. Oh, well, not lived."|Yeonhwa is already there.|Yeonhwa got here before me.|"I just go barefoot these days. Th
-e water's warm."|"Yesterday I met the one who locked the gate that day. Still clutching the key."|"I'm not ready to forgive. I think I'll just fish to
-morrow, too."|Makdong is already there.|Makdong got here before me.|"I still haven't been paid for that errand. What would a hundred years come to?"|"
-I stand here with my lantern and the fish line up. I've come up in the world."|"I know every road now, so I'd like to get lost. Today I took the lon
-g way on purpose."|Old Yun is already there.|Old Yun got here before me.|"One, two. You and me. A fine number."|"I threw the clock back in the water
-. I've nowhere left to be late for."|"There was an empty place at the table that day. I wondered who the fifth was. It was you."|Basma is already ther
-e.|Basma got here before me.|"I've finally named the cat. Stone. It took me three thousand years to decide."|"I don't use your father's voice anymore
-. Do give him my regards."|"Every river has its cats. They say the best seat is next to an angler."|Henry is already there.|Henry got here before me.|
-"The boat has left. I got off. My first holiday in a very long while."|"The band is practicing a new number. I hear it's called 'The Nibble.'"|"I've w
-ritten your name on the ticket. I left the date blank, so you can fish a good long while."|A purr circles the tent once. No footsteps.|"Basma is doin
-g well. Come out and pet the cat with me."|The purring fades toward the river.|Cat tracks appear in the sand, one by one. They stop at the tent.|"Meow
-." A person made that sound.|The tracks end at the water's edge.|"I'm here in Henry's place. No tickets tonight." An empty uniform stands there.|"Bu
-t you have one bag too many. Come out and count them."|The empty uniform straightens its cap and goes.|A trumpet plays far away. The tent cloth swell
-s in time with it.|"Taking requests. Come closer and tell me."|The last note lingers long over the water.|Someone's coming, humming. No shadow, bu
-t a smell of buckwheat jelly. Goblins love that stuff.|"Oho, asleep already?" The dokkaebi left a handful of bait by my pillow.|A dokkaebi goblin! I
-t taps the water with its club and fish leap into the basket. +3|A dokkaebi goblin! "Wrestle me!" I won. It pays up with a handful of bait and goes.|
-A dokkaebi goblin! It jumbles up my bait box and laughs until it has to hold its belly.|The shopkeeper brought hot fish-cake soup. We watch the bobbe
-r and say nothing. He leaves a handful of bait.|A shooting star. At the water's edge, someone with a blue lantern looks up too. "They say there's a fi
-re that burns even when wet."|A passerby pours me some hot tea. We share no words, but it's good. A handful of bait, too.|A shooting star. It's the sa
-me sky wherever you look from.|The shooting star showed in the water first. When I looked up, it was gone.|One shooting star. Instead of a wish, I won
-dered if the lights were on back at our fish restaurant.|A long shooting star fell. I thought someone beside me said "ah."|A line comes down from th
-e sky. On the hook is a slice of raw fish, cut the way Dad cuts it.|Chomp. …I'm hooked! Someone up there is reeling.|I wouldn't bite, so the hook too
-k me by the collar! Someone up there is reeling.|Fish get tired. Guests never do, and always pull the same. Does whoever's up there know that?|"…It'
-s a guest." Up above, someone cut the line.|The hand on the reel hesitates. Keep it like that. Nice and even.|On the clouds sits an enormous me in a s
-traw hat. I get measured. "41cm. Small." And put back.|Splash. Back at the dock. There's a hook from the sky in my collar. It went in the Fish Book.|S
-plash. Back at the dock. Today's catch was me. It went in the Fish Book.|Playing guest|I've bent the hook straight, like the old master in the tale. I
-'m not here to catch anything today.|Shopkeeper|I kept your spot free. …And the seats behind it.|A guest has sat down. Its breathing is calm.|Anothe
-r sits down. Nobody is looking at the line.|Three guests are seated. None of them looks at me. They're all watching the water.|Something heavy comes u
-p beside the hook and waits. Now I can cut the line and let it go.|The Lord of these Waters has risen. Something small is swimming at its side.|Someth
-ing enormous rises, and bows its head first.|A Master Angler|I cut the line. For the first time, my bag is dry. The rod hangs on the restaurant wall
-. I left the hook straight.|I gave the scale back to the water. It has two rings. The straight hook hangs on the restaurant wall. Dad asks, "So what d
-id you catch?" "…How to wait."|I didn't catch a thing. But the seats behind me are warm. I know how to wait now.|Cast, and wait.|The line went light.|
-The hook is straight. Nothing will catch on it. Just wait.|I laid the rod across my knees. Now I only watch the water.|The bobber went under.|Strike!|
-+{0}|Snap!|Lessons return on your first night|Couldn't load the pictures. Check your internet connection.|Over the reeds, a fishing line came down fro
-m the sky, then went back up.|There was a second moon in the water. Its shape didn't match the one in the sky.|Something big is still down there, an
-d it only bites on dough.|There's a fish here you haven't met.|{0}, {1}cm. They grow to {2}cm in these waters.|{0}: only small ones so far. {1} cm an
-d up is a big one.|{0}: someone there was looking for this: {1}.|Someone at the first lake was looking for this: {0}.|One thing still unknown: {0}|A l
-ine that never tired fooled you. If the pulls don't weaken, cut it.|A line like a clock fooled you. Count the rests: one, two.|A line that came on it
-s own fooled you. If it comes with your hands off, cut it.|A line that copied you fooled you. Stop reeling and wait. If it goes quiet, cut it.|You le
-t in someone with no feet or no shadow. Hide in the tent this time.|The line kept snapping. When it pulls hard, stop reeling.|You kept cutting real fi
-sh loose. If the pulls weaken, trust it and reel.|Spotted it at once!|Spotted it in two pulls!|Too late. It's dragging the line far out.|Pick a bait a
-nd cast.|Last night's visitor is already sitting behind me.|The guest from the trap is already sitting behind me.|||A moonless night. Ghosts come ofte
-n, and so do the big ones.|The full moon is bright. Fewer guests tonight.|Someone walks toward the voice that answered.|The bell rang, and the line sl
-ipped loose.|Then the bell rang, and the thing drew back.|Tangles: {0}.|Guests behind me: {0}.|No one sat behind me.|Basket filled to {0}. {1}|All m
-y lines are tangled.|When the third guest sat down, the lantern went out.|Out of bait, and the basket only got to {0}.|The ripples stop. It's the Lor
-d of these Waters. Land it, or cut the line and let it go?|The ripples stop. Something very big is coming up.|Press when the bobber goes right under.|
-Fish get tired and rest unevenly. Anything else, cut the line.|It was copying me.|{0} +{1}|Not a fish, not a guest. What was it? It may bite again.|
-I let the Lord of these Waters go. The guests follow it away, and fish leap into the basket.|A protected fish, so I measured it and let it go.|A big o
-ne!|My biggest yet!|New in the Fish Book.|Still in its mouth: {0}.|{0}, {1}cm! {2}Basket +{3}.{4}{5}{6}|{0}, {1}cm! Basket +{2}. It's worn out. Hold i
-ts head into the current.|{0} came along too! +{1}.|{0}, {1}cm, set free. The captain takes off a hat to me and shares some cod. +{2}|Splash! There go
-es a tail. It was a fish.|{0}{1}!|That was no fish. {0} Setting it free tangled the line.{1}|That was no fish.{0}|Good cut. The {0} looks back once, t
-hen goes.{1}|Good cut. Nessie sinks away without a sound.{0}|Good cut. The bait floats up untouched.{0}|A huge back slowly rolled over. Was that Nessi
-e? The bait is untouched.|One guest leaves with him.|It's the brass spoon! {0} bows from the water and goes.{1}|Something heavy sank away. It may bit
-e again.|The line broke! {0}|The line broke! When it pulls hard, let go. {0}|Missed it. The bait is still there. Cast again.|It's gone, far away. {0}|
-It got clean away. Reel more while the fish rests. {0}|Nessie's back!|It's Nessie!|A long neck rises from the water. {0} It looks me in the eye a goo
-d while, drops a {1} from its mouth at my feet, and sinks without a sound.|{0}: measured and let go.|One guest took fright and ran.|+{0}{1}|The baske
-t is full. Throw in the last of the dough and cast one final line.|The basket is full. You made it through the night. Cast one final line.|It'll bit
-e again next time.|The basket is full. But someone is coming.|The basket is full, but I can't leave yet. The Lord of these Waters is waiting.|Too soon
-. The hook is bare. Wait for another bite.|Not yet. Wait until the bobber goes right under!|Now! Strike!|Nessie is over there, watching my line from f
-ar off. Then what's on the end of it?|My arms are going numb. This line never tires.|The line winds itself in. It's climbing the line toward me. Cut i
-t now!|It's jumping! Lower the rod.|It's pulling! Stop reeling, raise the rod and hold on.|It's pulling! Let go of the reel.|It's resting. Ease off th
-e left stick, spin the right, then pull again.|It's resting. Reel steadily, without stopping.|It's resting. Reel as you lower the rod, then raise it a
-gain.|It's resting. Hold to reel.|With a slow sweep of its tail, it went back to the deep.|A white hand came out of the trap! It sat down behind me.|E
-mpty. It should have been left till morning.|It sat down behind me.|Our eyes met. One window is empty now.|The guest from the empty window is walkin
-g this way.|"Our eyes met just now, didn't they?" It stands outside the tent.|The windows go dark one by one. There's an empty seat. My straw hat is h
-anging on it.|The {0} seldom bothers you|Guests dislike it|The local anglers' bait. {0}|Draws the big ones. Strange things too|Small fish bite. Strang
+n|Press when the rings meet|Slap!|Korea|That First Lake|Line tremor|{1} · {0}|Left-handed layout: on|Left-handed layout: off|Big buttons: on|Big butto
+ns: off|Vibration: on|Vibration: off|Tap to reel: on|Tap to reel: off|Tilt to pull: on|Tilt to pull: off|No tilt sensor|It sat down behind me|I cut th
+e line|It let go of the line|I walked to the tent without looking back. There was one extra set of footsteps.|The bait floated up untouched. What wa
+s on the end of that line?|To day one|one|two|three|four|five|six|Back to the water|I woke up by the water. The basket is right where I left it.|The s
+hopkeeper slipped me a few more worms.|Didn't Last the Night|{0} of your catch is still in the bucket.|Packed a few more worms.|Retry from {0}|Try thi
+s night again|Morning Has Come|I scattered the leftover bait for the fish.|On to {0}|{0} (Coins earned in all: {1})|And yet…|Sold the fish and packe
+d {0} extra dough for the next water.|Sold the fish for {0} coins.|Stamped: {0}|To the world map|Continue ({0})|Fishing trip|Start|Yes, the four night
+s again|Yes, start over|New game|Continue first lake ({0})|Replay the first lake|Last water: {0}. Still unknown: {1}|Tonight at {0}: {1}. The big one
+s are in.|"Anybody in there?" It's standing outside the tent.|"Knock knock. They've gone. You can come out now."|The shadow is shrinking.|That was n
+o person knocking. It sat down behind me.|That was no person come to watch. It sat down behind me all the same.|Someone's coming. Look carefully for f
+eet and a shadow.|"I should have put the lid on the soybean jar." It slides off toward the water. Safe to come out now.|Someone's coming, on the way h
+ome from a feast, they say.|"Have you seen my other shoe?" It's feeling along the ground outside the tent.|"Oh, here it is." Silence. …I can still hea
+r breathing.|"The gate wouldn't open that day either." The humming fades away.|The one looking for a shoe sat down behind me. There never was a shoe.|
+An errand boy is coming with a lantern.|"Could I trouble you for a light?" The lantern went out. It's pitch-dark outside.|"The light's on now. Do com
+e and see." It's still dark outside.|"They say there's a fire that burns even when wet." A blue light walks off across the water.|The lantern went out
+. Behind me, someone is asking for a light.|An old gentleman in a horsehair hat is coming, slowly.|"One, two, three, four… five." I'm alone in the ten
+t.|"Ahem. There ought to be one more of you." He clears his throat.|"What time does the feast end?" He bows once and leaves.|"Pardon me." The old gent
+leman sat down behind me. There's nothing under the hat.|Someone with long hair stands outside the tent. She doesn't knock.|It's Dad's voice. "It's on
+ly me, son. Come on out."|"I can't find my cat." The sound of dragging hair heads for the river.|It wasn't Dad calling. It sat down behind me.|A wet h
+at stands outside the tent. Drip, drip.|"Stay for just one dance." I can hear feet keeping time.|"Tickets, please." Outside the tent, the snip of a ti
+cket punch.|"We have one empty seat. You may board now."|"The band isn't aboard, so we can't leave." Footsteps go off across the water.|The ticket ma
+n sat down behind me. The ticket in his hand has my name on it.|The old gentleman in the horsehair hat is back.|"Ahem. More of you than before, I see.
+" He counts on his fingers outside the tent.|"…four, five, six." The last one comes from right behind me.|The old gentleman in the horsehair hat is co
+ming. Not even a cough this time.|He just stands there, saying nothing.|He stands a long while, then simply goes.|"No hole in your ticket, I see." Th
+e punch clicks right outside the canvas.|"Just say your name. I'll write it down."|"I've been keeping your hat." The shadow of a straw hat slides in u
+nder the canvas.|There is no hat. Only a boat ticket, dated today.|It is my own voice. "Father, it's me. Let me in."|No one calls. Something outside b
+reathes in time with me.|"A slow one this time." His feet tap in time with my heart.|"You were here before, weren't you?" It doesn't knock.|"There yo
+u are. I can hear you breathing."|Suni|I set the soybean jar down beside her. "…The lid is on." She held it a long while, then told me her name. "I'
+m Suni."|I slid the soybean jar under the canvas. "…The lid is on." She held it a long while, then told me her name. "I'm Suni."|Suni sat down. Her ha
+nds smell of soybean paste.|Yeonhwa|I stood the gate up beside her. It creaks open. "Now I can leave. I'm Yeonhwa."|I stood the gate up outside. It cr
+eaks open. "Now I can leave. I'm Yeonhwa."|Yeonhwa sat down. She's wearing both shoes.|Makdong|A red ember floated up into the lantern. The wet lanter
+n glows. "They call me Makdong. Now I can see the way."|Makdong sat down. The lantern is lit.|Old Yun|I held out the wall clock. "A quarter past nine
+. So the feast is long over." He straightens his hat and gives his name. "Yun Deoksu."|Old Yun sat down. He no longer counts.|Nile River|Basma|I hel
+d out the stone cat. At its purr, the long-haired one looks up for the first time. "I'm Basma. I was looking for her."|Mississippi River|Henry|I hel
+d out the trumpet. A tune rises from the boat. "All aboard now. The name's Henry." He punches the ticket and goes.|Suni is already there.|Suni got her
+e before me.|"The soybean paste still tastes the same. Want a spoonful?" Suni licks her finger and grins.|"From the bottom of the well, the sky was th
+e size of a coin. Here there's sky to spare."|"Mom told me to close the lid. She can't scold me now. I've lived longer than her. Oh, well, not lived."
+|Suni and I watch the float without a word. It smells of soybean paste.|Suni leafs through my book. "{0}, {1}cm! Did you really meet this one?"|Yeonhw
+a is already there.|Yeonhwa got here before me.|"I just go barefoot these days. The water's warm."|"Yesterday I met the one who locked the gate that d
+ay. Still clutching the key."|"I'm not ready to forgive. I think I'll just fish tomorrow, too."|Yeonhwa and I watch the float without a word. Her bar
+e feet are in the water.|"You've met {0} kinds of fish. I still find people harder."|Makdong is already there.|Makdong got here before me.|"I still ha
+ven't been paid for that errand. What would a hundred years come to?"|"I stand here with my lantern and the fish line up. I've come up in the world."|
+"I know every road now, so I'd like to get lost. Today I took the long way on purpose."|Makdong and I watch the float without a word. It's brighter wi
+th one more lantern.|"That's {0} nights away from home. You burn longer than my lantern."|Old Yun is already there.|Old Yun got here before me.|"One
+, two. You and me. A fine number."|"I threw the clock back in the water. I've nowhere left to be late for."|"There was an empty place at the table tha
+t day. I wondered who the fifth was. It was you."|Old Yun and I watch the float without a word. Nobody counts.|"You've given {0} of us our names back
+. That's a number worth counting."|Basma is already there.|Basma got here before me.|"I've finally named the cat. Stone. It took me three thousand yea
+rs to decide."|"I don't use your father's voice anymore. Do give him my regards."|"I thought I'd waited three thousand years. Turns out the cat was wa
+iting for me."|Basma and I watch the float without a word. Stone purrs.|"Stone keeps licking your hands, doesn't she? She can still smell it: {0}."|He
+nry is already there.|Henry got here before me.|"The boat has left. I got off. My first holiday in a very long while."|"I've kept that one empty sea
+t as it is. No hurry."|"I've written your name on the ticket. I left the date blank, so you can fish a good long while."|Henry and I watch the float w
+ithout a word. Neither of us mentions tickets.|"Your last stop was {0}, I believe. There were wet footprints all the way there."|A purr circles the te
+nt once. No footsteps.|"Basma is doing well. Come out and pet the cat with me."|The purring fades toward the river.|Cat tracks appear in the sand, on
+e by one. They stop at the tent.|"Meow." A person made that sound.|The tracks end at the water's edge.|"I'm here in Henry's place. No tickets tonight.
+" An empty uniform stands there.|"But you have one bag too many. Come out and count them."|The empty uniform straightens its cap and goes.|A trumpet p
+lays far away. The tent cloth swells in time with it.|"Taking requests. Come closer and tell me."|The last note lingers long over the water.|Someone'
+s coming, humming. No shadow, but a smell of buckwheat jelly. Goblins love that stuff.|"Oho, asleep already?" The dokkaebi left a handful of bait by m
+y pillow.|A dokkaebi goblin! It taps the water with its club and fish leap into the basket. +3|A dokkaebi goblin! "Wrestle me!" I won. It pays up wit
+h a handful of bait and goes.|A dokkaebi goblin! It jumbles up my bait box and laughs until it has to hold its belly.|The shopkeeper brought hot fish-
+cake soup. We watch the bobber and say nothing. He leaves a handful of bait.|A shooting star. At the water's edge, someone with a blue lantern looks u
+p too. "They say there's a fire that burns even when wet."|A passerby pours me some hot tea. We share no words, but it's good. A handful of bait, too.
+|A shooting star. It's the same sky wherever you look from.|The shooting star showed in the water first. When I looked up, it was gone.|One shooting s
+tar. Instead of a wish, I wondered if the lights were on back at our fish restaurant.|A long shooting star fell. I thought someone beside me said "ah.
+"|A line comes down from the sky. On the hook is a slice of raw fish, cut the way Dad cuts it.|Chomp. …I'm hooked! Someone up there is reeling.|I woul
+dn't bite, so the hook took me by the collar! Someone up there is reeling.|Fish get tired. Guests never do, and always pull the same. Does whoever's u
+p there know that?|"…It's a guest." Up above, someone cut the line.|The hand on the reel hesitates. Keep it like that. Nice and even.|On the clouds si
+ts an enormous me in a straw hat. I get measured. "41cm. Small." And put back.|Splash. Back at the dock. There's a hook from the sky in my collar. I
+t went in the Fish Book.|Splash. Back at the dock. Today's catch was me. It went in the Fish Book.|Playing guest|I've bent the hook straight, like th
+e old master in the tale. I'm not here to catch anything today.|Shopkeeper|I kept your spot free. …And the seats behind it.|A guest has sat down. It
+s breathing is calm.|Another sits down. Nobody is looking at the line.|Three guests are seated. None of them looks at me. They're all watching the wat
+er.|Something heavy comes up beside the hook and waits. Now I can cut the line and let it go.|The Lord of these Waters has risen. Something small is s
+wimming at its side.|Something enormous rises, and bows its head first.|A Master Angler|I cut the line. For the first time, my bag is dry. The rod han
+gs on the restaurant wall. I left the hook straight.|I gave the scale back to the water. It has two rings. The straight hook hangs on the restaurant w
+all. Dad asks, "So what did you catch?" "…How to wait."|I didn't catch a thing. But the seats behind me are warm. I know how to wait now.|Cast, and wa
+it.|The line went light.|The hook is straight. Nothing will catch on it. Just wait.|I laid the rod across my knees. Now I only watch the water.|The bo
+bber went under.|Strike!|Smack!|+{0}|Snap!|Lessons return on your first night|Couldn't load the pictures. Check your internet connection.|Over the ree
+ds, a fishing line came down from the sky, then went back up.|There was a second moon in the water. Its shape didn't match the one in the sky.|Somethi
+ng big is still down there, and it only bites on dough.|There's a fish here you haven't met.|{0}, {1}cm. They grow to {2}cm in these waters.|{0}: onl
+y small ones so far. {1} cm and up is a big one.|The {2} cm {1} that got away is still there: {0}.|{0}: someone there was looking for this: {1}.|Someo
+ne at the first lake was looking for this: {0}.|One thing still unknown: {0}|A line that never tired fooled you. If the pulls don't weaken, cut it.|
+A line like a clock fooled you. Count the rests: one, two.|A line that came on its own fooled you. If it comes with your hands off, cut it.|A line tha
+t copied you fooled you. Stop reeling and wait. If it goes quiet, cut it.|You let in someone with no feet or no shadow. Hide in the tent this time.|Th
+e line kept snapping. When it pulls hard, stop reeling.|You kept cutting real fish loose. If the pulls weaken, trust it and reel.|Spotted it at once!|
+Spotted it in two pulls!|Too late. It's dragging the line far out.|Pick a bait and cast.|Last night's visitor is already sitting behind me.|The gues
+t from the trap is already sitting behind me.|||A moonless night. Ghosts come often, and so do the big ones.|The full moon is bright. Fewer guests ton
+ight.|Someone walks toward the voice that answered.|The bell rang, and the line slipped loose.|Then the bell rang, and the thing drew back.|It peers i
+nto the basket, then simply turns back.|Tangles: {0}.|Guests behind me: {0}.|No one sat behind me.|Basket filled to {0}. {1}|All my lines are tangled.
+|When the third guest sat down, the lantern went out.|Out of bait, and the basket only got to {0}.|The ripples stop. It's the Lord of these Waters. La
+nd it, or cut the line and let it go?|The ripples stop. Something very big is coming up.|Press when the bobber goes right under.|Fish get tired and re
+st unevenly. Anything else, cut the line.|I read the signs. A bite will come quickly.|They shun this bait. The water wakes, and something bites soon.|
+It was copying me.|It's the one that got away!|{0} +{1}|Not a fish, not a guest. What was it? It may bite again.|I let the Lord of these Waters go. Th
+e guests follow it away, and fish leap into the basket.|A protected fish, so I measured it and let it go.|A big one!|My biggest yet!|New in the Fish B
+ook.|Still in its mouth: {0}.|{0}, {1}cm! {2}Basket +{3}.{4}{5}{6}|{0}, {1}cm! Basket +{2}. It's worn out. Hold its head into the current.|{0} came al
+ong too! +{1}.|{0}, {1}cm, set free. The captain takes off a hat to me and shares some cod. +{2}|Splash! There goes a tail. It was a fish.|{0}{1}!|Tha
+t was no fish. {0} Setting it free tangled the line.{1}|That was no fish.{0}|Good cut. The {0} looks back once, then goes.{1}|Good cut. Nessie sinks a
+way without a sound.{0}|Good cut. The bait floats up untouched.{0}|A huge back slowly rolled over. Was that Nessie? The bait is untouched.|One guest l
+eaves with him.|It's the brass spoon! {0} bows from the water and goes.{1}|Something heavy sank away. It may bite again.|The line broke! {0}|The lin
+e broke! When it pulls hard, let go. {0}|Missed it. The bait is still there. Cast again.|It's gone, far away. {0}|It got clean away. Reel more while t
+he fish rests. {0}|Nessie's back!|It's Nessie!|A long neck rises from the water. {0} It looks me in the eye a good while, drops a {1} from its mouth a
+t my feet, and sinks without a sound.|{0}: measured and let go.|One guest took fright and ran.|+{0}{1}|The basket is full. Throw in the last of the do
+ugh and cast one final line.|The basket is full. You made it through the night. Cast one final line.|It'll bite again next time.|The basket is full. B
+ut someone is coming.|The basket is full, but I can't leave yet. The Lord of these Waters is waiting.|Too soon. The hook is bare. Wait for another bit
+e.|Not yet. Wait until the bobber goes right under!|Now! Strike!|Nessie is over there, watching my line from far off. Then what's on the end of it?|M
+y arms are going numb. This line never tires.|The line winds itself in. It's climbing the line toward me. Cut it now!|It's jumping! Lower the rod.|It'
+s pulling! Stop reeling, raise the rod and hold on.|It's pulling! Let go of the reel.|It's resting. Ease off the left stick, spin the right, then pul
+l again.|It's resting. Reel steadily, without stopping.|It's resting. Reel as you lower the rod, then raise it again.|It's resting. Hold to reel.|Wit
+h a slow sweep of its tail, it went back to the deep.|A white hand came out of the trap! It sat down behind me.|Empty. It should have been left till m
+orning.|It sat down behind me.|Our eyes met. One window is empty now.|The guest from the empty window is walking this way.|"Our eyes met just now, did
+n't they?" It stands outside the tent.|The windows go dark one by one. There's an empty seat. My straw hat is hanging on it.|The water is still. Somet
+hing's off.|The {0} seldom bothers you|Guests dislike it|The local anglers' bait. {0}|Draws the big ones. Strange things too|Small fish bite. Strang
 e things don't|Grandfather clock|Time is passing underwater.|Tick, tock. The line is counting seconds.|A grandfather clock! Still going. It doesn't se
 em to have stopped once down there.|From the drowned village. It always reads a quarter past nine at night.|Jar of soybean paste|Lighter the higher i
 t comes.|Glug. It gets lighter as it comes up.|A jar of soybean paste! I lifted the lid. …Still delicious. The smell is drawing in fish.|Nobody know
@@ -193,94 +201,97 @@ or dough. You have {0}|Bring me a night's catch and I'll pay you well.|Coins for
 e back on {0}.|I've already fitted that one for you.|One of those is plenty.|Coins you're short: {0}. Go and find me some more bottles.|Set it by th
 e dock and pull it up tomorrow, in daylight. At night it'll be empty.|Go in off the end of the dock. If it flees, it's a fish. If it comes closer… yo
 u flee.|{0}, fitted good and tight. Try it out tonight.|Oilcake. Mix it into dough at the bench next door. It brings the rare ones.|Here you are. {0}.
-|Night|Midnight|Small hours|:{0}|{0} {1}{2}|My family runs a raw-fish restaurant by the sea. One scale, and I can name the fish.|They say there's a fi
-sh in this lake no one has ever caught. I'll fish for four days, then go home.|Last night something came up on my line, and it wasn't a fish. My bac
-k still feels cold.|Three worms lie in a neat row on the dock. They weren't there last night.|It wasn't a dream. There's a handprint on my ankle.|I'
-d better see the shopkeeper the boatman spoke of.|Forgive me for the fright. It's the only way anyone ever listens.|What you saw just now was our vill
-age. Once, there was none richer.|The Lord of these Waters drove the fish to our nets, you see. To us, it was a god.|Then, one feast day, a thing wa
-s done that should never have been done.|The god was angry. In a single night, the village went under the water.|I was out in my boat, and never saw w
-hat happened that day. So I still can't leave.|Go to the shopkeeper. He's a descendant of mine. Find out the truth of that day, the two of you.|The gh
-ost boatman? …He's an elder of our family. The only one who lived, I was told.|He wants us to find out why the village drowned.|I've wondered all my l
-ife. Let's go. The water's low, and three old things are showing. Look for the glints.|Broken stone tablet|An old inscription. "We hold a great feast
-. We serve a precious fish, like none in the world."|Like none in the world? What could it have been?|Huge scale|A scale as big as my palm. But it ha
-s only one ring.|I learned this at the restaurant. The rings are its age. It was this big, and still a baby.|Rusty knife|The knife from the feast. Th
-e handle is covered in names. Everyone in the village.|So it wasn't just one person.|Now I see. What they served at the feast was the child of the Lor
-d of these Waters.|The god fed them, and they caught its little one, to get richer still.|So that's why it still won't leave this lake.|It will come t
-onight. Land it, or cut the line and let it go. That's yours to decide. I'll throw in the dough that calls it. Take these fireflies, too.|The Drowne
-d Village|Nothing known yet. Get through the third night.|Something happened on a feast day, and the god was angry. What was it?|They served the god'
-s child at a feast, and the village drowned.|The shoe and the spoon are both back with their owners.|One lost thing is back with its owner.|Lights i
-n the Village|The Lord of these Waters sleeps in peace, for the first time since it lost its child.{0} I came home to the restaurant. We sell every fi
-sh but the ones from that lake.|Four Nights Done|I let the huge thing go. Under the water, someone bowed.{0} What happened that day, I never did learn
-.|The Water Came Too|I knew why, and I still hauled up the lord of this water.{0} That night lake water seeped in under the restaurant door. Outside
-, someone is calling my name.|I caught the Lord of these Waters and came home to the restaurant.{0} That night, lake water seeped in under the door.|T
-he Lord of these Waters sank out of sight again. I learned why, but I never got to say sorry.{0}|The Lord of these Waters sank back down. The village'
-s secret is still underwater, too.{0}|강물이 차구 빠르꾸마. 가슬이무 연어가 바다서 돌아오꾸마.|여울에서느 바우 뒤가 좋스꾸마. 열목어두 물살으 피해서 거기서 쉬꾸마.|마이 잡소!|Behind rock|Hold on|Depth {0}m|
-A moonless night. The big ones are in, whatever the water.|You have been everywhere. Still, the water is different every night.|There's a wet dot on t
-he map that I never made. It's that first lake.|Which water next?|Three lakes, five rivers, three seas. Where to first?|Here tonight: {0}. The big one
-s are in, on dough.|Here tonight: {0}. The big ones are in.|Fish {0}/{1}. Still unknown: {2}|You've met every fish here. Biggest: {0}, {1}cm|Fish {0}/
-{1}. Biggest: {2}, {3}cm|World Map|Stamps {0}/{1}|Stamped · basket {0}|Not yet|Need stamps|Been there|A wet dot|Take only a straight hook|To the resta
-urant|Rest a while|Each stamp opens one more place.|Can't go there yet. Each new stamp opens one more place.|Still to discover: {0}|||Someone's coming
-, carrying something that steams.|Someone's coming to watch me fish.|Someone else is coming. No feet or no shadow, and it's into the tent.|Knock, knoc
-k, knock. The man goes away. He left only his hat. It's wet inside.|"Nobody's fish, then?" It was a person. They helped themselves. Basket -{0}.|"Nobo
-dy here?" It was a person. They wander off.|{0}"May you catch plenty." It was a person. They shared some bait: {1}{2}.|I came out too soon. It smile
-d and sat down behind me.|The one sitting behind me got up and followed.|Line|Coral|Wave|A cloudburst! The fish are overjoyed and come crowding in.|
-A swarm of small fry. The bobber keeps twitching.|The line pulls very slowly, very heavily. The shadow is bigger than the boat.|I'm out of breath. Res
-t a moment, then reel.|Piranhas are gnawing the line! Pull hard and it'll break.|The line snagged on coral! Raise the rod, or reel a little at a time.
-|"…There you are." I answered. Someone is walking along the shore.|The voice looks for me, then fades away.|"Son… who'll slice the fish?" A woman call
-s from the shore. She talks just like Dad.|Let go of the reel.|Dad|Home at the restaurant. I stand at the cutting board. I look at the fish. The fis
-h looks at me.|I'm going to be a Master Angler!|…And who'll slice the fish?|The Tumen! Loch Ness! The Mediterranean! The Nile! The Amazon! All the wat
-ers of the world are calling me!|You're sure it's the fish that are calling?|I thought as much, so I packed you some dough. The big ones only bite o
-n dough, don't forget.|And… in some waters, guests will follow you. Read the end of your line well.|But my bag is wet. The water of that lake is stil
-l following me.|Set free, it glides off trailing blue light. Grandma: "Άντε, στο καλό!" Safe travels.|Otter|Salmon roe|바우 뒤꾸마!|Calm water, behind a ro
-ck. While the fish rests, reel hard!|Tumen River|River|Northeast Asia|A swift river on the border|The current is strong. Reel hard when it's in the ca
-lm behind a rock.|Ferryman|The river runs cold and fast. In autumn the salmon come home from the sea.|In the rapids, try behind the rocks. The lenok r
-est there too, out of the current.|Salmon leap through the moonlight. One lands at my feet, looks at me, and goes on its way.|Masu trout|A rare fish
-. I had one look at its face and sent it home.|Salmon|Tumen lenok|A rare fish. I measured it and sent it home.|Sea turtle|Shrimp|Mediterranean|Sea|Bet
-ween Europe and Africa|A sea that stays warm all night|Small fry keep tapping the bobber. Wait until it goes right under.|Net-Mending Grandma|The su
-n warms the water all day, and it stays warm at night. That's when the bream come into the shallows.|Lots of small fry, though. Don't let a twitchy bo
-bber fool you. Wait till it goes right under.|The sea lights up blue. A school of tuna draws its road in light.|Gilthead bream|Swordfish|Bluefin tuna|
-Trout chunks|Something bigger has swallowed my char whole!|Loch Ness|Lake|Scotland, Europe|Nessie's home, black and deep|As I packed up, one big wav
-e sounded from far across the black water.|The fog is thick. The line's tremor fades fast.|Loch Lightkeeper|Black as ink, isn't it? That's the peat. T
-hey say Nessie lives here. Bigger than a boat, with a long neck.|If the line pulls very slow and heavy, don't cut it. Hold on. She might show you he
-r face.|Arctic char|Pike|Ferox trout|Old ferox are rare. I measured it and let it go.|Softshell turtle|Sticky rice dough|Its tail smacks the deck. G
-o well, and come again.|Mekong River|Southeast Asia|A great river of passing showers|Whatever bites in a cloudburst is a fish, for certain. When you h
-ear rain, strike and reel without a worry.|River Market Lady|Big river, big fish. Some of the catfish are longer than a person.|If it bites in a cloud
-burst, it's a fish, for certain. Strike quick.|Something is passing under the floorboards. It passes, and it's still passing. A catfish bigger than th
-e boat.|Striped snakehead|Giant barb|Mekong giant catfish|Bread dough|It's digging in under the rocks! Raise the rod and hold on.|I turned its head! U
-p it comes.|The line scraped on the rock. Reel gently now.|Africa|A long river through the desert|I didn't call, but someone's coming. Look carefull
-y for feet and a shadow.|The captain asked me, "Who were you talking to back there?"|If a voice you know calls out, let go. Reeling counts as an answe
-r.|Felucca Captain|If a woman calls your name from the bank at night, don't answer. That is the Naddaha.|Those who followed her voice never came back
-. If you have a friend by you, tell them to hold you tight.|Beside my reflection in the water… there is one more.|Nile tilapia|Tigerfish|Nile perch|
-A big one like this gets a photo, and goes home.|Titicaca grebe|Scuds|Put a live carachi on, and sometimes a trout comes. Cast again right away.|Lak
-e Titicaca|The Andes, South America|A high lake above the clouds|The air is thin up here. Long reeling wears you out, so rest as you go.|Reed Island C
-hild|Hello! We're higher than the clouds here. Breathe slowly.|That boat is woven from reeds. There's air inside them, so it floats.|The trout were br
-ought here from far away. The carachi and the mauri are from here.|The wind has died. Stars above, stars below. It's like fishing in the sky.|Carachi|
-Mauri|Rainbow trout|Loggerhead turtle|Whole mackerel|Let it eat. Don't strike yet.|Coral Sea|Oceania|A shallow sea full of coral|Leave the line slac
-k and it snags on coral. Raise the rod, or reel a little at a time.|Reef Keeper|A few nights after the November full moon, the coral spawns. Like pin
-k snow, falling up.|Coral is rough. Let your line go slack and it'll snag in no time.|Pink grains drift up through the water like snow. Tonight the co
-ral is spawning.|Giant trevally|Black marlin|Napoleon wrasse|A protected fish. I measured it by eye and quickly let it go.|Fish chunks|Bubbles. It's c
-oming up for air. Let go!|Amazon River|South America|A jungle river, full of teeth|A man in white is coming. He has feet. He has a shadow. Water drip
-s from under his hat.|Wet footprints came up to my spot, then turned back.|Take too long and piranhas gnaw the line. Land it fast, or cut it fast.|For
-est Boatman|Leave the pink dolphin be. On feast nights, they say, it turns into a man and comes to dance.|If a man in white comes and won't take off h
-is hat, don't hide. Welcome him. That's the dolphin.|The man in white lifts his hat an inch. A blowhole! Splash, a pink dolphin herds me a peacock bas
-s and is gone. +3|Piranha|Peacock bass|Arapaima|"Vai com Deus, gigante!" Measured, and let go.|Baikal seal|Bormash shrimp|Stop, and the omul sinks bac
-k down. Keep reeling, slow and steady.|Lake Baikal|Siberia, North Asia|The world's deepest lake, iced over|The deepest lake in the world. They bite fa
-r down and come up slowly.|Ice-Fishing Grandpa|Cut a hole in the ice, scatter some shrimp, and wait. There's no bottom down there, near enough.|You ca
-n see right through a golomyanka. Down deep by day, up at night. On a hook? Once in a blue moon.|Crrrack. The ice is singing. A big shadow passes unde
-r my feet. Up pops a round head from the next hole. A Baikal seal.|Omul|Golomyanka|Baikal sturgeon|Sea lion|Herring chunks|A big mother, full of eggs
-. Reel her in, or cut her loose?|I let the mother go.|Bering Sea|Near the Arctic|A sea of ice and big waves|Big waves tug the line. Reel gently when o
-ne rises.|Crab Boat Captain|Every third wave's a big one. Ease off the line when it comes.|Halibut live flat on the bottom, both eyes on one side. Som
-e are as big as a barn door.|A wave rose like a mountain. Pfff, the sound of a breath. Inside it, one eye looks at me, and slowly closes.|Pollock|Cod|
-Pacific halibut|Cut bait|Let it run with the bait. When it stops, then moves again, strike.|North America|A river where bells toll in the fog|The bel
-l rang. Someone is stepping off a boat. Look carefully for feet and a shadow.|A boat ticket is floating on the water. Only the date is blank.|When th
-e bell rings, someone steps off a boat. It's hardly ever a person.|Old Houseboat Musician|Hear that bell? That boat got lost in the old Raccourci bend
-, more than a hundred years back.|They say on foggy nights her pilot's still cussing, hunting for the way out. Don't look at the guests who step off.|
-The steamboat has stopped right in front of me. The music cuts out, and every guest in the windows is looking at me. Don't move.|Blue catfish|Channe
-l catfish|Alligator gar|Nessie|There's water in the bottom of my bag. It doesn't smell like the water I fished today.|There was a scale in my bag, a
-s big as my palm. It's warm.|Waterweed is wound around my bag strap, as if someone had held it and let go.|There was a piece of roof tile in my bag
-. I never put it there.|Ever since I've carried the scale, the water makes way for me.|The waterweed is still wet. It's been days.|When I open my bag
-, I hear a feast. It's coming from underwater.|The scale has grown another ring. Somewhere, a little one has turned a year older.|There's a tiny kno
-t at the end of the waterweed. Does it mean "come back"?|Night Fishing (Prototype)|Turn your phone sideways|to see more of the shore.|Turn sideways|St
-ay like this|Taking a break|Continue|Controls|Test vibration|Close|On the way to the water|Reload|Replay the lessons|Close|Skip the lessons|Left|Right
-|It pulled only when I reeled.|Turn your phone sideways to see more of the shore.
+|Mud is swirling up from the bottom.|Berries are plopping in by the bank.|Insects are skimming the water.|How about a worm?|How about a berry?|How abo
+ut a firefly?|Drifting by: {0}. Something snatched it.|Shrimp are gathering in the light under the ice.|The water is still. Maybe a bait the guests ha
+te?|Night|Midnight|Small hours|:{0}|{0} {1}{2}|My family runs a raw-fish restaurant by the sea. One scale, and I can name the fish.|They say there'
+s a fish in this lake no one has ever caught. I'll fish for four days, then go home.|Last night something came up on my line, and it wasn't a fish. M
+y back still feels cold.|Three worms lie in a neat row on the dock. They weren't there last night.|It wasn't a dream. There's a handprint on my ankle.
+|I'd better see the shopkeeper the boatman spoke of.|Forgive me for the fright. It's the only way anyone ever listens.|What you saw just now was our v
+illage. Once, there was none richer.|The Lord of these Waters drove the fish to our nets, you see. To us, it was a god.|Then, one feast day, a thing w
+as done that should never have been done.|The god was angry. In a single night, the village went under the water.|I was out in my boat, and never sa
+w what happened that day. So I still can't leave.|Go to the shopkeeper. He's a descendant of mine. Find out the truth of that day, the two of you.|Th
+e ghost boatman? …He's an elder of our family. The only one who lived, I was told.|He wants us to find out why the village drowned.|I've wondered al
+l my life. Let's go. The water's low, and three old things are showing. Look for the glints.|Broken stone tablet|An old inscription. "We hold a grea
+t feast. We serve a precious fish, like none in the world."|Like none in the world? What could it have been?|Huge scale|A scale as big as my palm. Bu
+t it has only one ring.|I learned this at the restaurant. The rings are its age. It was this big, and still a baby.|Rusty knife|The knife from the fea
+st. The handle is covered in names. Everyone in the village.|So it wasn't just one person.|Now I see. What they served at the feast was the child of t
+he Lord of these Waters.|The god fed them, and they caught its little one, to get richer still.|So that's why it still won't leave this lake.|It wil
+l come tonight. Land it, or cut the line and let it go. That's yours to decide. I'll throw in the dough that calls it. Take these fireflies, too.|Th
+e Drowned Village|Nothing known yet. Get through the third night.|Something happened on a feast day, and the god was angry. What was it?|They served t
+he god's child at a feast, and the village drowned.|The shoe and the spoon are both back with their owners.|One lost thing is back with its owner.|Lig
+hts in the Village|The Lord of these Waters sleeps in peace, for the first time since it lost its child.{0} I came home to the restaurant. We sell eve
+ry fish but the ones from that lake.|Four Nights Done|I let the huge thing go. Under the water, someone bowed.{0} What happened that day, I never di
+d learn.|The Water Came Too|I knew why, and I still hauled up the lord of this water.{0} That night lake water seeped in under the restaurant door. Ou
+tside, someone is calling my name.|I caught the Lord of these Waters and came home to the restaurant.{0} That night, lake water seeped in under the do
+or.|The Lord of these Waters sank out of sight again. I learned why, but I never got to say sorry.{0}|The Lord of these Waters sank back down. The vil
+lage's secret is still underwater, too.{0}|강물이 차구 빠르꾸마. 가슬이무 연어가 바다서 돌아오꾸마.|여울에서느 바우 뒤가 좋스꾸마. 열목어두 물살으 피해서 거기서 쉬꾸마.|마이 잡소!|Behind rock|Hold on|Depth {
+0}m|A moonless night. The big ones are in, whatever the water.|You have been everywhere. Still, the water is different every night.|There's a wet do
+t on the map that I never made. It's that first lake.|Which water next?|Three lakes, five rivers, three seas. Where to first?|Here tonight: {0}. The b
+ig ones are in, on dough.|Here tonight: {0}. The big ones are in.|Fish {0}/{1}. Still unknown: {2}|You've met every fish here. Biggest: {0}, {1}cm|Fis
+h {0}/{1}. Biggest: {2}, {3}cm|World Map|Stamps {0}/{1}|Stamped · basket {0}|Not yet|Need stamps|Been there|A wet dot|Take only a straight hook|To th
+e restaurant|Rest a while|Each stamp opens one more place.|Can't go there yet. Each new stamp opens one more place.|Still to discover: {0}|||Someone'
+s coming, carrying something that steams.|Someone's coming to watch me fish.|Someone else is coming. No feet or no shadow, and it's into the tent.|Kno
+ck, knock, knock. The man goes away. He left only his hat. It's wet inside.|"Nobody's fish, then?" It was a person. They helped themselves. Basket -{0
+}.|"Nobody here?" It was a person. They wander off.|{0}"May you catch plenty." It was a person. They shared some bait: {1}{2}.|I came out too soon. I
+t smiled and sat down behind me.|The one sitting behind me got up and followed.|Line|Coral|Wave|A cloudburst! The fish are overjoyed and come crowdin
+g in.|A swarm of small fry. The bobber keeps twitching.|The line pulls very slowly, very heavily. The shadow is bigger than the boat.|I'm out of breat
+h. Rest a moment, then reel.|Piranhas are gnawing the line! Pull hard and it'll break.|The line snagged on coral! Raise the rod, or reel a little a
+t a time.|"…There you are." I answered. Someone is walking along the shore.|The voice looks for me, then fades away.|"Son… who'll slice the fish?" A w
+oman calls from the shore. She talks just like Dad.|Let go of the reel.|Dad|Home at the restaurant. I stand at the cutting board. I look at the fish
+. The fish looks at me.|I'm going to be a Master Angler!|…And who'll slice the fish?|The Tumen! Loch Ness! The Mediterranean! The Nile! The Amazon! Al
+l the waters of the world are calling me!|You're sure it's the fish that are calling?|I thought as much, so I packed you some dough. The big ones onl
+y bite on dough, don't forget.|And… in some waters, guests will follow you. Read the end of your line well.|But my bag is wet. The water of that lak
+e is still following me.|Set free, it glides off trailing blue light. Grandma: "Άντε, στο καλό!" Safe travels.|Otter|Salmon roe|바우 뒤꾸마!|Calm water, be
+hind a rock. While the fish rests, reel hard!|Tumen River|River|Northeast Asia|A swift river on the border|The current is strong. Reel hard when it'
+s in the calm behind a rock.|Ferryman|The river runs cold and fast. In autumn the salmon come home from the sea.|In the rapids, try behind the rocks
+. The lenok rest there too, out of the current.|Salmon leap through the moonlight. One lands at my feet, looks at me, and goes on its way.|Masu trout|
+A rare fish. I had one look at its face and sent it home.|Salmon|Tumen lenok|A rare fish. I measured it and sent it home.|Sea turtle|Shrimp|It slappe
+d the bait with its long bill! It hasn't bitten yet.|It's back! Now!|Mediterranean|Sea|Between Europe and Africa|A sea that stays warm all night|Smal
+l fry keep tapping the bobber. Wait until it goes right under.|Net-Mending Grandma|The sun warms the water all day, and it stays warm at night. That'
+s when the bream come into the shallows.|Lots of small fry, though. Don't let a twitchy bobber fool you. Wait till it goes right under.|The sea light
+s up blue. A school of tuna draws its road in light.|Gilthead bream|Swordfish|Bluefin tuna|Trout chunks|Something bigger has swallowed my char whole!|
+Loch Ness|Lake|Scotland, Europe|Nessie's home, black and deep|As I packed up, one big wave sounded from far across the black water.|The fog is thick
+. The line's tremor fades fast.|Loch Lightkeeper|Black as ink, isn't it? That's the peat. They say Nessie lives here. Bigger than a boat, with a lon
+g neck.|If the line pulls very slow and heavy, don't cut it. Hold on. She might show you her face.|Arctic char|Pike|Ferox trout|Old ferox are rare
+. I measured it and let it go.|Softshell turtle|Sticky rice dough|Its tail smacks the deck. Go well, and come again.|Mekong River|Southeast Asia|A gre
+at river of passing showers|Whatever bites in a cloudburst is a fish, for certain. When you hear rain, strike and reel without a worry.|River Market L
+ady|Big river, big fish. Some of the catfish are longer than a person.|If it bites in a cloudburst, it's a fish, for certain. Strike quick.|Somethin
+g is passing under the floorboards. It passes, and it's still passing. A catfish bigger than the boat.|Striped snakehead|Giant barb|Mekong giant catfi
+sh|Bread dough|It's digging in under the rocks! Raise the rod and hold on.|I turned its head! Up it comes.|The line scraped on the rock. Reel gently n
+ow.|Africa|A long river through the desert|I didn't call, but someone's coming. Look carefully for feet and a shadow.|The captain asked me, "Who wer
+e you talking to back there?"|If a voice you know calls out, let go. Reeling counts as an answer.|Felucca Captain|If a woman calls your name from th
+e bank at night, don't answer. That is the Naddaha.|Those who followed her voice never came back. If you have a friend by you, tell them to hold you t
+ight.|Beside my reflection in the water… there is one more.|Nile tilapia|Tigerfish|Nile perch|A big one like this gets a photo, and goes home.|Titicac
+a grebe|Scuds|Put a live carachi on, and sometimes a trout comes. Cast again right away.|Lake Titicaca|The Andes, South America|A high lake above th
+e clouds|The air is thin up here. Long reeling wears you out, so rest as you go.|Reed Island Child|Hello! We're higher than the clouds here. Breathe s
+lowly.|That boat is woven from reeds. There's air inside them, so it floats.|The trout were brought here from far away. The carachi and the mauri ar
+e from here.|The wind has died. Stars above, stars below. It's like fishing in the sky.|Carachi|Mauri|Rainbow trout|Loggerhead turtle|Whole mackerel|L
+et it eat. Don't strike yet.|Coral Sea|Oceania|A shallow sea full of coral|Leave the line slack and it snags on coral. Raise the rod, or reel a littl
+e at a time.|Reef Keeper|A few nights after the November full moon, the coral spawns. Like pink snow, falling up.|Coral is rough. Let your line go sla
+ck and it'll snag in no time.|Pink grains drift up through the water like snow. Tonight the coral is spawning.|Giant trevally|Black marlin|Napoleon wr
+asse|A protected fish. I measured it by eye and quickly let it go.|Fish chunks|Bubbles. It's coming up for air. Let go!|Amazon River|South America|A j
+ungle river, full of teeth|A man in white is coming. He has feet. He has a shadow. Water drips from under his hat.|Wet footprints came up to my spot
+, then turned back.|Take too long and piranhas gnaw the line. Land it fast, or cut it fast.|Forest Boatman|Leave the pink dolphin be. On feast nights
+, they say, it turns into a man and comes to dance.|If a man in white comes and won't take off his hat, don't hide. Welcome him. That's the dolphin.|T
+he man in white lifts his hat an inch. A blowhole! Splash, a pink dolphin herds me a peacock bass and is gone. +3|Piranha|Peacock bass|Arapaima|"Vai c
+om Deus, gigante!" Measured, and let go.|Baikal seal|Bormash shrimp|Stop, and the omul sinks back down. Keep reeling, slow and steady.|Lake Baikal|Sib
+eria, North Asia|The world's deepest lake, iced over|The deepest lake in the world. They bite far down and come up slowly.|Ice-Fishing Grandpa|Cut a h
+ole in the ice, scatter some shrimp, and wait. There's no bottom down there, near enough.|You can see right through a golomyanka. Down deep by day, u
+p at night. On a hook? Once in a blue moon.|Crrrack. The ice is singing. A big shadow passes under my feet. Up pops a round head from the next hole
+. A Baikal seal.|Omul|Golomyanka|Baikal sturgeon|Sea lion|Herring chunks|A big mother, full of eggs. Reel her in, or cut her loose?|I let the mother g
+o.|Bering Sea|Near the Arctic|A sea of ice and big waves|Big waves tug the line. Reel gently when one rises.|Crab Boat Captain|Every third wave's a bi
+g one. Ease off the line when it comes.|Halibut live flat on the bottom, both eyes on one side. Some are as big as a barn door.|A wave rose like a mou
+ntain. Pfff, the sound of a breath. Inside it, one eye looks at me, and slowly closes.|Pollock|Cod|Pacific halibut|Cut bait|Let it run with the bait
+. When it stops, then moves again, strike.|North America|A river where bells toll in the fog|The bell rang. Someone is stepping off a boat. Look caref
+ully for feet and a shadow.|A boat ticket is floating on the water. Only the date is blank.|When the bell rings, someone steps off a boat. It's hardl
+y ever a person.|Old Houseboat Musician|Hear that bell? That boat got lost in the old Raccourci bend, more than a hundred years back.|They say on fogg
+y nights her pilot's still cussing, hunting for the way out. Don't look at the guests who step off.|The steamboat has stopped right in front of me. Th
+e music cuts out, and every guest in the windows is looking at me. Don't move.|Blue catfish|Channel catfish|Alligator gar|Nessie|There's water in th
+e bottom of my bag. It doesn't smell like the water I fished today.|There was a scale in my bag, as big as my palm. It's warm.|Waterweed is wound arou
+nd my bag strap, as if someone had held it and let go.|There was a piece of roof tile in my bag. I never put it there.|Ever since I've carried the sca
+le, the water makes way for me.|The waterweed is still wet. It's been days.|When I open my bag, I hear a feast. It's coming from underwater.|The scal
+e has grown another ring. Somewhere, a little one has turned a year older.|There's a tiny knot at the end of the waterweed. Does it mean "come back"?|
+Night Fishing (Prototype)|Turn your phone sideways|to see more of the shore.|Turn sideways|Stay like this|Taking a break|Continue|Controls|Test vibrat
+ion|Close|On the way to the water|Reload|Replay the lessons|Close|Skip the lessons|Left|Right|It pulled only when I reeled.|Turn your phone sideways t
+o see more of the shore.
 `;

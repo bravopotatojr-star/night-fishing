@@ -78,8 +78,8 @@ export function hook({ game, muted, isReady }) {
     if (M.watching()) return null;   // 장면을 보여 주는 동안에는 단추가 없다
     if (idle && win && M.canFeed()) return tap('b');
     if (idle) {
-      const i = [3, 0, 2, 1].find((k) => M.baits[k] > 0);
-      return i == null || i === M.pick || M.over ? tap('a') : tap('bait' + i);
+      const i = win && M.sign ? M.sign.i : [3, 0, 2, 1].find((k) => M.baits[k] > 0);
+      return i == null || i === M.pick || M.over || v ? tap('a') : tap('bait' + i);
     }
     if (M.sub === 'hooked') return M.hung === 'rise' && M.bow < 0.02 ? tap('a') : null;
     if (M.sub === 'bite') return tap('a');

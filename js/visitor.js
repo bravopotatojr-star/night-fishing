@@ -9,9 +9,9 @@ export function makeVisitors({ rand, io, M, sit, both, dark, friend = '', ghosts
   let wait = 0, count = 0, lied = false, forced = '', kind = '', dok = !!mood.dok, warm = !!mood.warm;
   const key = keyOf(day, place); let W = ghostOf(day, place, 0, 0, bag.back), nth = 0, greetAs = '';   // greetAs: 불려 온 까닭이 있는 귀신은 그 말을 한다
   function come() {
-    if (M.sub === 'ready' || M.sub === 'wait') M.msg = '';   // 누가 올 때는 앞 낚시의 글을 치운다
+    if (kind !== 'friend' && (M.sub === 'ready' || M.sub === 'wait')) M.msg = '';   // 누가 올 때는 앞 낚시의 글을 치운다
     if (kind === 'friend') {   // 이름을 찾은 이가 제 모습으로 온다. 손님의 차례에는 넣지 않는다
-      kind = ''; M.visitor = { ghost: false, friend, look: 'vis_' + friend, feet: true, shadow: true, x: 0, mode: 'come', t: 0, step: 0 };
+      kind = ''; M.visitor = { ghost: false, friend, look: 'vis_' + friend, feet: true, shadow: true, x: 0.7, mode: 'come', t: 0, step: 0 };
       io.say(FRIEND[friend].hi); return;
     }
     if (kind || (!forced && count === (dok && !place ? 2 : 1) && (dok || warm))) {   // 우스운 밤의 도깨비, 편안한 밤의 따뜻한 손님
@@ -47,8 +47,10 @@ export function makeVisitors({ rand, io, M, sit, both, dark, friend = '', ghosts
     }
     else if (v.ghost) { M.visitor = null; sit(W.sat); }
     else if (v.friend) {
-      const F = FRIEND[v.friend].say, n = (bag.chat ||= {})[v.friend] || 0, s = F[n % F.length]; bag.chat[v.friend] = n + 1; handful();
-      v.mode = 'stay'; v.t = Math.max(V.stay + 2, s.length * 0.1); io.learned(); io.sfx('talk'); io.feel('pick'); io.say(s);
+      const F = FRIEND[v.friend], n = (bag.chat ||= {})[v.friend] || 0, r = io.recall?.(),
+        s = F.say[n] || (n % 2 && r ? F.mind(r) : F.rest);   // 세 줄을 다 들은 뒤에는 내가 한 일을 기억해 말하거나, 말없이 곁에 있다
+       bag.chat[v.friend] = n + 1; io.chatted?.(); handful();
+      v.mode = 'stay'; v.t = Math.max(V.stay + 2, s.length * 0.1); io.learned(); io.sfx('talk'); io.feel('pick'); io.say(s, v.t);   // 하루 한 줄이니 곁에 있는 동안 떠 있다
     } else if (v.dok || v.warm) greet(v, hidden);
     else if (v.boto && hidden) {
       leave(v); io.sfx('knock'); io.feel('knock'); io.fx('knock'); io.say('똑, 똑, 똑. 사내가 돌아간다. 모자만 놓고 갔다. 안쪽이 젖어 있다.');

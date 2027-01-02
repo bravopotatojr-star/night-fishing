@@ -1,38 +1,30 @@
 // 배경 그림: 낮의 하늘과 물가, 밤의 하늘과 호수. 놀이에는 아무 영향이 없다
 import { cover, loaded, shown, wide } from './art.js';
-import { moonlight, moonShade, theMoon } from './moon.js';
+import { moonlight, moonMask, theMoon } from './moon.js';
 import { moonPath, sky } from './sky.js';
 import { painted, paintLake, paintMoon, paintSky } from './paint.js';
 import { water } from './shade_water.js';
 import { landOf, layered, skyOf } from './layers.js';
 import { box, circ, collar, fade, glow, mix, oval, put, rgb, seedy, slab } from './shapes.js';
 
-const SUN = [[255, 238, 176], [255, 128, 62]];
 const TINT = [[255, 252, 240], [246, 176, 138], [88, 90, 142]];   // 낮, 해 질 녘, 밤에 온 화면에 곱하는 색
 export const at = (list, t) => (t < 0.62 ? mix(list[0], list[1], (t - 0.3) / 0.32) : mix(list[1], list[2], (t - 0.62) / 0.38));
 
-export function daySky(g, w, h, gy, k, t, cam, time) {
-  const far = gy - 70 * k, sx = w * 0.72, sy = Math.min(far - 30 * k, h * (0.1 + t * 0.4)), sun = mix(SUN[0], SUN[1], (t - 0.3) / 0.4);
-  cover(g, 'day', -20, 0, w + 40, gy + 26 * k, 0.1 + cam / 2300 * 0.8, 1, w > h ? 1 : 1.05);
-  glow(g, sx, sy, 210 * k, sun.join(','), 0.6);
-  circ(g, sx, sy, 25 * k, rgb(sun, 0.85)); glow(g, sx - 30 * k, sy + 12 * k, 40 * k, '214,222,204', 0.35);   // 엷은 구름에 걸린 해
-  for (let i = 0; i < 9; i++) {   // 해가 물에 비친 길
-    const y = far + (8 + i * 9) * k, l = (10 + i * 4) * k * (0.7 + Math.sin(time * 2 + i * 1.7) * 0.3);
-    slab(g, sx - l + Math.sin(time * 1.3 + i) * 5 * k, y, l * 2, 2.2 * k, 2, rgb(sun, 0.42 - t * 0.15));
-  }
-  for (let i = 0; i < 22; i++) {   // 잔물결
-    const x = ((seedy(i) * 1400 - cam * 0.5 + time * 7) % 1400 + 1400) % 1400 * k * Math.max(1, w / k / 1400), y = far + seedy(i + 50) * 78 * k,
-      l = (10 + seedy(i + 80) * 26) * k, a = 0.12 + 0.2 * Math.max(0, Math.sin(time * 1.6 + i * 2.1));
-    slab(g, x, y, l, 1.5 * k, 1, `rgba(20,34,36,${a})`); slab(g, x + 3 * k, y + 2.4 * k, l * 0.7, 1.3 * k, 1, `rgba(244,246,220,${a})`);
-  }
+// 물낯에 그은 가는 줄. 둥근 네모를 줄마다 그리면 느려서 한 번 그려 둔 것을 늘여 쓴다
+let line = null;
+function pill() {
+  if (!line) { line = document.createElement('canvas'); line.width = 256; line.height = 8;
+    slab(line.getContext('2d'), 0, 0, 256, 8, 4, 'rgb(190,215,230)'); }
+  return line;
 }
 // 물에 반쯤 잠긴 집. y는 물 높이, show는 물 위로 나온 만큼. lit이면 창에 불이 켜져 있다
 export function sunk(g, n, x, y, h, show, { time = 0, lit = 0, flip = false, a = 1, rot = 0 } = {}) {
   put(g, n, x, y, h, { ay: show, part: [0, 0, 1, show], flip, a, rot });
   put(g, n, x, y, h, { ay: show, part: [0, show * 0.35, 1, show * 0.65], flip, a: a * 0.22, sy: -0.55 });   // 물에 비친 모습
   const l = h * 0.75;
-  for (let i = 0; i < 3; i++) slab(g, x - l * (1 - i * 0.16) + Math.sin(time * 1.2 + i * 2) * 3, y - 1 + i * h * 0.05, l * (2 - i * 0.32), Math.max(1.5,
-    h * 0.014), 2, `rgba(190,215,230,${0.26 - i * 0.07})`);
+  for (let i = 0; i < 3; i++) { const was = g.globalAlpha; g.globalAlpha = was * (0.26 - i * 0.07);
+    g.drawImage(pill(), x - l * (1 - i * 0.16) + Math.sin(time * 1.2 + i * 2) * 3, y - 1 + i * h * 0.05, l * (2 - i * 0.32), Math.max(1.5, h * 0.014));
+    g.globalAlpha = was; }
   if (lit > 0) glow(g, x + (flip ? -1 : 1) * h * 0.22, y - h * (show - 0.62), h * 0.4, '255,190,96', lit);
 }
 // 땅: 그림 석 장을 너비와 차례와 좌우를 달리해 겹쳐 놓는다. 옆이 흐려서 이은 자국이 없고, 같은 그림이 한 화면에 거듭 보이지 않는다
@@ -45,9 +37,18 @@ export function earth(g, left, right, line, bottom, from, s, soil = '#33241f') {
     l = (n === 'ground3' ? 640 : 820) * s * z;
     if (x + l > left) put(g, n, x + l / 2, line - top * l * tall, l * tall, { ay: 0, flip }); x += l - 58 * s * z; }
 }
+// 낮의 땅은 모양이 그대로이고 옆으로만 밀린다. 좌우로 넉넉히 한 번 그려 두고, 그 밖으로 걸어 나갔을 때만 다시 그린다
+const LAND = document.createElement('canvas'), MORE = 160, held = { key: '', cam: 0, left: 0, up: 0 };
 export function dayGround(g, w, h, gy, k, cam, X) {
-  earth(g, -20, w + 20, gy + 24 * k, h + 20, X(-420), 0.86 * k);
-  fade(g, -20, gy + 40 * k, w + 40, h - gy - 40 * k + 20, 'rgba(10,8,10,0)', 'rgba(10,8,10,.72)');
+  const s = g.canvas.width / w, key = [w, h, gy, k, s, ...SOILS.map(([n]) => shown(n))].join(), bottom = h + 20;
+  if (key !== held.key || Math.abs(cam - held.cam) * k > MORE) {
+    const left = -Math.round((20 + MORE) * s) / s, up = Math.floor((gy - 54 * k) * s) / s, W = Math.ceil((w - left * 2) * s), H = Math.ceil((bottom - up) * s);
+    Object.assign(held, { key, cam, left, up }); if (LAND.width !== W || LAND.height !== H) { LAND.width = W; LAND.height = H; }
+    const q = LAND.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, W, H); q.setTransform(s, 0, 0, s, -left * s, -up * s);
+    earth(q, left, w - left, gy + 24 * k, bottom, X(-420), 0.86 * k);
+    fade(q, left, gy + 40 * k, w - left * 2, h - gy - 40 * k + 20, 'rgba(10,8,10,0)', 'rgba(10,8,10,.72)');
+  }
+  g.drawImage(LAND, Math.round((held.left + (held.cam - cam) * k) * s) / s, held.up, LAND.width / s, LAND.height / s);
 }
 // 낮이 저물수록 온 화면에 어둑한 색을 곱한다
 export function dusk(g, w, h, t) {
@@ -60,7 +61,7 @@ function moonNow(r) {
   if (key === moonKey) return moonPic;
   moonKey = key; moonPic ??= document.createElement('canvas'); moonPic.width = moonPic.height = s * 2;
   const q = moonPic.getContext('2d'); put(q, 'moon', s, s, s, { ay: 0.5 });
-  q.globalCompositeOperation = 'destination-out'; moonShade(q, s, s, s / 2 + 1); return moonPic;
+  const m = s + 2; q.globalCompositeOperation = 'destination-in'; q.drawImage(moonMask(), s - m / 2, s - m / 2, m, m); return moonPic;
 }
 // view: 여행지의 하늘. n 먼 풍경 한 장, fx 좁은 화면에서 남길 곳, moon [x, y, 크기] 달이 가장 잘 보이는 자리, way [왼쪽, 오른쪽, 낮을 때의 y] 달이 지나는 길. true면 우리 마을
 const moonSize = (w, h, wy) => (h > w ? w * 0.23 : Math.min(w * 0.2, wy * 0.42));

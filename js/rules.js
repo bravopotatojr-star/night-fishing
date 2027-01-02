@@ -26,8 +26,8 @@ export const FISH = [
   { id: 'bungeo', name: '붕어', bait: 'worm', kg: 2, worth: 2, cm: [18, 34], amp: 0.9, dur: 0.75, rest: 1.0, size: 12, day: 0 },
   { id: 'ingeo', name: '잉어', bait: 'worm', kg: 3, worth: 3, cm: [40, 78], amp: 0.95, dur: 0.85, rest: 1.05, size: 16, day: 0 },
   { id: 'megi', name: '메기', bait: 'fly', kg: 3, worth: 3, cm: [35, 70], amp: 0.98, dur: 0.95, rest: 1.25, size: 17, day: 0 },
-  { id: 'ssogari', name: '쏘가리', bait: 'fly', kg: 4, worth: 5, cm: [28, 52], amp: 1.02, dur: 0.7, rest: 0.95, size: 15, day: 0 },
-  { id: 'jangeo', name: '뱀장어', bait: 'worm', kg: 3, worth: 4, cm: [45, 90], amp: 0.92, dur: 1.1, rest: 1.2, size: 13, day: 1 },
+  { id: 'ssogari', way: 'shake', name: '쏘가리', bait: 'fly', kg: 4, worth: 5, cm: [28, 52], amp: 1.02, dur: 0.7, rest: 0.95, size: 15, day: 0 },
+  { id: 'jangeo', way: 'shake', name: '뱀장어', bait: 'worm', kg: 3, worth: 4, cm: [45, 90], amp: 0.92, dur: 1.1, rest: 1.2, size: 13, day: 1 },
   { id: 'dalbit', name: '달빛잉어', bait: 'fly', kg: 5, worth: 8, cm: [60, 95], amp: 1.04, dur: 0.9, rest: 1.0, size: 20, day: 0, rare: true },
   // 큰 물고기(big)와 귀한 물고기(rare): 낚싯대로는 떡밥을 던졌을 때만 문다. 통발에는 들지 않는다. rod는 낚싯대로 잡히기 시작하는 날. often은 무는 잦기(없으면 1), tire는 한 번 당길 때마다 남는 힘
   { id: 'cheongsae', name: '청새치', bait: 'fly', kg: 6, worth: 12, cm: [180, 320], amp: 1.08, dur: 0.6, rest: 0.95, size: 20, day: 0, often: 0.6, big: true },

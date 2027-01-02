@@ -29,6 +29,9 @@ export function tideOf(places, night) {
   const p = places[night % places.length];   // 차례로 돌아 이틀 내리 같은 물이 되지 않는다
   return { place: p, fish: p.fish[roll(night, 97) % p.fish.length] };
 }
+// 내가 놓친 가장 큰 놈은 그 물에 그대로 있다
+export function missed(world, p) { const o = p && world?.lost?.[p.id], f = o && p.fish.find((q) => q.id === o[0]);
+  return f ? `${p.name}에서 놓친 ${f.name} ${o[1]}cm가 아직 거기 있다.` : ''; }
 // 누가 찾던 것이 내 가방에 있다
 export function owing(bag, id = owed(bag)) { if (!id) return ''; const o = oddOf(GIVE[id].item).name;
   return GIVE[id].where ? `${GIVE[id].where}에 이것을 찾던 이가 있다: ${o}.`

@@ -182,7 +182,7 @@ export function makePanels() {
       const feed = night && M.canFeed() && !M.watching(); if (feed) see('b', true); $('b').classList.toggle('feed', feed); put('b',
         feed ? `떡밥 ${M.feed.n}` : '끊기');
       see('trap', night && M.canTrap());
-      const by = document.body.dataset.by, pulls = fight && M.hide === 0 && (M.place || S.day > 0) && (S.bag.pulled || 0) < 6;   // 손에 익을 때까지만
+      const by = document.body.dataset.by, pulls = fight && !(M.hop > 0) && M.hide === 0 && (M.place || S.day > 0) && (S.bag.pulled || 0) < 6;   // 손에 익을 때까지만
       see('pull', pulls); if (pulls) put('pull', by === 'pad' ? '왼쪽 스틱: 낚싯대 당기기' : by === 'touch'
         ? ease.left ? '◀로 밀면 낚싯대 당기기' : '◀ 이쪽으로 밀면 낚싯대 당기기' : '←: 낚싯대 당기기');
       $('pull').classList.toggle('on', night && M.lift > 0.5);
@@ -191,7 +191,7 @@ export function makePanels() {
       see('walk', rod || dive || (day && !talk && !store && !M.dough), 'flex'); $('walk').classList.toggle('rod', rod);
       see('baits', idle && !M.calm && !M.taste && !M.watching() && !M.visitor && M.hide === 0);
       if (idle) {
-        put('baitLine', M.bait(M.pick).line); lureOn($('bait1'), M.place);
+        put('baitLine', M.water() || M.bait(M.pick).line); $('baitLine').classList.toggle('sign', !!M.water()); lureOn($('bait1'), M.place);
         BAITS.forEach((b, i) => { put('bait' + i, `${M.bait(i).name}\n${M.baits[i]}개`); $('bait' + i).classList.toggle('pick', i === M.pick);
           $('bait' + i).disabled = !M.baits[i]; });
       }

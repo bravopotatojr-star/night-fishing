@@ -23,10 +23,10 @@ const LESSONS = [
   { id: 'reel', key: 'reel', at: 'a', say: '물고기가 쉴 때 감는다. 세게 당기면 손을 뗀다.', when: (S) => n0(S) && S.M.sub === 'fight', hush: true,
     still: true,
     done: (S, o, dt) => (o.n = (o.n || 0) + (S.M.reeling ? dt : 0)) > 1.6 },
-  { id: 'pull', key: 'pull', at: 'walk', say: '세게 당기면 낚싯대를 세워 버틴다.', hush: true, sec: 8,
+  { id: 'pull', key: 'pull', at: 'walk', say: '세게 당기면 낚싯대를 세워 버틴다.', hush: true, sec: 8, wait: true,
     when: (S) => night(S) && (S.day > 0 || S.M.place) && S.M.sub === 'fight',
     done: (S, o, dt) => (o.n = (o.n || 0) + (S.M.lift > 0.5 ? dt : 0)) > 0.7 },
-  { id: 'slide', say: '한 손으로는 감기를 누른 채 엄지를 위로 밀면 대가 선다. 되돌리면 감긴다.', hush: true, sec: 8,
+  { id: 'slide', say: '한 손으로는 감기를 누른 채 엄지를 위로 밀면 대가 선다. 되돌리면 감긴다.', hush: true, sec: 8, wait: true,
     when: (S) => document.body.dataset.by === 'touch' && night(S) && (S.day > 0 || S.M.place) && S.M.sub === 'fight' && S.M.n > 0 },
   { id: 'cut', key: 'cut', at: 'b', say: (S) => (S.M.bite?.tells[0] === 'comes'
     ? '이상하다. 손을 떼도 스스로 다가온다. 물고기가 아닌 것 같으면 줄을 끊자.'
@@ -70,6 +70,7 @@ export function makeCoach() {
       S.hold = ''; if (S.phase !== 'play' || !S.M) { paint('', ''); light(null); now = null; return; }
       if (bye > 0) { bye -= dt; now = null; light(null); paint('배우기를 껐다. 사전에서 다시 켤 수 있다.', ''); return; }
       if (ok > 0) { ok -= dt; if (ok > 0 && S.M.sub !== 'bite') return; }
+      if (now?.wait && (S.cap || S.M.hop > 0)) { paint('', ''); light(null); return; }   // 그곳 사람이 말하는 동안에는 물러나 있는다
       if (now && now.done?.(S, o, dt)) { taught.push(now.id); keep(); const calm = typeof now.still === 'function' ? now.still(S, o) : now.still;
         now = null; light(null); shut = 0; if (!calm) { ok = 0.5;
         paint('좋아!', ''); return; } }

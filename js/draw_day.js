@@ -4,23 +4,22 @@ import { pier } from './stage.js';
 import { bowl, kneading } from './draw_dough.js';
 import { box, buoy, circ, glow, oval, put, seedy, slab, tent, text } from './shapes.js';
 import { doll } from './doll.js';
-import { dayGround, daySky, dusk, mist, sunk, vignette } from './scene.js';
+import { dayGround, dusk, mist, vignette } from './scene.js';
+import { front, haze, shore } from './draw_shore.js';
 
 const NAMES = { worm: '땅 파기', berry: '흔들기', fly: '반딧불이', shoe: '고무신', shop: '상점', dive: '잠수', dock: '밤낚시 시작', clue: '살펴보기',
   bowl: '떡밥 만들기' };
 const LIFT = { fly: 122, dock: 96, dive: 96, trap: 96, shop: 178, berry: 104, worm: 92, shoe: 92, clue: 100, bowl: 74 };
 const FOOT = 16;   // 발이 닿는 높이(물가 기준)
-const TREES = [[40, 'willow', 236], [520, 'tree1', 226], [1110, 'dead1', 236], [1480, 'willow', 250], [1790, 'tree1', 216], [2250, 'dead1', 250]];
-const IDOLS = [[940, 'cairn', 62], [1352, 'totem', 104], [1408, 'totem', 88], [1700, 'cairn', 70], [2040, 'totem', 98]];   // 장승과 돌탑: 꾸밈일 뿐이다
+// 물가의 나무. 저마다 다른 그림이라 한 화면에 같은 나무가 둘 보이지 않는다
+const TREES = [[40, 'willow', 236], [520, 'tree1', 226], [1110, 'dead1', 236], [1500, 'dy_shrine', 262], [1800, 'dy_pine', 258], [2250, 'dy_lean', 236]];
+const IDOLS = [[940, 'cairn', 62], [1352, 'totem', 104], [1412, 'dy_totem', 90], [2050, 'dy_jar', 46]];   // 장승 한 쌍, 돌탑, 장독: 꾸밈일 뿐이다
 export function drawDay(g, S, w, h, time, fx) {
-  const M = S.M, t = M.t / M.len, k = Math.max(0.85, Math.min(1.35, h / 640)), gy = Math.round(h * 0.6);
+  const M = S.M, t = M.t / M.len, k = Math.max(0.85, Math.min(1.35, h / 640)), gy = Math.round(h * (h < 480 ? 0.63 : 0.66));
   const half = w / 2 / k, cam = w / k >= DAY.width ? DAY.width / 2 : Math.max(half, Math.min(DAY.width - half, M.x)), X = (x) => (x - cam) * k + w / 2;
   const seen = (x, more = 170) => x > -more * k && x < w + more * k, Y = (y) => gy + y * k, foot = gy + FOOT * k, tall = 74 * k;
-  daySky(g, w, h, gy, k, t, cam, time);
-  for (const [x, s] of [[700, 26], [800, 18], [1250, 30], [1680, 22], [1990, 26]]) if (seen(X(x))) sunk(g, s > 24 ? 'roof1' : 'roof2', X(x),
-    gy - (26 + (30 - s) * 2) * k,
-    s * 2.9 * k, 0.56, { time, lit: t > 0.72 && s > 24 ? (t - 0.72) * 1.8 : 0, flip: s === 30, rot: s < 24 ? 0.06 : 0 });
-  mist(g, w, gy - 46 * k, k, time, 0.05 + t * 0.07);
+  shore(g, w, h, gy, k, t, cam, time); fx.haze = haze(h, k, gy, t);
+  mist(g, w, gy - 62 * k, k, time, 0.05 + t * 0.07);
   for (const [x, n, s] of TREES) if (seen(X(x), 220)) { oval(g, X(x), foot - 6 * k, 62 * k, 8 * k, 'rgba(0,0,0,.28)');
     put(g, n, X(x), foot, s * k, { rot: Math.sin(time * 0.6 + x) * 0.008, flip: x % 3 === 1 }); }
   if (seen(X(150), 320)) pier(g, w, h, gy - 16 * k, k, X(262), X(6));
@@ -51,6 +50,7 @@ export function drawDay(g, S, w, h, time, fx) {
       x = X(60 + (i / 3 | 0) * 405 + seedy((i / 3 | 0) + 70) * 190 + (i % 3) * (20 + seedy(i) * 34));
     if (seen(x)) put(g, n, x, gy + (30 + seedy(i + 9) * 10) * k, s, { flip: seedy(i + 20) > 0.5, rot: Math.sin(time * 1.1 + i) * 0.05 });
   }
+  front(g, w, h, gy, k, cam, time);
   dusk(g, w, h, t);
   for (const o of M.things) if (o.type === 'fly' && o.left && M.dusk() && seen(X(o.x))) firefly(g, X(o.x), Y(-52 - Math.sin(o.wave * 2) * 10), k,
     M.lit(o), o.wave);

@@ -52,7 +52,7 @@ function turn(s, deep = 0) {
     return r == null ? null : head + r + foot; }
   if (exact.has(m)) return exact.get(m);
   if (deep > 6) return null;
-  const quote = m.match(/^([\u2068]?")([^"]+)("[\u2069]?)$/); if (quote) { const r = turn(quote[2], deep + 1); return r == null ? null : now === 'ja'
+  const quote = m.match(/^([\u2068]?")([^"]+)("[\u2069]?)$/); if (quote) { const r = turn(quote[2], deep + 1); if (r != null) return now === 'ja'
       ? `「${r}」` : quote[1] + r + quote[3]; }
   const neat = fit(m, deep, false); if (neat != null) return neat;
   for (let i = m.length - 1; i > 0; i--) {   // 여러 글이 이어진 것: 앞에서부터 가장 길게 맞는 만큼

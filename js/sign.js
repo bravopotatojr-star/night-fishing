@@ -1,0 +1,34 @@
+// 물 위의 낌새: 던지기 전에 물이 먼저 말해 준다. 맞는 미끼를 꿰면 금세, 크게 문다.
+// 그래도 가끔은 손님이 낌새를 흉내 내니 줄은 읽어야 한다. 낌새 없이 잠잠한 물은 더 수상하니, 손님이 싫어하는 미끼가 답이다
+import { BAITS, FISH } from './rules.js';
+export const SIGN = { often: 0.75, mimic: 0.5, still: [1.4, 1.9], wait: 0.5, beat: 1.25 };
+    // 낌새가 보이는 비율, 낌새를 흉내 내는 손님, 잠잠할 때 손님이 느는 만큼(첫 호수, 여행지), 맞혔을 때 기다림, 물 위 몸짓의 사이
+const SAY = ['바닥에서 흙탕이 피어오른다.', '물가에 열매가 퐁당 떨어진다.', '날벌레가 물을 스친다.'];
+const TRY = ['지렁이가 어떨까?', '산딸기가 어떨까?', '반딧불이가 어떨까?'];
+
+export function makeSign({ M, io, rand, place, day, bag, first, taste, tries = 0 }) {
+  const IDS = ['worm', 'berry', 'fly'], list = place ? place.fish : FISH.filter((f) => f.day <= day);
+  const can = IDS.map((id) => list.some((f) => f.bait === id && !f.big && !f.rare)); let t = 0;
+  const calm = () => !M.sign && !M.last1 && !taste && M.n > 0 && !!(place || day), mild = (i) => BAITS[i].guest < 0.4;
+  const text = (i) => (place && i === 1 ? `떠내려온 ${place.bait}. 무언가 채 갔다.` : i === 2 && place?.id === 'baikal' ? '얼음 밑 불빛에 새우가 모인다.' : SAY[i]);
+  return {
+    // 다음 던지기의 낌새를 정한다. 지금 꿴 미끼와 다른 것을 더 자주 보여 준다
+    next() {
+      M.sign = null; M.chose = false; t = M.last?.how === 'land' ? 2.6 : 0.3;   // 낚은 것을 보여 주고 나서 보인다
+       if (taste || M.last1 || M.over || first[M.n] === 'guest') return;
+      const new1 = !bag.signs, l = [0, 1, 2].filter((i) => can[i] && M.baits[i] > 0), other = l.filter((i) => i !== M.pick);
+      if (!l.length || (new1 && !other.length) || (M.n < 1 && !place) || (!new1 && rand() > SIGN.often)) return;
+      const from = other.length && (new1 || rand() < 0.75) ? other : l, i = from[Math.floor(rand() * from.length)], told = (bag.signs ||= {})[i];
+      M.sign = { i, say: text(i) }; bag.signs[i] = 1;
+      if (!told && !(place && i === 1)) io.say(text(i) + ' ' + TRY[i]);   // 처음 보는 낌새만 답까지 말해 준다
+    },
+    hit: () => !!M.sign && M.sign.i === M.pick,
+    calm, eased: () => calm() && mild(M.pick),   // 잠잠한 물에 손님이 싫어하는 미끼를 꿰었나
+    still: () => (!calm() || tries || mild(M.pick) ? 1 : SIGN.still[place ? 1 : 0]),   // 첫 밤과 다시 하는 밤은 그대로 너그럽다
+    tick(dt) { if (M.visitor || M.hide > 0) return; t -= dt;
+      if (!M.sign) { if (t <= 0 && !place && calm() && bag.signs && !bag.signs.calm && [1, 3].some((i) => M.baits[i] > 0)) {   // 처음 한 번만 답을 말해 준다
+        bag.signs.calm = 1; io.say('물이 잠잠하다. 손님이 싫어하는 미끼가 어떨까?'); } return; }
+      if (t <= 0) { t = SIGN.beat * (0.8 + rand() * 0.5);
+      io.fx('sign', { i: M.sign.i, home: !place }); } },
+  };
+}

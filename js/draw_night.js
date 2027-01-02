@@ -53,8 +53,7 @@ export function drawNight(g, S, w, h, time, fx) {
     const lean = near ? (0.35 - M.dist) * 26 * k * Math.abs(Math.sin(time * 2.6 + i)) : Math.sin(time * 0.35 + i) * 2 * k;   // 다 끌려오면 어깨너머로 내다본다
     const who = M.sat?.[i]; if (who) {   // 마지막 밤: 이름을 찾은 이는 제 모습으로 앉는다
       doll(g, 'visitor', P.seat(i) + lean * 0.4, gy + 3 * c, 62 * c, { feet: true, shadow: false, dir: 1, breathe: time + i * 2, wear: 'vis_' + who });
-      if (who === 'lantern') { const x = P.seat(i) + lean * 0.4 - 23 * c, y = gy - 33 * c; glow(g, x, y, 34 * c, '255,150,70', 0.9);
-        oval(g, x, y, 4.6 * c, 4.6 * c, 'rgba(255,186,96,.92)'); glow(g, x, y, 10 * c, '255,236,190', 1); }
+      if (who === 'lantern') { const x = P.seat(i) + lean * 0.4 - 23 * c, y = gy - 33 * c; ember(g, x, y, c); }
         continue; }
     guest(g, P.seat(i) + lean, gy - (near ? 23 : 19) * c + Math.sin(time * 1.1 + i) * c - i * tight * 24 * c, 20 * c,
       Math.sin(time * 0.9 + i * 2) > 0.97 ? 0.1 : near ? 1.4 : 1, i ? -tight * 0.9 : 0);
@@ -90,6 +89,9 @@ export function drawNight(g, S, w, h, time, fx) {
   return me;
 }
 // 구경꾼은 사람이든 귀신이든 같은 얼굴이다. 발과 그림자만 다르다. 정체가 드러나면 눈이 비고 검게 흐른다
+// 막동이의 초롱에 들어간 붉은 불씨
+function ember(g, x, y, c) { glow(g, x, y, 34 * c, '255,150,70', 0.9); oval(g, x, y, 4.6 * c, 4.6 * c, 'rgba(255,186,96,.92)');
+  glow(g, x, y, 10 * c, '255,236,190', 1); }
 function visitor(g, M, y, home, c, time) {
   const v = M.visitor;
   if (!v) return;
@@ -104,6 +106,7 @@ function visitor(g, M, y, home, c, time) {
     walk: moving && v.feet ? { beat: 0.55, pace: (home - 20 * c) / (v.mode === 'go' ? VISIT.back : VISIT.walk), at: v.step } : null });
   if (bad) for (const d of [0.02, 0.2]) { const ex = x + dir * d * hgt, ey = y - lift - hgt * 0.72; box(g, ex - 4 * c, ey, 8 * c, 8 * c, '#020206');
     box(g, ex - 2.5 * c, ey + 7 * c, 2 * c, (8 + Math.sin(time * 1.4 + d * 9) * 4) * c, '#020206'); }
+  if (v.friend === 'lantern') { ember(g, x - dir * 25 * c, y - 36 * c, c * 1.1); return; }   // 제 초롱이 이미 환하다
   put(g, 'paper', x + dir * 27 * c + sway, y - lift - 34 * c, 34 * c, { ay: 0, rot: sway * 0.04 }); glow(g, x + dir * 27 * c + sway,
     y - lift - 12 * c, 24 * c, '255,214,140', 0.55);
 }

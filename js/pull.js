@@ -11,6 +11,16 @@ export const PULL = {
   dive: 1.3, again: 0.25,       // 처박을 때 세우지 않으면 끌려가는 배, 이 밑으로 눕혀야 다음 당기기로 친다
   lift: 0.2,                    // 세우는 동안 감는 힘
 };
+// 한 번 달릴 때의 모양. 줄의 떨림만 보고도 누구인지 알게: 뛰는 놈은 봉우리 둘, 처박는 놈은 대번에 솟아 천천히 주는 비탈,
+// 머리를 흔드는 놈은 톱니, 작은 놈은 뾰족한 산, 큰 놈은 서서히 부풀어 끝에서 가장 세다, 나머지는 윗면이 편평한 산
+export function shape(f, x) {
+  const flat = Math.min(1, Math.sin(Math.PI * x) * 1.6);
+  if (f.way === 'leap') return flat * (1 - 0.4 * Math.exp(-(((x - 0.5) / 0.12) ** 2)));
+  if (f.way === 'dive') return Math.min(1, x * 8, (1 - x) * 8) * (1 - 0.4 * x);
+  if (f.way === 'shake') return flat * (0.84 + 0.16 * Math.cos(x * Math.PI * 8));
+  if (f.kg <= 2) return Math.sin(Math.PI * x);
+  return f.big ? Math.min(1, 0.55 + 0.5 * x, x * 8, (1 - x) * 7) : flat;
+}
 // 왼쪽 스틱, 손가락, 글쇠를 한 가지로. 패드에서는 스틱만 본다
 export const raise = (inp) => Math.max(inp.lift || 0, !inp.pad && inp.dir < 0 ? 1 : 0);
 
@@ -51,7 +61,7 @@ export function makePull({ M, io, rand, late }) {
     }
     if (!s.hit) { s.hit = true; io.sfx('tug', s.amp); io.feel('tug', s.amp, s.dur * 500); io.fx('tug', { amp: s.amp }); }
     s.t += dt;
-    const x = s.t / s.dur, pull = x < 1 ? s.amp * Math.min(1, Math.sin(Math.PI * x) * 1.6) : 0;
+    const x = s.t / s.dur, pull = x < 1 ? s.amp * shape(b.fish, x) : 0;
     if (pull > 0.3) held += dt * M.lift;
     if (b.fish.way === 'dive' && pull > 0.3) say('dive', '바닥으로 처박는다! 대를 세워 버티자.');
     hop(dt, b, s);

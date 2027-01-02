@@ -24,7 +24,7 @@ export function makeLast({ io, lord, back = {}, odd = {} }) {
   const M = { kind: 'night', calm: true, day: 3, place: null, sub: 'ready', t: 0.5, n: 0, kg: 0, need: 0, baits: [1, 0, 0, 0], pick: 0, seats: 0,
     bite: null, dist: 0.6,
     tension: 0, pull: 0, trace: [], msg: '던지고, 기다리자.', last: null, over: null, visitor: null, hide: 0, reeling: false, time: 0, caught: [], haul: [], bell: 0,
-    air: 0, nib: 0, mark: 0, inside: false, lift: 0, lights: 0, sat: came, canFeed: no, canTrap: no, watching: no, warn: no, cutOpen: no,
+    air: 0, nib: 0, mark: 0, inside: false, lift: 0, lights: 0, sat: came, canFeed: no, canTrap: no, watching: no, warn: no, cutOpen: no, water: () => '',
       trap: off, choose: off,
       turn: off,
     bait: () => ({ name: '', line: '' }), see: () => 99, gauge: () => null, rain: () => 0, hum: () => null };

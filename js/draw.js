@@ -9,18 +9,19 @@ import { drawTrip } from './draw_trip.js';
 import { makeFx } from './fx.js';
 import { hands, nightLake, nightSky, mist, reeds, vignette } from './scene.js';
 import { doll } from './doll.js';
+import { shown, waiting } from './art.js';
 import { brush, painted } from './paint.js';
 import { pace } from './shade.js';
 import { loom } from './shade_water.js';
 import { finish } from './shade_glow.js';
 import { view } from './draw_world.js';
-import { ease, glow, guest, put, tent } from './shapes.js';
+import { box, ease, glow, guest, put, tent } from './shapes.js';
 
 export function makeView() {
   const cv = document.getElementById('view'), g = cv.getContext('2d');
   const fx = makeFx();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let time = 0, meX = 0, near = 0, gloom = 0, close = 1, eye = [0, 0, 1];
+  let time = 0, meX = 0, near = 0, gloom = 0, close = 1, eye = [0, 0, 1], where = '', veil = 0, since = 0;
   // 첫 화면: 가로로 넓으면 글은 왼쪽, 주인공은 오른쪽에 크게. 세로로 길면 글 아래에 선다
   function title(w, h) {
     const tall = w < h * 1.1, wy = Math.round(h * (tall ? 0.8 : 0.74)), c = Math.max(1.5, Math.min(w / (tall ? 190 : 350), h / (tall ? 330 : 190))),
@@ -62,6 +63,11 @@ export function makeView() {
     else meX = S.M.kind === 'trip' ? drawTrip(g, S, w, h, time) : S.M.kind === 'deep' ? drawDeep(g, S, w, h, time,
       fx) : S.M.kind === 'dive' ? drawDive(g, S, w, h, time,
       fx) : S.M.kind === 'day' ? drawDay(g, S, w, h, time, fx) : drawNight(g, S, w, h, time, fx);
+    // 낮에서 밤으로, 다른 물로 넘어갈 때는 한 숨 어두웠다가 걷힌다. 그곳의 그림이 다 풀릴 때까지 기다린다
+    const at = S.M ? S.M.kind + (S.M.place?.id || '') : ''; if (at !== where) { veil = where && /^(night|day)/.test(at) ? 1 : 0; where = at; since = 0; }
+    if (S.M?.kind === 'day' && S.M.dusk()) shown('hm2_hill');   // 해가 기울면 밤 그림을 미리 푼다
+    if (veil > 0) { since += dt; if (since > 0.12 && (since > 1.6 || !waiting())) veil -= dt / 0.6;
+      g.setTransform(q, 0, 0, q, 0, 0); box(g, 0, 0, w, h, `rgba(5,7,13,${ease(veil)})`); }
     finish(cv, w, h, time, light(S, w, h, dt));
   }
   // 곳과 순간마다 다른 빛: 번짐, 안개, 물속, 마지막 순간의 어둠
@@ -78,7 +84,7 @@ export function makeView() {
     const M = S.M; if (!M) return { bloom: 0.5, fog: 0.5, fogy: h * 0.72 };
     if (M.kind === 'dive' || M.kind === 'deep') return { bloom: 0.55,
       under: M.kind === 'dive' ? Math.max(0.3, 1 - (M.y || 0) / 1100) : M.sub === 'drag' ? 1 : 0 };   // 깊이 내려갈수록 빛이 준다
-    if (M.kind !== 'night') return { bloom: 0.16, cut: 0.72 };
+    if (M.kind !== 'night') return { bloom: 0.16, cut: 0.72, ...(M.kind === 'day' ? fx.haze : null) };
     const V = M.place ? view(M.place) : null; return { bloom: V?.bloom ?? 0.5, cut: 0.68, hud: fx.hud,
       under: V?.under && !painted() ? V.under * (1 - M.hide) : 0, surf: (fx.surf || 0) * eye[2] + eye[1],
       hole: V?.pit && fx.pit ? [fx.pit[0] * eye[2] + eye[0], fx.pit[1] * eye[2], 1] : null,

@@ -41,7 +41,7 @@ export function collar(g, x, y, l, c, time, rgb = '176,202,222', a = 0.42) {
 export const glow = (g, x, y, r, c, a) => {
   const l = g.createRadialGradient(x, y, 0, x, y, r);
   l.addColorStop(0, `rgba(${c},${a})`); l.addColorStop(0.45, `rgba(${c},${a * 0.36})`); l.addColorStop(1, `rgba(${c},0)`);
-  g.fillStyle = l; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.fillStyle = l; g.fillRect(x - r, y - r, r * 2, r * 2);   // 끝이 다 비치므로 둥글게 오려 내지 않아도 된다
 };
 export const fade = (g, x, y, w, h, ...stops) => {   // 위에서 아래로 번지는 색
   const l = g.createLinearGradient(0, y, 0, y + h);
