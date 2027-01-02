@@ -31,7 +31,7 @@ export function makeTrip({ io, world, first, wet, seen, bag, tide, dark = 0.5, f
     const s = small(bag, p); if (s) return s;
     return full(p) ? `물고기를 모두 만났다. 가장 큰 것은 ${top[0]} ${top[1]}cm` : top[1] ? `물고기 ${n}/${p.fish.length}. 가장 큰 것은 ${top[0]} ${top[1]}cm` : p.line; };
   const was = () => PLACES.find((p) => p.id === world.was);   // 첫 화면이 말한 곳에 핀을 먼저 놓는다
-  M.tide = tide?.place.id; M.full = (id) => { const p = PLACES.find((q) => q.id === id); return !!p && full(p); };
+  M.tide = all() && !world.last ? 'home' : tide?.place.id; M.full = (id) => { const p = PLACES.find((q) => q.id === id); return !!p && full(p); };
   function talk(sub, lines) { M.sub = sub; M.talk = { lines, i: 0, who: '' }; M.t = 0; }
   function map() {
     M.sub = 'map'; M.talk = null; M.t = 0; M.stab = null;

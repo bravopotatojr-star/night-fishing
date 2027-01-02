@@ -312,6 +312,7 @@ function events(S, fx, { x, y, k, rx, ry, wy, R, w, h, at }) {
     else if (e.name === 'land') {
       const big = e.cm >= 100 ? 2 : e.cm >= 30 || !e.cm ? 1 : 0; R.jolt = [0.14, 0.24, 0.34][big];   // 크기에 따라 물기둥과 젖힘이 다르다
       fx.burst(x, y, [16, 30, 46][big], { up: [330, 480, 560][big] * k, wide: [46, 70, 130][big] * k, r: [3.4, 4.6, 5.6][big] * k, life: 0.95 });
+      if (e.gold) { fx.burst(x, y, 22, { c: '#ffd37a', up: 420 * k, wide: 150 * k, r: 3 * k, life: 1.2 }); fx.ring(x, y, 190); }
       wet([8, 14, 24][big], 190, [120, 190, 300][big], 3.4); fx.ring(x, y, [70, 110, 160][big]); fx.kick(-0.5); fx.punch = 1;
         fx.fly = { t: 0, x, y, big, id: e.id, size: e.size,
         cm: e.cm || 0, lay: e.lay, freed: e.freed };

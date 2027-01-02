@@ -8,6 +8,9 @@ try { Object.assign(ease, JSON.parse(localStorage.getItem(NAME))); } catch { /* 
 // 단추 [id, 켰을 때, 껐을 때]
 const SAY = { left: ['왼손잡이 자리: 켬', '왼손잡이 자리: 끔'], big: ['큰 단추: 켬', '큰 단추: 끔'], buzz: ['진동: 켬', '진동: 끔'],
   tap: ['한 번 눌러 감기: 켬', '한 번 눌러 감기: 끔'] };
+// 단추 글은 첫 화면의 물을 가리지 않게 여기서만 보여 준다. 처음 하는 사람은 첫 밤이 하나씩 가르쳐 준다
+const keys = () => [...navigator.getGamepads()].some(Boolean) ? '십자키 걷기와 고르기 · A 줍기, 던지기, 챔질 · 왼쪽 스틱 당기기 · 오른쪽 스틱 돌려 감기 · X 끊기 · B 텐트 · Y 사전 · 보기 단추 화가 모드'
+  : '← → 걷기와 미끼 고르기 · 스페이스 줍기, 던지기, 감기 · 싸울 때 ← 낚싯대 당기기 · X 끊기 · C 텐트 · B 사전 · P 화가 모드 · M 소리';
 export const flat = (x) => (ease.left ? innerWidth - x : x);   // 왼손잡이면 화면의 좌우를 바꿔 센다
 
 export function makeEase({ press, sub, playing, tryBuzz, test }) {
@@ -25,7 +28,7 @@ export function makeEase({ press, sub, playing, tryBuzz, test }) {
   $('tilt').addEventListener('click', async () => { const was = isTilt(), now = await flipTilt(); show();
     if (!was && !now) $('tilt').textContent = t('센서를 못 쓴다'); });
   for (const id of ['fit_left', 'fit_big', 'fitTry']) $(id).style.display = touch ? '' : 'none'; $('tilt').style.display = canTilt ? '' : 'none';
-  const turn = (on) => { open = on; note(''); $('fit').style.display = on ? 'flex' : 'none'; };
+  const turn = (on) => { open = on; note(on && !touch ? keys() : ''); $('fit').style.display = on ? 'flex' : 'none'; };
   for (const id of ['fitBtn', 'fitBtn2']) $(id).addEventListener('click', () => turn(true)); $('fitShut').addEventListener('click', () => turn(false));
   const back = () => { if (!away) return; away = false; soon = WAIT; $('back').style.display = 'none'; };
   document.addEventListener('visibilitychange', () => { if (!document.hidden || !playing() || test) return; away = true; $('back').style.display = 'flex'; });

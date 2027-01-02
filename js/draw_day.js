@@ -11,16 +11,20 @@ const NAMES = { worm: '땅 파기', berry: '흔들기', fly: '반딧불이', sho
   bowl: '떡밥 만들기' };
 const LIFT = { fly: 122, dock: 96, dive: 96, trap: 96, shop: 178, berry: 104, worm: 92, shoe: 92, clue: 100, bowl: 74 };
 const FOOT = 16;   // 발이 닿는 높이(물가 기준)
-// 물가의 나무. 저마다 다른 그림이라 한 화면에 같은 나무가 둘 보이지 않는다
-const TREES = [[40, 'willow', 236], [520, 'tree1', 226], [1110, 'dead1', 236], [1500, 'dy_shrine', 262], [1800, 'dy_pine', 258], [2250, 'dy_lean', 236]];
-const IDOLS = [[940, 'cairn', 62], [1352, 'totem', 104], [1412, 'dy_totem', 90], [2050, 'dy_jar', 46]];   // 장승 한 쌍, 돌탑, 장독: 꾸밈일 뿐이다
+// 물가의 나무. 한 화면에 주인공은 하나다: 버들, 얼굴 나무(상점), 당산나무, 소나무. 잎 없는 나무는 당산나무 하나뿐이다
+const TREES = [[40, 'willow', 236], [520, 'tree1', 226], [1330, 'dy_shrine', 286], [2010, 'dy_pine', 282]], HERO = ['dy_shrine', 'dy_pine'];
+const IDOLS = [[930, 'cairn', 62], [1140, 'totem', 104], [1482, 'dy_totem', 90], [2212, 'dy_jar', 46]];   // 당산나무를 지키는 장승 한 쌍, 돌탑, 장독: 꾸밈일 뿐이다
 export function drawDay(g, S, w, h, time, fx) {
   const M = S.M, t = M.t / M.len, k = Math.max(0.85, Math.min(1.35, h / 640)), gy = Math.round(h * (h < 480 ? 0.63 : 0.66));
   const half = w / 2 / k, cam = w / k >= DAY.width ? DAY.width / 2 : Math.max(half, Math.min(DAY.width - half, M.x)), X = (x) => (x - cam) * k + w / 2;
   const seen = (x, more = 170) => x > -more * k && x < w + more * k, Y = (y) => gy + y * k, foot = gy + FOOT * k, tall = 74 * k;
   shore(g, w, h, gy, k, t, cam, time); fx.haze = haze(h, k, gy, t);
   mist(g, w, gy - 62 * k, k, time, 0.05 + t * 0.07);
-  for (const [x, n, s] of TREES) if (seen(X(x), 220)) { oval(g, X(x), foot - 6 * k, 62 * k, 8 * k, 'rgba(0,0,0,.28)');
+  for (const [x, n, s] of TREES) if (seen(X(x), 220)) {
+    // 주인공 뒤로 고이는 빛
+    if (HERO.includes(n)) { g.save(); g.translate(X(x), foot - s * 0.56 * k); g.scale(1, 0.8);
+      glow(g, 0, 0, 205 * k, t < 0.6 ? '244,234,196' : '214,190,196', 0.42 * (1 - t * 0.6)); g.restore(); }
+    oval(g, X(x), foot - 6 * k, 62 * k, 8 * k, 'rgba(0,0,0,.28)');
     put(g, n, X(x), foot, s * k, { rot: Math.sin(time * 0.6 + x) * 0.008, flip: x % 3 === 1 }); }
   if (seen(X(150), 320)) pier(g, w, h, gy - 16 * k, k, X(262), X(6));
   if (S.bag.set) buoy(g, X(DAY.trap) + 30 * k, gy - 22 * k, k, time, M.ready(), S.bag.set.guest);

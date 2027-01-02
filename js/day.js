@@ -7,8 +7,9 @@ import { CLUES, JOIN, LASTNIGHT, STORY, TRUTH, opening } from './story.js';
 
 export function makeDay({ rand, io, day, bag }) {
   const things = [], add = (type, x, o = {}) => things.push({ id: type + things.length, type, x: x + (rand() * 2 - 1) * 60, left: 1, ...o });
-  for (const x of D.worms) add('worm', x, { left: GATHER.dig.tries, bait: 0 });
-  for (const x of D.berries) add('berry', x, { bait: 1 });
+  // 흙더미(w)와 덤불(b)은 날마다 자리를 바꾼다. 수는 늘 셋과 둘이다
+  [...D.beds[day % D.beds.length]].forEach((c, i) => add(c === 'w' ? 'worm' : 'berry', D.spots[i],
+    c === 'w' ? { left: GATHER.dig.tries, bait: 0 } : { bait: 1 }));
   for (const x of D.flies) add('fly', x, { bait: 2, wave: rand() * 6, home: x });
   const [from, step0, loose, many] = D.bottles;
   for (let i = 0; i < many; i++) things.push({ id: 'bottle' + i, type: 'bottle', x: from + i * step0 + rand() * loose, left: 1 });

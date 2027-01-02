@@ -1,5 +1,6 @@
 // 바이칼호: 얼음을 잘라 본 모습. 위는 눈 덮인 얼음판, 아래는 끝없이 깊은 물. 줄은 발 앞의 구멍으로 곧게 내려가고 거리가 깊이가 된다
 import { lit } from './shade_glow.js';
+import { ease as fit } from './ease.js';
 import { cover, put, swim, wide } from './art.js';
 import { afar } from './draw_world.js';
 import { box, circ, ease, fade, glow, oval, seedy, slab } from './shapes.js';
@@ -14,7 +15,7 @@ export const ICE = {
       h - 346)) : h - 46]; P.sway = 20 * c;
     P.lamp = [hx + 42 * c, gy - 18 * c, 0.5]; P.trace = [hx + 62 * c, w - 146];
   },
-  back(g, P) {
+  back(g, P, M) {
     const { w, h, k, c, time, dim, gy, wy, hole, water } = P, hx = hole[0];
     afar(g, P);
     fade(g, -20, wy - 22 * k, w + 40, 30 * k, 'rgba(139,166,189,0)', 'rgba(139,166,189,.55)', '#8ba6bd');   // 눈 덮인 얼음 들판. 끝은 안개에 풀린다
@@ -33,7 +34,7 @@ export const ICE = {
     for (let i = 0; i < 26; i++) { const p = (time * (0.02 + seedy(i + 3) * 0.03) + seedy(i)) % 1;   // 떠도는 부스러기와 오르는 방울
       circ(g, seedy(i + 40) * w + Math.sin(time * 0.5 + i) * 10 * k, h - p * (h - water), (0.8 + seedy(i + 7) * 1.8) * k,
         `rgba(206,244,250,${0.4 * Math.sin(p * 3.14)})`); }
-    seal(g, P);
+    seal(g, P, M);
     if (dim < 1) box(g, -20, 0, w + 40, h + 20, `rgba(2,4,12,${(1 - dim) * 0.5})`);
   },
   floor(g, P) {
@@ -103,14 +104,28 @@ function shards(g, hx, gy, r, c) {
       fade(g, -long, -thick, long * 2, thick * 0.9, 'rgba(236,255,252,.4)', 'rgba(236,255,252,0)'); g.restore();
     tip(); g.lineWidth = 1.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(11,24,32,.8)'; g.stroke(); g.restore(); }
 }
+// 물범이 헤엄칠 자리 [왼쪽, 오른쪽, 위, 아래]. 얼음 밑에서 단추와 떨림 창 위까지가 넓으면 화면을 가로지르고, 좁으면 미끼 칸과 단추 사이를 돈다
+function lane({ w, h, gy, c, tall }, M, l) {
+  const top = gy + 56 * c + l * 0.24, low = h - (tall ? 340 : h > 480 ? 222 : 206) - l * 0.24, act = (fit.big ? 142 : 122) + l * 0.56,
+    bait = (M.canFeed?.() ? 412 : 330) + l * 0.56;
+  // 짧은 세로에서는 떨림 창이 뜨면 비켜 준다
+  if (low > top || tall) return [-l, w + l, top, Math.max(top, low > top ? low : h - 206 - l * 0.24), low <= top && M.trace.length];
+  const [x0, x1] = fit.left ? [act, w - bait] : [bait, w - act];
+    return [x0, Math.max(x0 + l * 0.3, x1), top, Math.max(top, h - 112 - l * 0.24)];
+}
 // 물속을 천천히 도는 둥근 물범
-function seal(g, { w, h, k, c, time, water, hole }) {
-  const a = time * 0.13, back = Math.cos(a) > 0, x = w * 0.5 + Math.sin(a) * w * 0.62, y = water + (h - water) * (0.36 + 0.14 * Math.sin(time * 0.31)),
-    l = 74 * c, near = Math.abs(x - hole[0]) < 70 * c ? 0.45 : 0.85;
-  g.save(); g.globalAlpha = near; g.translate(x, y); g.rotate(Math.sin(time * 0.6) * 0.14); if (back) g.scale(-1, 1);
+let away = 0;
+function seal(g, P, M) {
+  const { w, k, c, time, hole } = P, l = 74 * c, [x0, x1, y0, y1, gone] = lane(P, M, l), a = time * (x0 < 0 ? 0.13 : 0.24), cos = Math.cos(a), back = cos > 0,
+    x = (x0 + x1) / 2 + Math.sin(a) * (x1 - x0) / 2, y = (y0 + y1) / 2 + Math.sin(time * 0.31) * (y1 - y0) / 2,
+      near = Math.abs(x - hole[0]) < 70 * c ? 0.45 : 0.85;
+  // 끝에서는 몸을 돌린다
+  away = Math.max(0, Math.min(1, away + (gone ? 0.04 : -0.04))); if (away === 1) return;
+  g.save(); g.globalAlpha = near * (1 - away); g.translate(x, y); g.rotate(Math.sin(time * 0.6) * 0.1);
+    g.scale((back ? -1 : 1) * Math.min(1, 0.2 + Math.abs(cos) * 4), 1);
     swim(g, 'bk_seal', 0, 0, l, time * 3.4, { amp: 0.06 });
   g.restore();
-  for (let i = 0; i < 3; i++) { const p = (time * 0.4 + i / 3) % 1; g.lineWidth = k; g.strokeStyle = `rgba(214,246,252,${0.4 * (1 - p)})`;
+  for (let i = 0; i < 3; i++) { const p = (time * 0.4 + i / 3) % 1; g.lineWidth = k; g.strokeStyle = `rgba(214,246,252,${0.4 * (1 - p) * (1 - away)})`;
     g.beginPath();
     g.arc(x + (back ? 1 : -1) * l * 0.5, y - 8 * k - p * 50 * k, (1.4 + i) * k, 0, 7); g.stroke(); }
 }

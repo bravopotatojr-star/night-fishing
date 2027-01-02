@@ -11,9 +11,14 @@ export function makeSign({ M, io, rand, place, day, bag, first, taste, tries = 0
   const can = IDS.map((id) => list.some((f) => f.bait === id && !f.big && !f.rare)); let t = 0;
   const calm = () => !M.sign && !M.last1 && !taste && M.n > 0 && !!(place || day), mild = (i) => BAITS[i].guest < (place ? 0.2 : 0.4);   // 여행지에서는 팥알만
   const text = (i) => (place && i === 1 ? `떠내려온 ${place.bait}. 무언가 채 갔다.` : i === 2 && place?.id === 'baikal' ? '얼음 밑 불빛에 새우가 모인다.' : SAY[i]);
-  return {
+  const tell = () => {   // 잠잠한 물의 답은 한 번 따를 때까지만 말해 준다. 여행지의 답(팥알)은 따로 배운다
+    const key = place ? 'away' : 'calm', i = (place ? [3] : [1, 3]).find((k) => M.baits[k] > 0);
+      if (!calm() || M.over || !bag.signs || bag.signs[key] === 2 || !i) return;
+    bag.signs[key] = 1; io.say(i === 1 ? '물이 잠잠하다. 손님이 싫어하는 산딸기가 어떨까?' : '물이 잠잠하다. 손님이 싫어하는 팥알이 어떨까?'); };
+  const S = {
     // 다음 던지기의 낌새를 정한다. 지금 꿴 미끼와 다른 것을 더 자주 보여 준다
-    next(quiet) {
+    next(quiet) { S.pick(quiet); if (!M.sign && !quiet) tell(); },
+    pick(quiet) {
       M.sign = null; M.chose = false; t = M.last?.how === 'land' ? 2.6 : 0.3;   // 낚은 것을 보여 주고 나서 보인다
        if (taste || M.last1 || M.over || first[M.n] === 'guest') return;
       const new1 = !bag.signs, l = [0, 1, 2].filter((i) => can[i] && M.baits[i] > 0), other = l.filter((i) => i !== M.pick);
@@ -24,12 +29,13 @@ export function makeSign({ M, io, rand, place, day, bag, first, taste, tries = 0
     },
     hit: () => !!M.sign && M.sign.i === M.pick,
     calm, eased: () => calm() && mild(M.pick),   // 잠잠한 물에 손님이 싫어하는 미끼를 꿰었나
+    sure: () => { const key = place ? 'away' : 'calm'; return S.eased() && bag.signs?.[key] === 1 && !!(bag.signs[key] = 2); },   // 처음 배운 답을 처음 따른 줄은 꼭 맞는다
     bold: () => calm() && !mild(M.pick),   // 알고도 손님이 꼬이는 미끼를 던졌나. 물고기라면 크게 문다
     still: () => (!calm() || tries || mild(M.pick) ? 1 : SIGN.still[place ? 1 : 0]),   // 첫 밤과 다시 하는 밤은 그대로 너그럽다
     tick(dt) { if (M.visitor || M.hide > 0) return; t -= dt;
-      if (!M.sign) { if (t <= 0 && !place && calm() && bag.signs && !bag.signs.calm && [1, 3].some((i) => M.baits[i] > 0)) {   // 처음 한 번만 답을 말해 준다
-        bag.signs.calm = 1; io.say('물이 잠잠하다. 손님이 싫어하는 미끼가 어떨까?'); } return; }
+      if (!M.sign) return;
       if (t <= 0) { t = SIGN.beat * (0.8 + rand() * 0.5);
       io.fx('sign', { i: M.sign.i, home: !place }); } },
   };
+  return S;
 }

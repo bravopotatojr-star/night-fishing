@@ -78,7 +78,8 @@ export const VISIT = { give: [3.2, 6], delay: [1.5, 4], walk: 7, back: 5, stay: 
 
 export const DAY = {
   len: 74, first: 40, firstFly: 18, few: 6, width: 2300, speed: 210, start: 335, reach: 48, flyReach: 95, flyCatch: 46, flyAt: 32, act: 0.25,
-  dock: 200, dive: 120, trap: 290, shop: 410, npc: 600, shoe: 2130, worms: [860, 1200, 1640], berries: [1020, 1880], flies: [1300, 1560, 1750, 1960],
+  dock: 200, dive: 120, trap: 290, shop: 410, npc: 600, shoe: 2130, spots: [860, 1020, 1200, 1640, 1880], beds: ['wbwwb', 'bwwbw', 'wwbwb',
+    'bwbww'], flies: [740, 1110, 1440, 1760],
   bottles: [760, 330, 250, 4], base: [2, 0, 0, 0],   // 빈 병: 첫 자리, 간격, 흔들림, 개수
 };
 // 채집 놀이. 땅파기: 표시가 가운데일 때 찌른다. 산딸기: 흔들어 떨어지는 것을 받는다. 반딧불이: 빛날 때 휘두른다

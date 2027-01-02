@@ -5,6 +5,7 @@ export const PULL = {
   nudge: [0.3, 0.1],            // 달리기 전에 초릿대가 까딱이는 시간과 힘
   big: [0.92, 0.14, 0.75, 0.6, 0.05],   // 크기에 따라: 힘의 바탕과 더하기, 당기는 시간의 바탕과 더하기, 지침
   tire: [1, 0.5],               // 한 번 달릴 때마다 지치는 만큼: 그냥, 세우고 버티면 더. 1보다 작으면 안 지치는 손님과 헷갈린다
+  read: 0.6,                   // 당기는 동안 감은 시간이 이보다 적으면 잘 읽은 당김이다
   brace: 0.5,                   // 끝까지 세우고 버티면 끌려가는 거리가 이만큼 준다
   last: [0.3, 0.4, 12],         // 이만큼 가까워지면 마지막으로 날뛴다, 남는 지침, 이 크기부터
   hop: [0.5, 1.1, 0.8, 0.14], // 뛸 확률, 떠 있는 시간, 그 안에 눕히면 산다, 세우고 있으면 멀어지는 거리
@@ -29,10 +30,10 @@ export function heft(b, f, q, tire = b.tire) {
   b.q = q; b.amp = f.amp * (PULL.big[0] + PULL.big[1] * q); b.dur = f.dur * (PULL.big[2] + PULL.big[3] * q);
   b.tire = tire + PULL.big[4] * (q - 0.4); return b;
 }
-export function makePull({ M, io, rand, late }) {
+export function makePull({ M, io, rand, late, first = false }) {
   const between = ([a, b]) => a + (b - a) * rand();
   let top = 0, gain = 0, held = 0, hopAt = 0, told = {};
-  const say = (k, s) => { if (!told[k]) { told[k] = true; io.say(s); } };
+  const say = (k, s) => { if (!told[k] && M.bite?.fish.id !== 'juin') { told[k] = true; io.say(s); } };
   const P = { cast() { top = gain = held = hopAt = 0; M.hop = 0; }, strike(v) { M.lift = top = v; gain = 0; } };
   function surge(b, near) {
     b.i++; b.wear = b.i ? (b.wear || 0) + PULL.tire[0] + PULL.tire[1] * Math.min(1, held / Math.max(0.1, b.s?.dur || 1)) : 0; held = 0;
@@ -44,7 +45,7 @@ export function makePull({ M, io, rand, late }) {
     // 뛰는 것은 물고기뿐이다. 안 뛰었다고 손님은 아니다
     b.s.hop = b.kind === 'fish' && b.fish.way === 'leap' && b.i > 0 && rand() < PULL.hop[0];
   }
-  P.pulling = (dt, b, hold) => {
+  P.pulling = (dt, b, hold, reel) => {
     if (b.kind === 'thing') return F.thing + Math.sin(M.time * 3) * 0.01;
     if (!b.s) surge(b);
     if (late && b.kind === 'fish' && !b.last && b.i > 0 && M.dist < PULL.last[0] && b.fish.size >= PULL.last[2]) {
@@ -62,7 +63,11 @@ export function makePull({ M, io, rand, late }) {
     if (!s.hit) { s.hit = true; io.sfx('tug', s.amp); io.feel('tug', s.amp, s.dur * 500); io.fx('tug', { amp: s.amp }); }
     s.t += dt;
     const x = s.t / s.dur, pull = x < 1 ? s.amp * shape(b.fish, x) : 0;
-    if (pull > 0.3) held += dt * M.lift;
+    if (pull > 0.3) { held += dt * M.lift; s.all = (s.all || 0) + dt; if (reel) s.on = (s.on || 0) + dt; }
+    if (x >= 1 && s.all && !s.read) {   // 당기는 동안 손을 뗐으면 잘 읽은 것이다. 이어질수록 소리가 높아진다
+      s.read = true; const good = (s.on || 0) < s.all * PULL.read; M.flow = good ? M.flow + 1 : 0;
+      if (good) { M.gold.push([M.time - s.dur, M.time]); io.sfx('read', M.flow); if (first) say('gold', '금빛이다! 당길 때 손을 잘 뗐다.'); }
+    }
     if (b.fish.way === 'dive' && pull > 0.3) say('dive', '바닥으로 처박는다! 대를 세워 버티자.');
     hop(dt, b, s);
     if (s.t >= s.dur + (b.tells.includes('echo') ? F.echoRest : s.rest)) { surge(b); b.held = 0; }

@@ -134,6 +134,11 @@ function trace(g, M, S, w, h, at) {
     } else if (up) top.lineTo(X(t), sy); up = p > 0.02; }
   if (up) top.lineTo(X(now) + 1, sy);
   g.globalAlpha = 0.75; g.fill(top); g.globalAlpha = 1; g.lineWidth = 2; g.lineJoin = 'round'; g.strokeStyle = bad ? '#ffd0c4' : '#d8f0ff'; g.stroke(top);
+  if (M.gold?.length && !bad) {   // 손을 떼고 잘 읽은 당김은 금빛으로 남는다
+    const lit = new Path2D(); for (const [a, b] of M.gold) if (b > from) { const x = Math.max(sx, X(a) - 2);
+      lit.rect(x, sy - sh * 1.3, X(b) + 3 - x, sh * 1.3); }
+    g.save(); g.clip(lit); g.globalAlpha = 0.95; g.fillStyle = '#ffb83a'; g.fill(top); g.globalAlpha = 1; g.strokeStyle = '#fff0c8'; g.stroke(top);
+      g.restore(); }
   if (S.bag.rod.tip && M.mark > 0.1) for (let x = 0; x < sw; x += 14) box(g, sx + x, sy - M.mark * sh, 8, 2, '#ffe08a');   // 예민한 초릿대: 첫 힘의 높이
   const o = M.gauge(); if (o) { const x = sx + sw - 90; box(g, x, sy + 10, 90, 7, '#26324a'); box(g, x, sy + 10, 90 * o[1], 7,
     o[1] < 0.3 ? '#ff9a8a' : '#9fe3c0');

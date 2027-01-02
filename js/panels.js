@@ -140,10 +140,7 @@ export function makePanels() {
     put('head', '밤낚시'); put('next', ''); put('nick', lang() === 'ko' ? '' : '밤낚시'); put('line', !S.ask ? S.was() || '줄 끝에 있는 것이 물고기인지 아닌지, 끌어올리기 전에 알아내자.'
       : S.travels() ? '도장과 사전은 그대로 있다. 첫 호수의 네 밤을 다시 할까?' : '지금까지 한 날은 지워진다. 첫째 날부터 다시 할까?');
     put('ok', S.goOn()); see('again', S.canGoOn()); see('pair', true, 'flex');
-    see('keys', !matchMedia('(pointer: coarse)').matches);
     put('again', S.anew());
-    put('keys', [...navigator.getGamepads()].some(Boolean) ? '십자키 걷기와 고르기 · A 줍기, 던지기, 챔질 · 왼쪽 스틱 당기기 · 오른쪽 스틱 돌려 감기 · X 끊기 · B 텐트 · Y 사전 · 보기 단추 화가 모드'
-      : '← → 걷기와 미끼 고르기 · 스페이스 줍기, 던지기, 감기 · 싸울 때 ← 낚싯대 당기기 · X 끊기 · C 텐트 · B 사전 · P 화가 모드 · M 소리');
   }
   // 그림이 늦게 오면 사전과 얼굴과 물건을 다시 채운다
   hear((n) => { face = ''; if (n && n !== 'far') return; open = false; for (let i = 0; i < 13; i++) $('buy' + i).dataset.s = ''; });
@@ -200,7 +197,7 @@ export function makePanels() {
       see('panel', !!p || S.phase === 'title', 'flex'); $('panel').classList.toggle('title', !p);
       if (p) { put('head', p.head); put('nick', ''); put('line', p.line); put('next', p.next || ''); put('ok', p.ok); see('again', !!p.map);
         if (p.map) put('again', '세계 지도로');
-        see('keys', false); see('pair', false);
+        see('pair', false);
         } else if (S.phase === 'title') title(S);
       const book = S.phase === 'book';
       see('book', book, 'flex');

@@ -17,7 +17,7 @@ import { worth } from './shop.js';
 export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   const saved = store.get();
   const bag = { fish: saved.fish || {}, helped: {}, asked: {}, bell: false, money: SHOP.start, bottles: 0, rod: {}, haul: [], tips: saved.tips || [],
-    odd: saved.odd || {}, back: saved.back || {}, chat: saved.chat || {},
+    odd: saved.odd || {}, back: saved.back || {}, chat: saved.chat || {}, signs: saved.signs,
     trap: false, set: null, suit: false, follow: false, earned: 0, story: {} };
   const last = DAYS.length - 1, KEEP = ['helped', 'asked', 'bell', 'money', 'bottles', 'rod', 'haul', 'trap', 'set', 'suit', 'earned', 'story', 'cake'];
   // 여행을 떠난 뒤에 네 밤을 다시 하면 그 날과 가방은 따로 적는다(again). 도장과 여행 가방은 그대로 남는다
@@ -30,7 +30,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
   const note = (type, o) => { if (S.log.length < 5000) S.log.push({ type, t: Math.round(clock * 1000), ...o }); };
   const keep = (where) => {
     const pack = () => JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, bag[k]]))));
-    Object.assign(saved, { fish: bag.fish, stories: S.stories, tips: bag.tips, odd: bag.odd, back: bag.back, chat: bag.chat });
+    Object.assign(saved, { fish: bag.fish, stories: S.stories, tips: bag.tips, odd: bag.odd, back: bag.back, chat: bag.chat, signs: bag.signs });
     if (where != null && twice && where !== 'end') saved.again = { day: where, bag: pack() };
     else if (where != null) {
       if (twice) { bag.money += saved.bag?.money || 0; bag.rod = { ...saved.bag?.rod, ...bag.rod }; saved.again = null; }   // 다시 번 돈은 여행 가방에 보탠다
@@ -53,6 +53,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     say(text, least = 0) { hush('user'); S.cap = { text, shown: 0, left: Math.max(least * 1000, MIN_TEXT_MS, [...text].length * MS_PER_CHAR) / 1000 }; },
     caught(id, cm) { const o = bag.fish[id] || [0, 0]; bag.fish[id] = [o[0] + 1, Math.max(o[1], cm)];
       const L = saved.world?.lost, w = place && L?.[place.id]; if (w && w[0] === id && cm >= w[1]) delete L[place.id]; keep(); },
+    topped() { saved.world.top = nightNo(); },
     lost(id, cm) { const L = place && saved.world && (saved.world.lost ||= {}); if (L && place.fish.some((f) => f.id === id) && !(L[place.id]?.[1] >= cm)) {
       L[place.id] = [id, cm]; keep(); } },
     next: night, end, home: title,
@@ -106,7 +107,7 @@ export function makeGame({ seed, at, sound, rumble, store, dark = () => 0.5 }) {
     S.fx.length = 0;
     S.M = makeNight({ rand: dice(), io, day: S.day, bag, baits, dark: dark(), place, seen: !!(place && saved.world?.done[place.id]), tries: S.tries,
       stamps: Object.keys(saved.world?.done || {}).length, kept: S.tries ? S.kept : 0, ...(place && tide().place === place ? { tide: tide().fish.id,
-        friend: tide().friend, hunt: !!tide().cm } : {}), lost: place && saved.world?.lost?.[place.id] });
+        friend: tide().friend, hunt: !!tide().cm, top: saved.world.top !== nightNo() } : {}), lost: place && saved.world?.lost?.[place.id] });
     S.phase = 'play'; S.panel = null; S.lock = PANEL_LOCK; clear(); if (gave) io.say('상점 아저씨가 지렁이를 조금 챙겨 주었다.');
   }
   function end(how, line) {
