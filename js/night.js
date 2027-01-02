@@ -26,7 +26,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
     kind: 'night', day, place, sub: 'ready', t: 0, n: 0, kg: 0, need: R.need, baits: [...baits], pick: 0, seats: bag.follow ? 1 : 0, bite: null, dist: 0,
       tension: 0, pull: 0,
     trace: [], msg: '미끼를 골라 던지자.', last: null, over: null, visitor: null, hide: 0, reeling: false, time: 0, caught: [], haul: [], bell: 0, air: 0,
-      nib: 0, mark: 0, inside: false, lift: 0, lull: 0, flow: 0, reads: 0, gold: [], taste, fooled: {}, last1: 0,
+      nib: 0, mark: 0, inside: false, lift: 0, lull: 0, flow: 0, reads: 0, slack: 0, gold: [], taste, fooled: {}, last1: 0,
   };
   if (kept) M.kg = kept;   // 진 밤에 잡은 것 가운데 통에 남은 것
   const fool = (k) => { M.fooled[k] = (M.fooled[k] || 0) + 1; };
@@ -61,7 +61,10 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
   let strain = 0, gap = 0, piled = 0, tug = 0;
   const mine = place?.trick ? place.fish.filter((f) => place.trick.fish.includes(f.id)) : [],
     low1 = mine.filter((f) => !f.big), own = low1.length ? low1 : mine; let met = false;
-  const pull = makePull({ first: !place && day === 0 && !taste, M, io: soft, rand, late: !!place });
+  const pull = makePull({ first: !place && day === 0 && !taste,
+    M, io: soft, rand, late: !!place, nod: () => !!bag.signs && !bag.signs.nod && !!(bag.signs.nod = 1),
+    turns: (b) => !!place && b.kind === 'fish' && !!b.fish.big && !(place.trick?.fish.includes(b.fish.id) && !['eat',
+      'revive'].includes(place.trick.kind)) });
   const feed = makeFeed({ M, bag, io }), sign = makeSign({ M, io, rand, place, day, bag, first: R.first, taste, tries });   // 낮에 만든 떡밥, 물 위의 낌새
   M.pick = Math.max(0, M.baits.findIndex((q) => q > 0));
 
@@ -332,7 +335,8 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
     const more = (W?.pull || 0) + K.pull + rod1.load;
     // 당기는 동안 한 번도 안 놓으면 줄에 힘이 쌓여 점점 팽팽해진다. 한 번 놓아주면 도로 풀린다
     if (M.pull > 0.12) tug += dt; else if (tug) { piled = !hold ? 0 : tug > F.pile[1] ? piled + 1 : piled; tug = 0; }
-    const goal = mix(F.hold + F.holdPull * tight * M.pull, F.free + F.freePull * M.pull, Math.min(1, power)) + more + (tug && hold ? piled * F.pile[0] : 0);
+    let goal = mix(F.hold + F.holdPull * tight * M.pull, F.free + F.freePull * M.pull, Math.min(1, power)) + more + (tug && hold ? piled * F.pile[0] : 0);
+    if (M.slack > 0) goal = 0.02;   // 되돌아 달려오는 동안은 줄이 늘어져 있다
     M.tension += (goal - M.tension) * Math.min(1, (goal > M.tension ? rise : F.fall) * dt);
     strain = M.tension >= Math.min(water?.limit ?? 1, trick.limit) ? strain + dt : 0;   // 끝까지 팽팽해져도 잠깐은 버틴다. 그사이 손을 떼면 산다
     creak = Math.max(0, creak - dt);
@@ -437,7 +441,7 @@ export function makeNight({ rand, io, day, bag, baits, dark = 0.5, place = null,
         else cast(); }
     }
   };
-  M.see = () => Math.min(N.see[M.seats], water?.see ?? 99); M.warn = () => trick.warn || water?.hush > 0;
+  M.tease = () => sign.tease(); M.see = () => Math.min(N.see[M.seats], water?.see ?? 99); M.warn = () => trick.warn || water?.hush > 0;
   M.gauge = () => (M.sub === 'hooked' ? up.gauge() : M.sub === 'revive' ? ['숨',
     Math.min(1, M.ease / TRICK.revive)] : (M.sub === 'fight' && (trick.gauge || water?.gauge)) || null);
   // 미끼 칸 위의 한 줄: 물이 하는 말. 미끼를 바꾸면 그 미끼의 말

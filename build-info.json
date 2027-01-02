@@ -1,7 +1,7 @@
 {
-  "game": "db3a7ba34d9e",
-  "files": 100,
-  "bytes": 4915719,
+  "game": "ab1921ef84b0",
+  "files": 102,
+  "bytes": 4933460,
   "list": [
     "assets/art.webp",
     "assets/breath.mp3",
@@ -46,6 +46,7 @@
     "js/hook.js",
     "js/hooked.js",
     "js/input.js",
+    "js/keep.js",
     "js/land.js",
     "js/lang.js",
     "js/lang_en.js",
@@ -89,6 +90,7 @@
     "js/stage_castle.js",
     "js/stage_home.js",
     "js/stage_ice.js",
+    "js/stage_reef.js",
     "js/stage_sea.js",
     "js/stage_shore.js",
     "js/stage_warm.js",

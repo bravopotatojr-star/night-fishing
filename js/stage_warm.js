@@ -1,4 +1,4 @@
-// 더운 물의 자리 셋: 아마존강의 잠긴 숲, 메콩강의 대나무 뗏목, 산호해의 모래톱
+// 더운 물의 자리 둘: 아마존강의 잠긴 숲, 메콩강의 대나무 뗏목 (산호해는 stage_reef.js)
 import { lit } from './shade_glow.js';
 import { painted } from './paint.js';
 import { cover, put, shown, swim, wide } from './art.js';
@@ -145,56 +145,3 @@ function downpour(g, { w, h, wy, k, time }) {   // 지나가는 소나기: 뒤�
     g.ellipse(seedy(i + Math.floor(time * 2.2 + seedy(i))) * w, wy + 10 * k + d * (h - wy), q * (8 + d * 12) * k, q * (2 + d * 4) * k, 0, 0, 7);
       g.stroke(); }
 }
-// 산호해: 물이 높고 맑아 물속 산호가 화면 절반을 채운다
-export const SAND = {
-  pre: 'cr',
-  lay(P) {
-    const { w, h, c, tall } = P; P.gy = Math.round(h * (tall ? 0.41 : 0.43)); P.wy = Math.round(P.gy + 8 * c); P.water = P.wy + 12 * c;
-      P.down = P.cross = true; const x = P.tip + 62 * c; P.hole = [x, P.wy + 6 * c];
-    P.rod = [x - 10 * c, P.gy - 74 * c]; P.near = [x + 4 * c, P.water + 20 * c];
-      P.far = [Math.max(x + 8 * c, w * (tall ? 0.8 : 0.78)), tall ? Math.min(h * 0.66, h - 346) : h * 0.8]; P.sway = 26 * c;
-      P.lamp = [P.tip - 4 * c, P.gy - 18 * c, 0.5, '190,255,170'];
-    if (P.far[1] < P.near[1] + 60 * c) P.far[1] = P.near[1] + 60 * c;
-  },
-  back(g, P) {
-    const { w, h, wy, k, c, time, show: t } = P, deep = h - wy + 20; afar(g, P); waters(g, P);
-    if (shown('cr_reef') && !painted()) cover(g, 'cr_reef', -20, wy + 5 * c, w + 40, deep, 0.34, 1);
-      fade(g, -20, wy, w + 40, deep, 'rgba(24,130,140,.25)', 'rgba(8,60,90,.2)', 'rgba(4,20,44,.66)');
-    fade(g, -20, wy, w + 40, 16 * c, 'rgba(170,246,236,.5)', 'rgba(120,230,226,0)');
-    g.lineWidth = 2.4 * c; g.strokeStyle = 'rgba(214,255,246,.75)'; g.beginPath(); for (let x = -20; x <= w + 20;
-      x += 9) g.lineTo(x, wy + (Math.sin(x / 37 / k + time) + Math.sin(x / 91 / k - time * 0.7) * 1.6) * 1.2 * c); g.stroke();
-    if (!lit()) for (let i = 0; i < 4; i++) { const x = w * (0.42 + i * 0.15 + seedy(i) * 0.08) + Math.sin(time * 0.3 + i) * 20 * k,
-      l = g.createLinearGradient(0, wy, 0, h); l.addColorStop(0, `rgba(200,255,240,${0.1 + seedy(i + 4) * 0.1})`);
-      l.addColorStop(1, 'rgba(160,255,240,0)');
-      const d = (10 + seedy(i + 7) * 36) * k; g.fillStyle = l; g.beginPath(); g.moveTo(x, wy); g.lineTo(x + d, wy); g.lineTo(x + d * 2 - 70 * k, h);
-        g.lineTo(x - 110 * k, h); g.fill(); }
-    for (let i = 0; i < 7; i++) { const s = Math.floor(seedy(i) * 2), q = (time * 0.03 + seedy(i + 2) * 0.1) % 1;
-      put(g, 'pirami', w * (1.1 - q * 1.3) + seedy(i + 6) * 70 * k, wy + deep * (0.3 + 0.1 * Math.sin(time * 0.4 + i)) + seedy(i + 9) * 34 * k,
-      (6 + s * 4) * k, { a: 0.7 }); }
-    const n = t ? 120 : 12, a = t ? Math.min(1, t, 6 - t) : 0.5;   // 산호의 알. 한 장면에서는 분홍 눈처럼 떠오른다
-    if (t) fade(g, -20, wy, w + 40, deep, `rgba(255,150,180,${0.05 * a})`, `rgba(255,120,160,${0.26 * a})`);
-    for (let i = 0; i < n; i++) { const z = seedy(i + 5) ** 2, p = (time * (0.05 + z * 0.1) + seedy(i)) % 1,
-      x = seedy(i + 21) * w + Math.sin(time * (0.5 + z) + i) * (8 + z * 22) * k;
-      circ(g, x, h - p * deep * 0.97, (1.2 + z * 4) * k, `rgba(255,${170 + z * 40},${190 + z * 30},${0.85 * a * Math.sin(p * 3.14)})`); }
-    dark(g, P);
-  },
-  floor(g, P) {
-    const { gy, c, tip, wy, time } = P, end = tip + 34 * c, tall = 118 * c, deep = P.h - wy;
-    const foot = g.createLinearGradient(0, wy + 50 * c, 0, wy + deep * 0.85); foot.addColorStop(0, '#0f5560');
-      foot.addColorStop(0.55, 'rgba(12,78,92,.75)'); foot.addColorStop(1, 'rgba(12,78,92,0)');
-    g.fillStyle = foot; g.beginPath(); g.moveTo(-20, wy + 20 * c); g.lineTo(end - 40 * c, wy + 40 * c);   // 모래섬을 받치는 바위 비탈
-    for (let i = 1; i <= 40; i++) { const p = i / 40; g.lineTo(end - (40 + 190 * p ** 0.7 + Math.sin(p * 17) * 7 + Math.sin(p * 41) * 3) * c,
-      wy + 40 * c + p * deep * 0.8); }
-    g.lineTo(-20, wy + deep); g.fill(); bank(g, 'cr_sand', end, gy, tall, { rise: 0.27 });
-    // 물에 잠긴 아랫부분은 물빛이 돈다
-    g.save(); g.beginPath(); g.rect(-20, wy + 7 * c, end + 60 * c, tall); g.clip(); const l = tall * wide('cr_sand'), s = Math.max(1, (end + 34) / l);
-    put(g, 'cr_sand', end - l * s / 2, gy - 0.27 * tall, tall, { ay: 0, sx: s, tone: '#0b5563', a: 0.5 }); g.restore();
-    lapping(g, -20, end + 8 * c, wy + 5 * c, c, time, '220,255,246', 9);
-  },
-  hut(g, { tx, gy, c }, x, lit) { put(g, 'cr_cabin', tx + x, gy + 15 * c, 128 * c);
-    if (lit) glow(g, tx + x - 14 * c, gy - 44 * c, 30 * c, '200,255,190', lit); },
-  light(g, { lamp, gy, c, out, time }) { const x = lamp[0], f = 1 + Math.sin(time * 9) * 0.05; put(g, 'cr_lamp', x, gy + 7 * c, 42 * c);
-    if (out) { oval(g, x, gy - 10 * c, 8 * c, 12 * c, 'rgba(6,16,20,.8)'); return; }
-    glow(g, x, gy - 8 * c, 44 * c * f, '170,255,170', 0.5); glow(g, x, gy - 6 * c, 11 * c * f, '255,240,180', 0.7); },
-  front() {},
-};

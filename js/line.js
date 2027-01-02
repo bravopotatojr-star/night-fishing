@@ -17,7 +17,8 @@ const fresh = (time) => ({ time, sag: 1, sagV: 0, wob: 0, phase: 0, side: 0, sid
 export function strain(M, fx, time) {
   warm(); const R = fx.rope ||= fresh(time), dt = lim(time - R.time, 0, 0.05), on = M.sub === 'fight' && M.hide < 0.05, pull = on ? M.pull : 0;
   R.time = time;
-  const load = on ? Math.max(M.tension, M.pull * 0.9, M.reeling ? 0.42 : 0) : M.sub === 'bite' ? 0.2 : 0, want = 1 - lim((load - 0.1) / 0.34, 0, 1);
+  const load = on ? Math.max(M.tension, M.pull * 0.9, M.reeling ? 0.42 : 0) : M.sub === 'bite' ? 0.2 : 0,
+    want = on && M.slack > 0 ? M.slack : 1 - lim((load - 0.1) / 0.34, 0, 1);
   R.sagV += ((want - R.sag) * 420 - R.sagV * 24) * dt; R.sag = lim(R.sag + R.sagV * dt, -0.06, 1.1);
   if (R.sag > 0.45) R.loose = true;
   R.snap = R.loose && R.sag < 0.1; if (R.snap) { R.loose = false; R.wob = 1; }   // 막 팽팽해진 순간
@@ -196,6 +197,8 @@ function fight(g, M, R, { x, y, rx, ry, k, h, time, fx, o, sx, sy }) {
   if (R.snap) { for (let i = 3; i < SEG; i += 2) fx.burst(pts[i][0], pts[i][1], 2, { up: 90 * k, wide: 70 * k, r: 1.9 * k, life: 0.6 }); fx.ring(x, y,
     46); }   // 팽팽해지며 물방울을 턴다
   if (M.pull > 0.5 && Math.sin(time * 40) > 0.4) fx.burst(x, y, 1, { up: (110 + M.pull * 60) * k, wide: 60 * k, r: 2.4 * k });
+  if (M.slack > 0) { if (Math.sin(time * 31) > 0) fx.burst(x, y, 2, { up: 150 * k, wide: 120 * k, r: 2.8 * k });   // 이쪽으로 달려오며 물을 가른다
+    if (Math.sin(time * 16) > 0.9) fx.ring(x, y, 54); }
   if (M.dist < 0.28 && M.pull > 0.3 && Math.sin(time * 27) > 0.5) fx.burst(x, y, 3, { up: 190 * k, wide: 110 * k, r: 3.2 * k });   // 다 끌려와 물 위에서 몸부림친다
 }
 function whip(g, R, rx, ry, k) {   // 끊어진 줄이 말리며 돌아온다
@@ -216,6 +219,7 @@ function cradle(g, f, { rx, ry, k, time, M, near, w, fx }) {
   const ex = Math.min(near[0] + 6 * k, w * 1.04 - L) + (flat ? L - r * 2.04 : r * 0.9), x = f.x + (ex - f.x) * p - down * 20 * k,
     y = near[1] + (6 + Math.sin(time * 1.7) * 1.5 + down * down * 46) * k - r * 0.34 * p * up;
   if (down > 1.6) return;
+  if (f.gold && !down) glow(g, x + L * 0.4, y, L * 0.62, '255,186,60', 0.7 * p);
   const wl = near[1] + 9 * k, mid = flat ? x + r * 2.04 - L / 2 : x + L / 2 - r * 0.9, tilt = (1 - up) * 0.5 * p;   // 물 위는 또렷하게, 물 아래는 흐리게 두 번 그린다
   for (const wet of [1, 0]) { g.save(); g.beginPath(); g.rect(x - L * 1.5, wet ? wl : wl - L, L * 3, L); g.clip();
     g.globalAlpha = Math.max(0, 1 - down * 0.65) * (wet ? 0.5 : 1) * Math.min(1, f.t * 6); g.translate(x, y); g.rotate(tilt + (flat ? Math.PI : 0));
@@ -240,6 +244,7 @@ function mouthUp(g, f, { rx, ry, k, time, M, clear, near: [x, y], fx }) {
   if (f.t < 0.75) fx.look = [x, y - 30 * k];
   if (top > y) return;
   if (!down) { g.lineWidth = 1.4 * k; g.strokeStyle = 'rgba(255,250,235,.9)'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(x, top); g.stroke(); }
+  if (f.gold && !down) glow(g, x, top + r * 0.9, r * 4.4, '255,186,60', 0.7 * p);
   for (const wet of clear ? [1, 0] : [0]) {   // 물이 맑으면 물속의 몸도 비친다
     g.save(); g.beginPath(); g.rect(x - r * 4, wet ? y : y - r * 4, r * 8, wet ? r * 8 : r * 4); g.clip(); g.globalAlpha = wet ? 0.55 : 1;
     g.translate(x, top + r * 0.9); g.rotate(a); caught(g, f.id, 0, 0, r, { wag: time * 5, time, live: 0.6 }); g.restore(); }
@@ -318,8 +323,7 @@ function events(S, fx, { x, y, k, rx, ry, wy, R, w, h, at }) {
         fx.fly = { t: 0, x, y, big, id: e.id, size: e.size,
         cm: e.cm || 0, lay: e.lay, freed: e.freed, gold: e.gold };
       const side = [Math.min(rx + 84 * k, w - 52), Math.max(wy - 60 * k, h > w ? 290 : h > 480 ? 214 : h * 0.43)];   // 물고기를 가리지 않는 옆자리
-      if (e.kg) fx.word(...side, `+${e.kg}칸`, '#ffe27a', 22, 0.8);
-      if (e.gold) fx.word(side[0], side[1] - 32, '금빛!', '#ffc24a', 26, 0.5);
+      if (e.kg) fx.word(...side, e.gold ? `금빛! +${e.kg}칸` : `+${e.kg}칸`, e.gold ? '#ffc24a' : '#ffe27a', e.gold ? 26 : 22, e.gold ? 0.3 : 0.8);
     } else if (e.name === 'rise') { fx.burst(x, y, 30, { c: '#5b7ba3', up: 260 * k, wide: 120 * k, r: 4 * k }); fx.ring(x, y, 120); fx.kick(-1);
       fx.punch = 0.8; }
     else if (e.name === 'cut' || e.name === 'snap') {

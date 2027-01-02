@@ -188,7 +188,7 @@ export function makePanels() {
       see('walk', rod || dive || (day && !talk && !store && !M.dough), 'flex'); $('walk').classList.toggle('rod', rod);
       see('baits', idle && !M.calm && !M.taste && !M.watching() && !M.visitor && M.hide === 0);
       if (idle) {
-        put('baitLine', M.water() || M.bait(M.pick).line); $('baitLine').classList.toggle('sign', !!M.water()); lureOn($('bait1'), M.place);
+        put('baitLine', M.water() || M.tease?.() || M.bait(M.pick).line); $('baitLine').classList.toggle('sign', !!M.water()); lureOn($('bait1'), M.place);
         BAITS.forEach((b, i) => { put('bait' + i, `${M.bait(i).name}\n${M.baits[i]}개`); $('bait' + i).classList.toggle('pick', i === M.pick);
           $('bait' + i).disabled = !M.baits[i]; });
       }

@@ -31,6 +31,10 @@ export function makeSign({ M, io, rand, place, day, bag, first, taste, tries = 0
     calm, eased: () => calm() && mild(M.pick),   // 잠잠한 물에 손님이 싫어하는 미끼를 꿰었나
     sure: () => { const key = place ? 'away' : 'calm'; return S.eased() && bag.signs?.[key] === 1 && !!(bag.signs[key] = 2); },   // 처음 배운 답을 처음 따른 줄은 꼭 맞는다
     bold: () => calm() && !mild(M.pick),   // 알고도 손님이 꼬이는 미끼를 던졌나. 물고기라면 크게 문다
+    // 대담한 미끼를 고르면 그 까닭을 미끼 밑에 보여 준다: 그 미끼를 좋아하는 물고기의 내 기록
+    tease() { if (!S.bold() || M.sub === 'fight') return '';
+      const f = list.filter((q) => q.bait === BAITS[M.pick].id && !q.big && !q.rare && q.cm && bag.fish?.[q.id]).sort((a, b) => b.size - a.size)[0];
+      return f ? `큰 놈 아니면 손님. ${f.name} 기록 ${bag.fish[f.id][1]}cm` : '큰 놈 아니면 손님'; },
     still: () => (!calm() || tries || mild(M.pick) ? 1 : SIGN.still[place ? 1 : 0]),   // 첫 밤과 다시 하는 밤은 그대로 너그럽다
     tick(dt) { if (M.visitor || M.hide > 0) return; t -= dt;
       if (!M.sign) return;

@@ -19,7 +19,8 @@ export function drawNight(g, S, w, h, time, fx) {
   const M = S.M, P = stageOf(M, w, h, time), { k, c, wy, gy, home, tip, tx, set } = P, hide = ease(M.hide), me = home + (tx - home) * hide;
   const out = P.out = S.phase === 'over' || (M.over && M.over[0] === 'over'), pet = M.place?.beast,
     sit = pet || M.calm ? 0 : M.seats; P.dim = out ? 0.25 : 1 - sit * 0.16;   // 마지막 밤과 괴담 없는 곳에서는 등불이 어두워지지 않는다
-  fx.water = P.water; fx.surf = P.water; fx.fogy = P.fogy || 0; fx.pit = P.hole && [P.hole[0], 30 * k]; fx.hud = null; fx.look ||= [P.near[0], P.near[1]];
+  fx.water = P.water; fx.surf = P.water; fx.fogy = P.fogy || 0; fx.pit = P.pit || (P.hole && [P.hole[0], 30 * k]); fx.hud = null;
+    fx.look ||= [P.near[0], P.near[1]];
   clock(M, time); gaze(M, fx.side || 0, time); crowd(M); set.back(g, P, M); meteors(g, M.meteor, w, h);
     hands(g, w, h, P.water, k, time, out && !pet ? 9 : sit * 2, P.down);
     set.trees?.(g, P, M);

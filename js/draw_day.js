@@ -1,4 +1,5 @@
 // 낮 그리기: 물가를 옆에서 본다. 채집 놀이의 표시와 상점도 여기서 그린다
+import { orb } from './keep.js';
 import { DAY, GATHER } from './rules.js';
 import { pier } from './stage.js';
 import { bowl, kneading } from './draw_dough.js';
@@ -22,8 +23,7 @@ export function drawDay(g, S, w, h, time, fx) {
   mist(g, w, gy - 62 * k, k, time, 0.05 + t * 0.07);
   for (const [x, n, s] of TREES) if (seen(X(x), 220)) {
     // 주인공 뒤로 고이는 빛
-    if (HERO.includes(n)) { g.save(); g.translate(X(x), foot - s * 0.56 * k); g.scale(1, 0.8);
-      glow(g, 0, 0, 205 * k, t < 0.6 ? '244,234,196' : '214,190,196', 0.42 * (1 - t * 0.6)); g.restore(); }
+    if (HERO.includes(n)) orb(g, X(x), foot - s * 0.56 * k, 205 * k, 164 * k, t < 0.6 ? '244,234,196' : '214,190,196', 0.42 * (1 - t * 0.6));   // 주인공 뒤로 고이는 빛
     oval(g, X(x), foot - 6 * k, 62 * k, 8 * k, 'rgba(0,0,0,.28)');
     put(g, n, X(x), foot, s * k, { rot: Math.sin(time * 0.6 + x) * 0.008, flip: x % 3 === 1 }); }
   if (seen(X(150), 320)) pier(g, w, h, gy - 16 * k, k, X(262), X(6));

@@ -2,8 +2,11 @@
 import { painted } from './paint.js';
 import { hulk, sheet } from './shade_water.js';
 import { put, swim, wide } from './art.js';
-import { afar, afloat, bank, dark, drift, lapping, ripple, waters } from './draw_world.js';
-import { box, circ, ease, fade, glow, mirror, oval, seedy, slab } from './shapes.js';
+import { moonAt } from './scene.js';
+import { keep, orb } from './keep.js';
+import { spray } from './stage_shore.js';
+import { afar, afloat, bank, dark, drift, lapping, ripple, view, waters } from './draw_world.js';
+import { box, circ, curl, ease, fade, glow, mirror, oval, seedy, slab } from './shapes.js';
 
 const ray = (g, x, y, l, r0, r1, a) => { const b = g.createLinearGradient(x, 0, x + l, 0); b.addColorStop(0, `rgba(255,240,196,${a})`);
   b.addColorStop(1, 'rgba(255,240,196,0)');
@@ -73,26 +76,72 @@ function blueSea(g, { w, h, wy, c, k, show: t, time }) {
 // 물결의 높이. 길이가 다른 물결 셋을 겹쳐 같은 모양이 되풀이되지 않는다. 마루는 뾰족하고 골은 넓다
 const swell = (x, r, time, k) => { const a = Math.sin(x / (83 + r * 37) / k + time * (0.9 - r * 0.09) + r * 2.1),
   b = Math.sin(x / (37 + r * 11) / k - time * 0.6 + r * 4), c = Math.sin(x / (211 + r * 23) / k + time * 0.35 + r);
-  return 7 - Math.max(0, a + 0.4) ** 2 * 8 * (0.7 + 0.5 * c) - b * 1.8 - c * 5; };
-function wave(g, { w, h, k, time }, y, r, big, rgb, foam) {
-  const at = (x) => y + swell(x, r, time, k) * big * k, path = (dy = 0) => { g.beginPath(); for (let x = -20; x <= w + 20;
-    x += 9) g.lineTo(x, at(x) + dy); };
+  return 7 - Math.max(0, a + 0.4) ** 2 * 8 * (0.9 + 0.35 * c) - b * 1.8 - c * 5; };
+// 물결의 높이는 한 장에 한 번만 셈해 두고 나눠 쓴다. low 아래는 다음 파도가 덮으므로 그리지 않는다
+function wave(g, { w, h, k, time, mx, dim }, y, r, big, rgb, foam, low = h + 20) {
+  const S = painted() ? null : sheet(), rise = big * k * (r > 1 ? 1.35 : 1), H = []; for (let x = -20; x <= w + 29; x += 9) H.push(swell(x, r, time, k));
+  const foot = S ? Math.min(h + 20, low) : h + 20, at = (x) => { const i = Math.max(0, Math.min(H.length - 1.001, (x + 20) / 9)), n = i | 0;
+    return y + (H[n] + (H[n + 1] - H[n]) * (i - n)) * rise; };
+  const top = new Path2D(); H.forEach((v, n) => top.lineTo(n * 9 - 20, y + v * rise)); const body = new Path2D(top); body.lineTo(w + 29, foot);
+    body.lineTo(-20, foot);
   const l = g.createLinearGradient(0, y - 20 * big * k, 0, y + 60 * big * k); l.addColorStop(0,
     `rgba(${rgb.map((v) => Math.round(v * 1.7 + 12))},.95)`); l.addColorStop(0.5, `rgba(${rgb},.95)`);
     l.addColorStop(1, `rgba(${rgb.map((v) => Math.round(v * 0.62))},.97)`);
-  const S = painted() ? null : sheet(); path(); g.lineTo(w + 20, h + 20); g.lineTo(-20, h + 20);
   if (S) {   // 쉐이더 물을 파도마다 다시 쓴다. 달 아래 자리를 붙잡고 키워 달빛이 파도마다 이어진다
-    const z = 1.1 + r * 0.2; g.save(); g.clip(); g.drawImage(S.cv, S.moon - (S.moon - S.x) * z, y - 26 * big * k, S.w * z, S.h * z); g.globalAlpha = 0.46;
-      g.fillStyle = l; g.fill(); g.restore();
-  } else { g.fillStyle = l; g.fill(); }
-  path(); g.lineWidth = (0.9 + big * 0.8) * k;
-    g.lineJoin = 'round'; g.strokeStyle = 'rgba(3,10,16,.7)'; g.stroke();
-  for (let x = -20, run = []; x <= w + 29; x += 9) { const up = (-swell(x, r, time, k) - 2) / 12 * foam, on = up > 0.1 && x <= w + 20;
-    if (on) run.push([x, at(x) + 1.6 * k, up]);   // 솟은 물마루에만 흰 거품이 얹힌다
+    const z = 1.1 + r * 0.2; g.save(); g.clip(body); g.drawImage(S.cv, S.moon - (S.moon - S.x) * z, y - 26 * big * k, S.w * z, S.h * z); g.globalAlpha = 0.46;
+      g.fillStyle = l; g.fillRect(-20, y - 60 * big * k, w + 49, foot - y + 60 * big * k);
+      if (r) crest(g, { w, k, time, mx, dim }, at, r, big, H); g.restore();
+  } else { g.fillStyle = l; g.fill(body); }
+  g.lineWidth = (0.9 + big * 0.8) * k;
+    g.lineJoin = 'round'; g.strokeStyle = 'rgba(3,10,16,.7)'; g.stroke(top);
+  for (let x = -20, n = 0, run = []; x <= w + 29; x += 9, n++) { const up = (-H[n] - 2) / 12 * foam, on = up > 0.1 && x <= w + 20;
+    if (on) run.push([x, y + H[n] * rise + 1.6 * k, up]);   // 솟은 물마루에만 흰 거품이 얹힌다
     if (!on && run.length > 2) { g.beginPath(); run.forEach(([a, b]) => g.lineTo(a, b));
       [...run].reverse().forEach(([a, b, u], i) => g.lineTo(a,
       b + (0.8 + u * 3.4 * big * Math.sin((i + 1) / run.length * Math.PI) * (0.62 + 0.34 * Math.sin(a / 19 / k + r * 5) * Math.sin(a / 47 / k + r))) * k));
       g.fillStyle = 'rgba(216,236,242,.6)'; g.fill(); } if (!on) run = []; }
+}
+// 물마루는 얇아서 달빛이 비쳐 든다. 솟은 만큼 두껍고, 달 아래에서 가장 밝다. 거품은 마루 뒤로 줄줄이 흘러내린다
+let veil = null;
+function crest(g, { w, k, time, mx, dim }, at, r, big, H) {
+  const up = (x) => Math.max(0, -swell(x, r, time, k) + 1) / 12, fine = r > 1;
+  if (!veil) { veil = document.createElement('canvas'); veil.width = 32; veil.height = 64; const q = veil.getContext('2d'), d = q.createImageData(32, 64);
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 32; x++) { const p = y / 64, n = (y * 32 + x) * 4, side = 1 - Math.abs(x + 0.5 - 16) / 16;
+      [150, 226, 220].forEach((v, m) => { d.data[n + m] = v * (1 - p * 0.35); });
+        d.data[n + 3] = 255 * side * (0.5 * Math.exp(-p * 22) + 0.46 * (1 - p) ** 2.6); }
+    q.putImageData(d, 0, 0); }   // 위에서 아래로, 가운데에서 옆으로 옅어지는 달빛 한 폭. 이웃한 폭과 겹쳐 이음매가 없다
+  for (let n = 0; n < H.length; n += 2) { const u = Math.max(0, 1 - H[n]) / 12; if (u < 0.05) continue; const x = n * 9 - 20, d = (x - mx) / (w * 0.3);
+    g.globalAlpha = Math.min(1, u * 1.1) * (0.5 + 0.8 * Math.exp(-d * d)) * dim; g.drawImage(veil, x - 18, at(x) - 2 * k, 36, (8 + u * 52) * big * k); }
+  g.globalAlpha = 1;
+  const long = (83 + r * 37) * k, turn = time * (0.9 - r * 0.09) + r * 2.1;   // 첫 물결의 마루마다 번호를 매겨 거품이 파도와 함께 간다
+  for (let n = Math.ceil((turn - Math.PI / 2) / 6.283) - 1; n < (w / long + turn) / 6.283 + 1;
+    n++) { const x0 = (n * 6.283 + Math.PI / 2 - turn) * long, u = up(x0) - 0.35;
+    if (u <= 0 || x0 < -90 * k || x0 > w + 90 * k) continue; const e = Math.min(1, u * 2);
+    for (let i = 0; i < (fine ? 14 : 6); i++) { const s = n * 17 + i * 5 + r * 3, q = seedy(s), x = x0 + (q - 0.5) * 120 * big * k,
+      y = at(x) + (3 + seedy(s + 1) ** 1.5 * 24) * big * k;
+      curl(g, x, y, (10 + seedy(s + 2) * 30) * big * k, (1 + seedy(s + 3) * 1.4) * k * big * 0.7, `rgba(216,240,242,${0.62 * e * (1 - Math.abs(q - 0.5))})`); }
+    // 바람에 뜯겨 날리는 물보라
+    for (let i = 0; i < (fine ? 7 : 3); i++) { const p = (time * (0.7 + seedy(i + n) * 0.5) + seedy(i * 3 + n)) % 1,
+      x = x0 - p * 74 * big * k + (seedy(i + 9) - 0.5) * 30 * k;
+      circ(g, x, at(x0) - (4 + Math.sin(p * 2.6) * 13 * seedy(i + 5)) * big * k, (0.5 + seedy(i + 2) * 0.9) * k * big * 0.8,
+        `rgba(226,242,246,${0.6 * e * (1 - p)})`); } }
+}
+// 구름 틈으로 내려오는 달빛과, 먼바다에 고이는 은빛, 지나가는 눈발의 장막
+function gale(g, P) {
+  const { w, h, wy, k, time, dim } = P, tall = wy + 6 * k - P.my, L = w * 0.13, W = w * 0.66; g.globalCompositeOperation = 'screen';
+  for (const odd of [0, 1]) { const rays = keep('ray' + odd, [w, h, tall | 0].join(), W, tall, 0.5, (q) => { for (let i = odd; i < 5; i += 2) {
+    const x = L + (i - 1.2) * w * 0.045, d = (i - 0.6) * w * 0.075, t = (9 + seedy(i + 3) * 20) * k, l = q.createLinearGradient(0, 0, 0, tall);
+    l.addColorStop(0, 'rgba(150,186,196,0)'); l.addColorStop(0.35, 'rgba(150,190,200,.07)'); l.addColorStop(1, 'rgba(120,170,180,.04)'); q.fillStyle = l;
+    for (let j = 0; j < 6; j++) { const u = t * 0.19 * j, v = t * 0.034 * j; q.beginPath(); q.moveTo(x + v, 0); q.lineTo(x + t * 0.4 - v, 0);
+      q.lineTo(x + d + t * 2.3 - u, tall); q.lineTo(x + d + u, tall); q.fill(); } } });   // 여러 겹으로 겹쳐 가장자리가 무르다
+    g.globalAlpha = (0.62 + 0.36 * Math.sin(time * 0.23 + odd * 2.6)) * dim;
+      g.drawImage(rays, P.mx - L + Math.sin(time * 0.07 + odd * 1.9) * w * 0.012, P.my, W, tall); }
+  g.globalAlpha = 1;
+  for (let i = 0; i < 3; i++) { const p = (time * 0.011 + i / 3) % 1;   // 눈발의 장막
+    g.save(); g.translate(w * (1.2 - p * 0.85), wy - h * 0.12); g.rotate(0.2);
+      orb(g, 0, 0, h * (0.12 + seedy(i) * 0.07), h * 0.34, '120,144,158', Math.sin(p * 3.14) * 0.34 * dim); g.restore(); }
+  for (const [x, y, l, a] of [[w * 0.84, 3, 0.3, 0.5], [P.mx + w * 0.07, 5, 0.24, 0.55]]) orb(g, x, wy + y * k, w * l, w * l * 0.07, '150,196,204', a * dim);
+  g.globalCompositeOperation = 'source-over';
 }
 export const DECK = {
   pre: 'br',
@@ -102,18 +151,24 @@ export const DECK = {
     P.near = [P.tip + 62 * c, base + 52 * c]; P.far = [w * 0.95, P.wy + 44 * c]; P.lamp = [P.tip + 14 * c, P.gy - 124 * c, 0.66, '255,214,90'];
   },
   back(g, P) {
-    const { w, h, wy, k, c, time } = P; afar(g, P); waters(g, P); wave(g, P, wy + 15 * k, 0, 0.5, [22, 58, 74], 0.5);
+    const { w, h, wy, k, c, time } = P, m = moonAt(w, h, wy, k, view(P.place)), real = !painted(); P.mx = m.x; P.my = m.y; afar(g, P); waters(g, P);
+      if (real) gale(g, P);
+    if (real) for (const [x, y, s, f] of [[0.66, 7, 6, false], [0.73, 10, 9, true], [0.93, 8, 7, false]]) put(g, 'br_floe',
+      w * (x + 0.006 * Math.sin(time * 0.05 + x * 9)), wy + y * k,
+      s * k, { ay: 0.8, flip: f, a: 0.62 });   // 수평선 가까이의 얼음. 멀수록 작고 흐리다
+    wave(g, P, wy + 15 * k, 0, 0.5, [22, 58, 74], 0.5, wy + 72 * k);
     if (!painted()) drift(g, 'br_floe', { w, y: wy, k, time }, { h: 20, pace: 0.005, sink: 0.16, low: 26, from: 0.3, bob: 3 });
-      wave(g, P, wy + 44 * k, 1, 1, [17, 48, 64], 0.8);
+      wave(g, P, wy + 44 * k, 1, 1, [17, 48, 64], 0.8, P.show ? undefined : wy + 130 * k);
     if (!painted()) drift(g, 'br_floe', { w, y: wy, k, time }, { h: 36, pace: 0.008, sink: 0.16, low: 74, from: 0.8, flip: true, bob: 5 });
       if (P.show) whale(g, P);
-      wave(g, P, wy + 92 * k, 2, 1.6, [13, 40, 56], 1); if (!painted()) hulk(g, time); dark(g, P);
+      wave(g, P, wy + 92 * k, 2, 1.6, [13, 40, 56], 1, P.base + 72 * c + 46 * k); if (!painted()) hulk(g, time); dark(g, P);
   },
   floor(g, P) {
     const { gy, c, tip, tx, time, k, base } = P, end = tip + 34 * c, r = Math.sin(time * 0.8) * 0.006; g.save(); g.translate(tip, gy); g.rotate(r);
       g.translate(-tip, -gy);
     put(g, 'br_pots', tx - 84 * c, gy + 6 * c, 104 * c); bank(g, 'br_deck', end, gy, 150 * c, { rise: 0.42 }); g.restore();
-    wave(g, P, base + 72 * c, 3, 2, [10, 33, 48], 1); wave(g, P, base + 124 * c, 4, 2.6, [7, 25, 38], 0.9);
+    const hit = (time * 0.19) % 1; if (!painted() && hit < 0.3) spray(g, end - 6 * c, base + 62 * c, c * 1.1, 0.16 + hit / 0.3, 16);   // 뱃머리에 부서지는 물
+    wave(g, P, base + 72 * c, 3, 2, [10, 33, 48], 1, base + 124 * c + 58 * k); wave(g, P, base + 124 * c, 4, 2.6, [7, 25, 38], 0.9);
   },
   hut(g, { tx, gy, c }, x, lit) { put(g, 'br_house', tx + x, gy + 8 * c, 156 * c); if (lit) glow(g, tx + x, gy - 40 * c, 34 * c, '255,200,110', lit); },
   light(g, { tip, lamp, gy, c, out, time }) {   // 돛대의 노란 작업등이 갑판을 비춘다
@@ -125,9 +180,11 @@ export const DECK = {
     glow(g, x, y, 44 * c * f, '255,222,110', 0.75); glow(g, x, y, 12 * c, '255,252,220', 0.8);
   },
   front(g, { w, h, k, time }) {   // 비스듬히 몰아치는 눈
-    for (let i = 0; i < 60; i++) { const z = seedy(i + 20), q = (time * (0.12 + z * 0.22) + seedy(i + 3)) % 1,
-      x = (seedy(i + 60) * 1.5 * w - q * w * 0.5 + w * 1.5) % (w * 1.5) - w * 0.2;
-      circ(g, x, q * h * 0.9, (0.6 + z * z * 2.2) * k, `rgba(236,246,252,${0.3 + z * 0.5})`); }
+    for (let t = 0; t < 4; t++) { g.fillStyle = `rgba(236,246,252,${0.36 + t * 0.125})`; g.beginPath();   // 밝기 네 가지로 묶어 한 번에 그린다
+      for (let i = 0; i < 60; i++) { const z = seedy(i + 20); if ((z * 4 | 0) !== t) continue;
+        const q = (time * (0.12 + z * 0.22) + seedy(i + 3)) % 1, x = (seedy(i + 60) * 1.5 * w - q * w * 0.5 + w * 1.5) % (w * 1.5) - w * 0.2,
+          R = (0.6 + z * z * 2.2) * k;
+        g.moveTo(x + R, q * h * 0.9); g.arc(x, q * h * 0.9, R, 0, 7); } g.fill(); }
   },
 };
 // 한 장면: 산 같은 파도가 한쪽으로 기울며 솟고, 그 속에 고래가 비친다

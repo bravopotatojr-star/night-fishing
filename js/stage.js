@@ -7,7 +7,8 @@ import { ICE } from './stage_ice.js';
 import { CASTLE } from './stage_castle.js';
 import { BOAT } from './stage_boat.js';
 import { ISLE, ROCK, STEPS } from './stage_shore.js';
-import { FOREST, RAFT, SAND } from './stage_warm.js';
+import { FOREST, RAFT } from './stage_warm.js';
+import { SAND } from './stage_reef.js';
 import { DECK, STERN } from './stage_sea.js';
 import { NIGHT } from './stage_home.js';
 

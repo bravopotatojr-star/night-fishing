@@ -64,9 +64,9 @@ function moonNow(r) {
   const m = s + 2; q.globalCompositeOperation = 'destination-in'; q.drawImage(moonMask(), s - m / 2, s - m / 2, m, m); return moonPic;
 }
 // view: 여행지의 하늘. n 먼 풍경 한 장, fx 좁은 화면에서 남길 곳, moon [x, y, 크기] 달이 가장 잘 보이는 자리, way [왼쪽, 오른쪽, 낮을 때의 y] 달이 지나는 길. true면 우리 마을
-const moonSize = (w, h, wy) => (h > w ? w * 0.23 : Math.min(w * 0.2, wy * 0.42));
+export const moonSize = (w, h, wy) => (h > w ? w * 0.23 : Math.min(w * 0.2, wy * 0.42));
 // 달은 산이나 집 앞을 지나지 않게 곳마다 정한 하늘만 지난다
-function moonAt(w, h, wy, k, view, high = 0) {
+export function moonAt(w, h, wy, k, view, high = 0) {
   const tall = h > w, [mx, my] = view.moon || [tall ? 0.7 : 0.78, 0.3], [l, e, lo] = view.way || [mx - 0.2, mx + 0.12, my + 0.08],
     top = high || (tall ? Math.max(h * 0.27, wy * my) : Math.max(wy * my, 40 * k)), low = high || Math.max(top, wy * lo), m = moonPath(1, top, low);
   return { x: w * (l + (e - l) * (m.x - 0.14) / 0.78), y: m.y, up: m.up };
